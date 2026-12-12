@@ -1,0 +1,183 @@
+# Roadmap
+
+*Last updated: 12 December 2026. Upstream reference: Fincept Terminal [v4.5.3][tag] (18 November 2026) and `main` at [`2ab7fe8`][base] (10 December 2026).*
+
+This roadmap explains what FOSSberg Terminal sets out to achieve and in what order. It is a plan, not a promise of dates. Durations are estimates for a small volunteer team.
+
+## Where we start from
+
+Fincept Terminal is a native C++20 and Qt 6 desktop terminal with an embedded Python 3.11 runtime, released under AGPL-3.0-or-later. An audit of upstream `main` at `2ab7fe8` found:
+
+- **A clean source tree.** There are about 5,000 files, no submodules and no compiled libraries or executables in the repository.
+- **Non-free or tethering parts that arrive later**, in three ways:
+  - at build time: CMake downloads a prebuilt yt-dlp executable;
+  - in CI: Qt is installed prebuilt through aqtinstall;
+  - at first run: the terminal downloads the uv binary, a standalone CPython build and around 130 packages from PyPI, including binary wheels.
+- **A mandatory account.** The terminal shows only its sign-in screen until the user has authenticated against Fincept's API.
+- **An open-core model.** According to [upstream's README][readme], Fincept develops a closed-source Enterprise edition daily and publishes the open edition about once a month.
+- **Contribution terms that make contributions the property of Fincept Corporation** ([`.github/CONTRIBUTING.md`][contrib]). This is why FOSSberg does not send substantial patches upstream: they would become Fincept's property.
+
+### Inventory
+
+| Area | What upstream does | FOSSberg action |
+|---|---|---|
+| Identity | Sign-in to a Fincept account is required ([`WindowFrame_Auth.cpp`][auth]). Google sign-in and MFA go through `api.fincept.in`. | Local profile. Keep the local PIN lock. |
+| Telemetry | [`UsageReporter`][usage] sends usage reports while the user is signed in. By its own description, a report covers time per screen, active time, device facts and counts of problems. [`ClientInfo`][clientinfo] adds `X-Fincept-Install` and `X-Fincept-Run` headers to requests to the Fincept API. | Remove entirely. |
+| Fincept cloud | The client calls dozens of endpoints on `api.fincept.in` ([`AppConfig.cpp`][appconfig]): a chat and LLM proxy, remote QuantLib, macro data billed in Fincept credits, maritime data, news, entitlements, checkout and support tickets. | Disable and hide, then replace with local equivalents (phase 4). |
+| Default AI provider | A database migration adds `fincept-llm` as an LLM provider ([`v002_llm_chat.cpp`][llm]). | No default vendor. Suggest a local endpoint at set-up. |
+| Updates | The update feed [`updates.json`][updates] is signed with Fincept's key. | Use our own signed feed, or leave updates to package managers. |
+| Downloads | A prebuilt yt-dlp executable is fetched at build time ([`CMakeLists.txt`][cmake]). uv, CPython and wheels are fetched at first run ([`PythonSetupManager.cpp`][pysetup]). | Build from source, use distribution packages, or ship an offline bundle built in CI. |
+| Bundled assets | [`klinecharts.min.js`][kline] (Apache-2.0) and a [`web3.js`][web3] bundle of `@solana/web3.js` ship prebuilt. The repository has no package manifest or lockfile to rebuild them. `natural_earth.bin` comes with its generator ([`build_natural_earth.py`][ne]), but not with the public-domain GeoJSON it is built from. | Rebuild the bundles from source with pinned lockfiles. Regenerate the map at build time from pinned downloads. |
+| Proprietary bridges | MT4 is reached through [MetaAPI][metaapi] (metaapi.cloud) and MT5 through [TickerAll][tickerall]. The proprietary `MetaTrader5` Python package is also referenced. | Remove from the default build (see phase 5). |
+| Third-party data | `yfinance` is subject to Yahoo's terms. Exchange data has redistribution limits, as upstream's README itself warns. | Label with anti-features. Prefer open sources by default. |
+| Branding | Fincept trade marks, icons, the `com.fincept.terminal.core` installer ID and strings in 11 translations. | Full rebrand, with a separate settings directory so that both terminals can coexist. |
+| Alpha Arena | Live mode is geofenced ([`Geofence.h`][geofence]). | Assess before touching: the restriction may exist for regulatory reasons. |
+
+## Phases
+
+### Phase 0: foundations (in progress)
+
+- [x] Repository, licence and founding documents
+- [x] [Freedom Policy](FREEDOM-POLICY.md): the written definition of what is not free
+- [x] [Name Policy](NAME-POLICY.md) and the [additional terms](ADDITIONAL-TERMS.md) under section 7 of the AGPL
+- [x] [Contribution rules](CONTRIBUTING.md): DCO sign-off, no CLA, no assignment
+- [ ] Mirrors on a Forgejo instance, to be decided later
+
+### Phase 1: tooling (about 1–2 months)
+
+The repository layout is modelled on ungoogled-chromium:
+
+```
+upstream.txt               upstream tag and commit this revision applies to
+patches/series             order in which patches are applied
+patches/fossberg/          one patch, one intent
+pruning.list               files removed before building
+domain_substitution.list   api.fincept.in → api.fincept.invalid, and so on
+downloads.ini              every external source, with URL and SHA-256
+flags.cmake                CMake options, e.g. FINCEPT_DOWNLOAD_YTDLP=OFF
+utils/                     prune, substitute, apply, check
+```
+
+- [ ] Scripts that prune, substitute domains and apply the series to a pristine upstream checkout
+- [ ] Software bill of materials (SPDX or CycloneDX) covering C++ dependencies fetched with FetchContent, Python and bundled JavaScript
+- [ ] Licence scanning with REUSE and ScanCode, and a versioned inventory of non-free parts
+- [ ] **Blob guard**: CI fails when an upstream release adds binaries, minified files or Fincept endpoints
+- [ ] **Zero phone-home test**: the built terminal runs on an isolated network behind a logging proxy. It goes from first start to the dashboard and must open no connection without user action.
+
+### Phase 2: FOSSberg 0.1, "de-Fincepted" (about 2–3 months)
+
+Patches, in this order:
+
+1. Remove telemetry. This is the first patch because it is small enough to prove the pipeline end to end.
+2. Local identity: no sign-in required.
+3. Neutralise the updater.
+4. Disable and hide Fincept cloud features, pricing and checkout. Drop the `fincept-llm` provider.
+5. Rebrand, with a separate settings directory.
+6. Make yt-dlp optional, using the system copy when present.
+7. Move proprietary bridges out of the default build.
+
+**Exit criteria:**
+- the zero phone-home test passes;
+- no Fincept endpoint is reachable from the build;
+- the Linux build is reproducible from source.
+
+**First channel:** Flatpak. Upstream already ships [`packaging/flatpak`][flatpak], and Flathub's build-from-source rules are a useful discipline.
+
+### Phase 3: release train (continuous, from month 3)
+
+- Versions follow upstream: `4.5.3-1`, `4.5.3-2` and so on.
+- On each upstream tag, CI:
+  1. fetches the release;
+  2. prunes and substitutes;
+  3. applies the series;
+  4. runs the guards;
+  5. builds for Linux, macOS and Windows;
+  6. runs the zero phone-home test;
+  7. drafts a release.
+
+  A patch that no longer applies opens a rebase issue automatically.
+- The target is a FOSSberg release within 7–14 days of each upstream tag. Upstream currently ships roughly monthly: 4.5.0 on 1 September, 4.5.1 on 13 October, 4.5.2 on 9 November and 4.5.3 on 18 November 2026.
+- Releases are signed with FOSSberg's own keys. macOS notarisation and Windows code signing carry recurring costs that need funding.
+
+### Phase 4: local replacements for cloud features (months 4–9)
+
+| Fincept cloud feature | Free, local replacement |
+|---|---|
+| Chat and LLM proxy | Any OpenAI-compatible endpoint, such as Ollama, llama.cpp server or vLLM; the user's own keys for any cloud provider |
+| Remote QuantLib | QuantLib-Python in the embedded runtime |
+| News | Local RSS and Atom feeds; VADER sentiment, already bundled upstream |
+| Macro data billed in credits | Public APIs: FRED, ECB Data Portal, Eurostat, IMF, OECD |
+| Profile sync | Local export and import; optionally, WebDAV or S3 storage run by the user |
+
+### Phase 5: modularity (months 6–12)
+
+Upstream already has the seams, and we use them rather than invent new ones.
+
+- **Brokers.** The [`IBroker`][ibroker] interface becomes the plugin boundary. Most of upstream's adapters target Indian brokers; for European users, only IBKR and Saxo are relevant today. Candidates:
+  - [ib_async][ib_async] (BSD-2-Clause) for TWS and IB Gateway;
+  - [CCXT][ccxt] (MIT, already a dependency) for crypto exchanges;
+  - FIX through QuickFIX for institutional set-ups. Its Apache-1.1-style licence, with an acknowledgement clause and naming restrictions, is generally considered incompatible with the GPL family, so it would run as a separate process.
+- **Data.** [`data_connectors.json`][connectors] becomes the basis for declarative data plugins.
+  - [OpenBB][openbb] serves as a Python data provider. Its Apache-2.0 licence allows it to be combined with AGPL code.
+  - Local databases: DuckDB, SQLite, PostgreSQL or TimescaleDB, QuestDB.
+  - Not ArcticDB: its Business Source License is not a free licence.
+- **AI and tools.** The MCP subsystem ([`src/mcp`][mcp]) becomes the common bus for AI agents and external tools.
+- **Extensions.** Each extension has a manifest with an `anti_features` field, which the interface shows to the user (see the [Freedom Policy](FREEDOM-POLICY.md#anti-features)).
+- **Proprietary client software.** Bridges that need it stay out of this repository. Whether any are offered at all, in a separate and clearly labelled repository, will be decided case by case. The project will never ship a proprietary cloud of its own.
+
+### Phase 6: enterprise grade (months 9–18)
+
+- **Security.** Broker credentials in the operating system's keychain (upstream already has `SecureStorage`), order audit logs, a kill switch and risk limits. Upstream's `OrderRiskGate` and `OrderApprovalRule` are the starting point.
+- **Centrally manageable builds.** Policy files in the spirit of Chromium's enterprise policies, and packages for device management.
+- **FOSSberg Hub.** An optional, self-hosted hub for teams, with shared watchlists, research notes and an AI gateway, reached through the `api/base_url` setting that upstream already supports. It is run by the team that uses it, never by the project, and the AGPL's network clause applies to it.
+- **Record keeping.** Exports that help professional users meet their own record-keeping duties, without the software ever giving investment advice.
+
+### Contingency: hard fork
+
+Code already published under AGPL-3.0-or-later stays free for good. However, Fincept's contribution terms give it ownership of the contributions it receives, so it can publish future versions under other terms, or stop publishing. FOSSberg becomes a hard fork if any of the following happens:
+
+- upstream misses three monthly releases in a row;
+- upstream changes the licence of new releases;
+- rebasing costs more than the project can sustain.
+
+## Decisions taken
+
+- **Patch at the boundaries rather than delete.** Upstream changes quickly: its macOS installer grew from 81 MB (4.0.3, May 2026) to 271 MB (4.5.3, November 2026). Large deletions conflict at every rebase. Small patches at the seams (authentication, HTTP client, updater) and CMake options that leave modules out of the build do not.
+- **Proprietary bridges leave the default build.** They are not kept quietly.
+- **Python comes as an offline bundle** built in CI, with online installation as an option.
+- **No substantial patches go upstream**, because of upstream's contribution terms. Bug reports to upstream are still welcome.
+- **GitHub first.** Mirrors are a later decision.
+
+## Risks
+
+- **Rebase cost.** Mitigated by small patches, the blob guard and automated rebase issues.
+- **Names.** If the project's name is ever challenged, renaming is cheap, because repository redirects keep old links working. "Fincept" is used only to identify the upstream software.
+- **Data terms.** Free code does not make data free, so connectors carry labels.
+- **Funding.** CI for three operating systems and code-signing certificates cost money.
+- **Upstream strategy.** Under an open-core model, some features may only ever appear in the closed edition.
+
+[tag]: https://github.com/Fincept-Corporation/FinceptTerminal/releases/tag/v4.5.3
+[base]: https://github.com/Fincept-Corporation/FinceptTerminal/tree/2ab7fe8463a52b2e51937cf69c38739901fdd92a
+[readme]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/README.md
+[contrib]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/.github/CONTRIBUTING.md
+[auth]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/app/WindowFrame_Auth.cpp
+[usage]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/core/telemetry/UsageReporter.h
+[clientinfo]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/core/telemetry/ClientInfo.h
+[appconfig]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/core/config/AppConfig.cpp
+[llm]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/storage/sqlite/migrations/v002_llm_chat.cpp
+[updates]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/updates.json
+[cmake]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/CMakeLists.txt#L4661
+[pysetup]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/python/PythonSetupManager.cpp
+[kline]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/resources/charts/vendor/klinecharts.min.js
+[web3]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/resources/wallet/vendor/web3.js
+[ne]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/resources/maps/build_natural_earth.py
+[metaapi]: https://github.com/Fincept-Corporation/FinceptTerminal/tree/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/trading/brokers/metaapi
+[tickerall]: https://github.com/Fincept-Corporation/FinceptTerminal/tree/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/trading/brokers/tickerall
+[geofence]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/screens/alpha_arena/panels/Geofence.h
+[flatpak]: https://github.com/Fincept-Corporation/FinceptTerminal/tree/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/packaging/flatpak
+[ibroker]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/trading/BrokerInterface.h
+[connectors]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/resources/data_connectors.json
+[mcp]: https://github.com/Fincept-Corporation/FinceptTerminal/tree/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/mcp
+[ib_async]: https://github.com/ib-api-reloaded/ib_async
+[ccxt]: https://github.com/ccxt/ccxt
+[openbb]: https://github.com/OpenBB-finance/OpenBB
