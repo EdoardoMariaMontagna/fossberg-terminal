@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+#
+# SPDX licence identifiers that may appear in the default build without a
+# review: free by the Free Software Definition and the Debian guidelines, and
+# compatible with AGPL-3.0-or-later. A detection whose licence expression these
+# cannot satisfy is a finding that someone must review (licences/reviewed.ini)
+# or record in the non-free inventory (inventory/non-free.ini).
+#
+# The list is deliberately conservative: a free licence missing from it is
+# reviewed, not rejected. Add one only with a source for its compatibility.
+
+# The project's own licence family; AGPL section 13 allows combination with GPLv3.
+AGPL-3.0-only
+AGPL-3.0-or-later
+GPL-3.0-only
+GPL-3.0-or-later
+# LGPL code may be relicensed under the GPL (LGPL-2.1 section 3; LGPL-3.0 section 2).
+LGPL-2.1-only
+LGPL-2.1-or-later
+LGPL-3.0-only
+LGPL-3.0-or-later
+
+# Permissive licences the FSF lists as compatible with GPLv3.
+Apache-2.0
+BSD-2-Clause
+BSD-3-Clause
+ISC
+MIT
+Python-2.0
+Zlib
+FSFAP
+
+# Public domain dedications.
+CC0-1.0
+Unlicense
+LicenseRef-scancode-public-domain
+
+# Data and documentation: the FSF lists CC BY 4.0 as compatible with GPLv3.
+CC-BY-4.0
+
+# Fonts, shipped as separate files rather than combined with the program.
+OFL-1.1

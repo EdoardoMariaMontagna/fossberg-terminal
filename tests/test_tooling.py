@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import difflib
+import hashlib
 import os
 import shutil
 import subprocess
@@ -20,7 +21,7 @@ sys.path.insert(0, str(REPO / "utils"))
 from fossberg_tools.check import check_repository  # noqa: E402
 from fossberg_tools.common import ToolError, load_pin, tree_digest  # noqa: E402
 from fossberg_tools.dco import check_sign_offs  # noqa: E402
-from fossberg_tools.fetch import fetch  # noqa: E402
+from fossberg_tools.fetch import download_archive, fetch  # noqa: E402
 from fossberg_tools.patches import apply_series, header_problems  # noqa: E402
 from fossberg_tools.prepare import prepare  # noqa: E402
 from fossberg_tools.prune import prune  # noqa: E402
@@ -51,11 +52,13 @@ UPSTREAM_FILES = {
     "updates.json": '{"version": "1.0"}\n',
     "README.md": "Visit https://fincept.in.\n",
 }
+# REUSE-IgnoreStart
 PATCH_HEADER = (
     "Description: Test patch.\n"
     "Serves: Freedom Policy rule 7\n"
     "SPDX-License-Identifier: AGPL-3.0-or-later\n\n"
 )
+# REUSE-IgnoreEnd
 
 
 def git(*args: str, cwd: Path) -> str:
@@ -148,6 +151,38 @@ class FetchTests(TempCase):
         with self.assertRaisesRegex(ToolError, "not empty"):
             fetch(upstream.as_uri(), commit, dest, None)
         self.assertTrue((dest / "keep.txt").exists())
+
+
+class DownloadTests(TempCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.source = self.tmp / "archive.tar.gz"
+        self.source.write_bytes(b"pretend archive\n" * 1000)
+        self.digest = hashlib.sha256(self.source.read_bytes()).hexdigest()
+
+    def test_download_verifies_the_hash(self) -> None:
+        dest = self.tmp / "out" / "archive.tar.gz"
+        dest.parent.mkdir()
+        download_archive(self.source.as_uri(), self.digest, dest)
+        self.assertEqual(dest.read_bytes(), self.source.read_bytes())
+
+    def test_a_wrong_hash_leaves_nothing_behind(self) -> None:
+        dest = self.tmp / "archive-copy.tar.gz"
+        with self.assertRaisesRegex(ToolError, "does not match its pinned SHA-256"):
+            download_archive(self.source.as_uri(), "0" * 64, dest)
+        self.assertFalse(dest.exists())
+        self.assertFalse(dest.with_name(dest.name + ".part").exists())
+
+    def test_an_existing_file_is_not_overwritten(self) -> None:
+        with self.assertRaisesRegex(ToolError, "already exists"):
+            download_archive(self.source.as_uri(), self.digest, self.source)
+
+    def test_check_validates_every_archive(self) -> None:
+        root = self.make_layout("0" * 64, [], {})
+        with (root / "downloads.ini").open("a", encoding="utf-8") as handle:
+            handle.write("\n[tool]\ntype = archive\npurpose = Test\nurl = http://example.invalid/t.tgz\nsha256 = 1234\n")
+        problems = check_repository(root)
+        self.assertTrue(any("[tool] needs an https:// 'url'" in problem for problem in problems), problems)
 
 
 class DigestTests(TempCase):
@@ -248,7 +283,9 @@ class PatchTests(TempCase):
         patch.write_text("Description: no other fields\n\n" + make_patch("x", "a\n", "b\n")[len(PATCH_HEADER):])
         problems = header_problems(patch)
         self.assertIn("header lacks 'Serves:'", problems)
+        # REUSE-IgnoreStart
         self.assertIn("header lacks 'SPDX-License-Identifier: AGPL-3.0-or-later'", problems)
+        # REUSE-IgnoreEnd
 
 
 class SubstitutionTests(TempCase):

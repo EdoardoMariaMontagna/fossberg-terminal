@@ -1,2 +1,5 @@
+# SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 /build/
 __pycache__/

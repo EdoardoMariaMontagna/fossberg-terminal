@@ -121,6 +121,27 @@ def read_downloads(root: Path = REPO_ROOT) -> dict[str, dict[str, str]]:
     return {section: dict(parser[section]) for section in parser.sections()}
 
 
+def load_download(root: Path, name: str) -> dict[str, str]:
+    """Read and validate one archive from downloads.ini."""
+    downloads = read_downloads(root)
+    if name == "upstream" or name not in downloads:
+        archives = ", ".join(sorted(section for section in downloads if section != "upstream"))
+        raise ToolError(f"downloads.ini has no archive '{name}' (archives: {archives or 'none'})")
+    return validate_archive(name, downloads[name])
+
+
+def validate_archive(name: str, entry: dict[str, str]) -> dict[str, str]:
+    if entry.get("type") != "archive":
+        raise ToolError(f"downloads.ini: [{name}] must have 'type = archive'")
+    if not entry.get("url", "").startswith("https://"):
+        raise ToolError(f"downloads.ini: [{name}] needs an https:// 'url'")
+    if not HEX64.fullmatch(entry.get("sha256", "")):
+        raise ToolError(f"downloads.ini: [{name}] needs a 64-character 'sha256'")
+    if not entry.get("purpose"):
+        raise ToolError(f"downloads.ini: [{name}] needs a 'purpose'")
+    return entry
+
+
 def tree_digest(tree: Path) -> str:
     """SHA-256 over every file in the tree, ignoring .git.
 

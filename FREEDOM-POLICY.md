@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+-->
+
 # Freedom Policy
 
 This document defines what FOSSberg Terminal means by *free*, and what may and may not ship in its default build. It draws on four sources:

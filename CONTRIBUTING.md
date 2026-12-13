@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+-->
+
 # Contributing to FOSSberg Terminal
 
 Thank you for helping. A few rules keep the project free and the patch set maintainable.

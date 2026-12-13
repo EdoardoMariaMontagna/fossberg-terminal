@@ -14,9 +14,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from fossberg_tools.check import check_repository, check_upstream_tag  # noqa: E402
-from fossberg_tools.common import REPO_ROOT, ToolError, load_pin, tree_digest  # noqa: E402
+from fossberg_tools.common import REPO_ROOT, ToolError, load_download, load_pin, tree_digest  # noqa: E402
 from fossberg_tools.dco import check_sign_offs  # noqa: E402
-from fossberg_tools.fetch import fetch  # noqa: E402
+from fossberg_tools.fetch import download_archive, fetch  # noqa: E402
+from fossberg_tools.inventory import INVENTORY_PATH, check_inventory, read_inventory  # noqa: E402
+from fossberg_tools import licences as licence_scan  # noqa: E402
 from fossberg_tools.patches import apply_series  # noqa: E402
 from fossberg_tools.prepare import prepare  # noqa: E402
 from fossberg_tools.prune import prune  # noqa: E402
@@ -42,6 +44,10 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("tree", type=Path)
     command.add_argument("--no-verify", action="store_true",
                          help="do not compare with the pinned content digest (when updating the pin)")
+
+    command = commands.add_parser("download", help="download an archive from downloads.ini and verify it")
+    command.add_argument("name", help="section of downloads.ini, e.g. scancode")
+    command.add_argument("dest", type=Path, help="file to write")
 
     command = commands.add_parser("prune", help="remove the files in pruning.list")
     command.add_argument("tree", type=Path)
@@ -69,6 +75,16 @@ def build_parser() -> argparse.ArgumentParser:
     command.add_argument("--check", action="store_true",
                          help="change nothing; fail if the file differs from what the tree produces")
 
+    command = commands.add_parser("licences", help="summarise a ScanCode licence scan, or check the summary")
+    command.add_argument("scan", type=Path, help="ScanCode JSON output (--license --license-references --strip-root)")
+    command.add_argument("--output", type=Path, default=None,
+                         help=f"file to write (default: {licence_scan.SUMMARY_PATH.as_posix()})")
+    command.add_argument("--check", action="store_true",
+                         help="change nothing; fail if the file differs from what the scan produces")
+
+    command = commands.add_parser("inventory", help="check the non-free inventory against a prepared tree")
+    command.add_argument("tree", type=Path)
+
     command = commands.add_parser("dco", help="check that every commit in BASE..HEAD is signed off")
     command.add_argument("base", help="the commit the branch starts from, e.g. origin/main")
     command.add_argument("head", nargs="?", default="HEAD", help="the last commit to check (default: HEAD)")
@@ -85,6 +101,10 @@ def run(args: argparse.Namespace) -> int:
         pin = load_pin(root)
         digest = fetch(pin.url, pin.commit, args.tree, None if args.no_verify else pin.tree_sha256)
         print(f"Fetched {pin.tag} ({pin.commit}).\ntree_sha256 = {digest}")
+    elif args.command == "download":
+        entry = load_download(root, args.name)
+        download_archive(entry["url"], entry["sha256"], args.dest)
+        print(f"Downloaded {args.name} to {args.dest}, SHA-256 verified.")
     elif args.command == "prune":
         removed = prune(args.tree, root / "pruning.list", dry_run=args.dry_run)
         verb = "Would remove" if args.dry_run else "Removed"
@@ -135,6 +155,36 @@ def run(args: argparse.Namespace) -> int:
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(render(sbom), encoding="utf-8")
             print(f"Wrote {len(sbom['components'])} components to {output}.")
+    elif args.command == "licences":
+        output = args.output or root / licence_scan.SUMMARY_PATH
+        try:
+            scan = json.loads(args.scan.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as error:
+            raise ToolError(f"cannot read {args.scan}: {error}") from error
+        summary = licence_scan.summarise(scan, root, read_inventory(root / INVENTORY_PATH))
+        if args.check:
+            if not output.is_file():
+                raise ToolError(f"{output} does not exist; generate it without --check")
+            drift = licence_scan.describe_drift(json.loads(output.read_text(encoding="utf-8")), summary)
+            if drift or output.read_text(encoding="utf-8") != licence_scan.render(summary):
+                print("\n".join(drift) or "~ formatting", file=sys.stderr)
+                raise ToolError(f"{output} is out of date: regenerate it with 'fossberg.py licences SCAN' and review the diff")
+            print(f"{output} is up to date: {summary['files-with-licences']} files with licences, "
+                  f"{len(summary['findings'])} findings, all reviewed.")
+        else:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(licence_scan.render(summary), encoding="utf-8")
+            print(f"Wrote {output}: {summary['files-with-licences']} files with licences, "
+                  f"{len(summary['findings'])} findings, all reviewed.")
+    elif args.command == "inventory":
+        entries = read_inventory(root / INVENTORY_PATH)
+        problems = check_inventory(entries, args.tree, root / SBOM_PATH)
+        for problem in problems:
+            print(f"error: {problem}", file=sys.stderr)
+        if problems:
+            return 1
+        open_entries = sum(entry.status == "open" for entry in entries)
+        print(f"The inventory matches the tree: {len(entries)} entries, {open_entries} open.")
     elif args.command == "dco":
         total, problems = check_sign_offs(args.repo, args.base, args.head)
         for problem in problems:

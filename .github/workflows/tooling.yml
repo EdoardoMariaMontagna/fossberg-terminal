@@ -32,6 +32,12 @@ jobs:
         run: python3 utils/fossberg.py check
       - name: Run the tests
         run: python3 -m unittest discover -s tests -v
+      - name: Check that every file states its copyright and licence (REUSE)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reuse"
+          "$RUNNER_TEMP/reuse/bin/pip" install --quiet --disable-pip-version-check \
+            --require-hashes --no-deps -r ci/requirements-reuse.txt
+          "$RUNNER_TEMP/reuse/bin/reuse" lint
 
   prepare:
     name: Prepare FOSSberg source from the pinned upstream release
@@ -47,3 +53,37 @@ jobs:
         run: python3 utils/fossberg.py prepare build/src
       - name: Check that the committed SBOM matches the prepared source
         run: python3 utils/fossberg.py sbom build/src --check
+      - name: Check the non-free inventory against the prepared source
+        run: python3 utils/fossberg.py inventory build/src
+
+  licences:
+    name: Scan the prepared source for licences
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch, prune, patch and substitute
+        run: python3 utils/fossberg.py prepare build/src
+      - name: Download ScanCode Toolkit, verified by its pinned SHA-256
+        run: |
+          python3 utils/fossberg.py download scancode "$RUNNER_TEMP/scancode.tar.gz"
+          mkdir "$RUNNER_TEMP/scancode"
+          tar -xzf "$RUNNER_TEMP/scancode.tar.gz" -C "$RUNNER_TEMP/scancode" --strip-components 1
+      - name: Scan for licences
+        # ScanCode configures itself on first use from paths relative to the
+        # current directory, so it runs from its own; the tree is passed in full.
+        run: |
+          rm -rf build/src/.git
+          cd "$RUNNER_TEMP/scancode"
+          ./scancode --license --license-references --strip-root \
+            --processes "$(nproc)" --json "$RUNNER_TEMP/scancode.json" "$GITHUB_WORKSPACE/build/src"
+      - name: Keep the raw scan
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scancode-${{ github.sha }}
+          path: ${{ runner.temp }}/scancode.json
+          retention-days: 30
+      - name: Check that every finding is reviewed and the summary is up to date
+        run: python3 utils/fossberg.py licences "$RUNNER_TEMP/scancode.json" --check
