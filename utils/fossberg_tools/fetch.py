@@ -5,6 +5,9 @@
 
 from __future__ import annotations
 
+import hashlib
+import urllib.error
+import urllib.request
 from pathlib import Path
 
 from .common import ToolError, run_git, tree_digest
@@ -41,3 +44,24 @@ def fetch(url: str, commit: str, dest: Path, expected_digest: str | None) -> str
             f"  expected {expected_digest}\n  got      {digest}"
         )
     return digest
+
+
+def download_archive(url: str, sha256: str, dest: Path) -> None:
+    """Download 'url' to 'dest' and verify its SHA-256. Nothing is left behind on a mismatch."""
+    if dest.exists():
+        raise ToolError(f"{dest} already exists")
+    partial = dest.with_name(dest.name + ".part")
+    digest = hashlib.sha256()
+    request = urllib.request.Request(url, headers={"User-Agent": "fossberg-tooling"})
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response, partial.open("wb") as output:
+            while chunk := response.read(1 << 20):
+                digest.update(chunk)
+                output.write(chunk)
+    except (urllib.error.URLError, OSError) as error:
+        partial.unlink(missing_ok=True)
+        raise ToolError(f"cannot download {url}: {error}") from error
+    if digest.hexdigest() != sha256:
+        partial.unlink()
+        raise ToolError(f"{url} does not match its pinned SHA-256\n  expected {sha256}\n  got      {digest.hexdigest()}")
+    partial.replace(dest)

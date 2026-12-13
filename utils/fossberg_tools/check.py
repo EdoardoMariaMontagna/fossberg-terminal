@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 from typing import Callable
 
-from .common import ToolError, UpstreamPin, load_pin, read_list, run_git
+from .common import ToolError, UpstreamPin, load_pin, read_downloads, read_list, run_git, validate_archive
 from .patches import header_problems, orphan_patches, read_series
 from .prune import read_pruning_list
 from .sbom import BUNDLED_PATH, read_bundled
@@ -37,6 +37,8 @@ def check_repository(root: Path) -> list[str]:
             problems.append(str(error))
 
     attempt(lambda: load_pin(root))
+    attempt(lambda: [validate_archive(name, entry) for name, entry in read_downloads(root).items()
+                     if name != "upstream"])
     attempt(lambda: read_pruning_list(root / "pruning.list"))
     attempt(lambda: read_rules(root / "domain_substitution.list"))
     attempt(lambda: check_flags(root / "flags.cmake"))
