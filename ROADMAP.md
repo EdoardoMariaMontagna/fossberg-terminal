@@ -25,6 +25,8 @@ Fincept Terminal is a native C++20 and Qt 6 desktop terminal with an embedded Py
 
 ### Inventory
 
+The machine-checked version of this table is [`inventory/non-free.ini`](inventory/non-free.ini): CI fails when one of its paths disappears from upstream or a licence finding is not covered by it.
+
 | Area | What upstream does | FOSSberg action |
 |---|---|---|
 | Identity | Sign-in to a Fincept account is required ([`WindowFrame_Auth.cpp`][auth]). Google sign-in and MFA go through `api.fincept.in`. | Local profile. Keep the local PIN lock. |
@@ -34,7 +36,7 @@ Fincept Terminal is a native C++20 and Qt 6 desktop terminal with an embedded Py
 | Updates | The update feed [`updates.json`][updates] is signed with Fincept's key. | Use our own signed feed, or leave updates to package managers. |
 | Downloads | A prebuilt yt-dlp executable is fetched at build time ([`CMakeLists.txt`][cmake]). uv, CPython and wheels are fetched at first run ([`PythonSetupManager.cpp`][pysetup]). | Build from source, use distribution packages, or ship an offline bundle built in CI. |
 | Bundled assets | [`klinecharts.min.js`][kline] (Apache-2.0) and a [`web3.js`][web3] bundle of `@solana/web3.js` ship prebuilt. The repository has no package manifest or lockfile to rebuild them. `natural_earth.bin` comes with its generator ([`build_natural_earth.py`][ne]), but not with the public-domain GeoJSON it is built from. | Rebuild the bundles from source with pinned lockfiles. Regenerate the map at build time from pinned downloads. |
-| Proprietary bridges | MT4 is reached through [MetaAPI][metaapi] (metaapi.cloud) and MT5 through [TickerAll][tickerall]. The proprietary `MetaTrader5` Python package is also referenced. | Remove from the default build (see phase 5). |
+| Proprietary bridges | MT4 is reached through [MetaAPI][metaapi] (metaapi.cloud) and MT5 through [TickerAll][tickerall]: hosted services that sit between the user and the broker and hold the account's credentials. TickerAll stands in for the proprietary, Windows-only `MetaTrader5` Python package, which upstream does not use. | Remove from the default build (see phase 5). |
 | Third-party data | `yfinance` is subject to Yahoo's terms. Exchange data has redistribution limits, as upstream's README itself warns. | Label with anti-features. Prefer open sources by default. |
 | Identity sent to third parties | 37 files, 36 of them Python data scripts, tell third-party services that they are Fincept Terminal, giving a `fincept.in` contact. Examples are [SEC EDGAR][sec] and OpenStreetMap's [Nominatim][nominatim]; both services ask for the contact of whoever makes the requests. | One User-Agent set by the user, with their own contact where a service requires one. |
 | Branding | Fincept trade marks, icons, the `com.fincept.terminal.core` installer ID and strings in 11 translations. | Full rebrand, with a separate settings directory so that both terminals can coexist. |
@@ -68,7 +70,7 @@ utils/                     prune, substitute, apply, check
 
 - [x] Scripts that fetch, prune, substitute domains and apply the series to a pristine upstream checkout, with tests and CI ([docs/tooling.md](docs/tooling.md))
 - [x] Software bill of materials in CycloneDX 1.6: C++ dependencies fetched with FetchContent, build-time and first-run downloads, system libraries, Python requirements and bundled JavaScript, with CI failing when it is out of date ([`sbom/`](sbom/), [docs/tooling.md](docs/tooling.md#software-bill-of-materials))
-- [ ] Licence scanning with REUSE and ScanCode, and a versioned inventory of non-free parts
+- [x] Licence scanning: this repository is REUSE-compliant, and ScanCode scans the prepared upstream source, with every finding reviewed ([`licences/`](licences/)). A versioned inventory of non-free parts, checked against the source ([`inventory/non-free.ini`](inventory/non-free.ini)). For v4.5.3, no upstream file is under a non-free licence: the 31 findings are 22 false positives and 9 mere references. What is not free in upstream lies in its services and downloads, not in its licences.
 - [ ] **Blob guard**: CI fails when an upstream release adds binaries, minified files, Git LFS pointer files or Fincept endpoints. Upstream's `.gitattributes` already routes `*.zip` through Git LFS, although there are none today.
 - [ ] **Zero phone-home test**: the built terminal runs on an isolated network behind a logging proxy. It goes from first start to the dashboard and must open no connection without user action.
 

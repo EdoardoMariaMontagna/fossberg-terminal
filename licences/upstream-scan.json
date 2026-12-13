@@ -1,0 +1,1903 @@
+{
+  "tool": "scancode-toolkit 33.0.0",
+  "upstream": {
+    "tag": "v4.5.3",
+    "commit": "63a7ed6457d4dbbf6de6c5641e6227dbbe1e9974"
+  },
+  "scanned-files": 4575,
+  "files-with-licences": 494,
+  "licences": [
+    {
+      "spdx": "AGPL-3.0-only",
+      "category": "Copyleft",
+      "accepted": true,
+      "files": 33
+    },
+    {
+      "spdx": "AGPL-3.0-or-later",
+      "category": "Copyleft",
+      "accepted": true,
+      "files": 21
+    },
+    {
+      "spdx": "Apache-2.0",
+      "category": "Permissive",
+      "accepted": true,
+      "files": 421
+    },
+    {
+      "spdx": "BSD-3-Clause",
+      "category": "Permissive",
+      "accepted": true,
+      "files": 1
+    },
+    {
+      "spdx": "CC-BY-4.0",
+      "category": "Permissive",
+      "accepted": true,
+      "files": 2
+    },
+    {
+      "spdx": "CC-BY-SA-4.0",
+      "category": "Copyleft Limited",
+      "accepted": false,
+      "files": 1
+    },
+    {
+      "spdx": "FSFAP",
+      "category": "Permissive",
+      "accepted": true,
+      "files": 2
+    },
+    {
+      "spdx": "GPL-1.0-or-later",
+      "category": "Copyleft",
+      "accepted": false,
+      "files": 1
+    },
+    {
+      "spdx": "GPL-2.0-only",
+      "category": "Copyleft",
+      "accepted": false,
+      "files": 4
+    },
+    {
+      "spdx": "GPL-3.0-only",
+      "category": "Copyleft",
+      "accepted": true,
+      "files": 4
+    },
+    {
+      "spdx": "LGPL-3.0-only",
+      "category": "Copyleft Limited",
+      "accepted": true,
+      "files": 7
+    },
+    {
+      "spdx": "LicenseRef-scancode-commercial-license",
+      "category": "Commercial",
+      "accepted": false,
+      "files": 1
+    },
+    {
+      "spdx": "LicenseRef-scancode-proprietary-license",
+      "category": "Commercial",
+      "accepted": false,
+      "files": 18
+    },
+    {
+      "spdx": "LicenseRef-scancode-public-domain",
+      "category": "Public Domain",
+      "accepted": true,
+      "files": 4
+    },
+    {
+      "spdx": "LicenseRef-scancode-unknown-license-reference",
+      "category": "Unstated License",
+      "accepted": false,
+      "files": 2
+    },
+    {
+      "spdx": "LicenseRef-scancode-unknown-spdx",
+      "category": "Unstated License",
+      "accepted": false,
+      "files": 3
+    },
+    {
+      "spdx": "MIT",
+      "category": "Permissive",
+      "accepted": true,
+      "files": 7
+    },
+    {
+      "spdx": "MPL-1.1",
+      "category": "Copyleft Limited",
+      "accepted": false,
+      "files": 2
+    },
+    {
+      "spdx": "MS-RL",
+      "category": "Copyleft Limited",
+      "accepted": false,
+      "files": 1
+    },
+    {
+      "spdx": "ODbL-1.0",
+      "category": "Copyleft",
+      "accepted": false,
+      "files": 1
+    },
+    {
+      "spdx": "OFL-1.1",
+      "category": "Copyleft Limited",
+      "accepted": true,
+      "files": 6
+    },
+    {
+      "spdx": "OpenSSL",
+      "category": "Permissive",
+      "accepted": false,
+      "files": 1
+    },
+    {
+      "spdx": "Python-2.0",
+      "category": "Permissive",
+      "accepted": true,
+      "files": 1
+    },
+    {
+      "spdx": "SPL-1.0",
+      "category": "Copyleft Limited",
+      "accepted": false,
+      "files": 1
+    },
+    {
+      "spdx": "mplus",
+      "category": "Permissive",
+      "accepted": false,
+      "files": 1
+    }
+  ],
+  "findings": [
+    {
+      "path": ".github/workflows/release.yml",
+      "licence": "LicenseRef-scancode-unknown-license-reference",
+      "expression": "LicenseRef-scancode-unknown-license-reference",
+      "decision": "reference",
+      "review": "release-workflow"
+    },
+    {
+      "path": "README.md",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "AGPL-3.0-or-later AND LicenseRef-scancode-proprietary-license AND AGPL-3.0-only",
+      "decision": "reference",
+      "review": "upstream-readme"
+    },
+    {
+      "path": "fincept-qt/CMakeLists.txt",
+      "licence": "GPL-1.0-or-later",
+      "expression": "LGPL-3.0-only AND GPL-1.0-or-later",
+      "decision": "reference",
+      "review": "cmake-comments"
+    },
+    {
+      "path": "fincept-qt/CMakeLists.txt",
+      "licence": "LicenseRef-scancode-unknown-license-reference",
+      "expression": "LicenseRef-scancode-unknown-license-reference",
+      "decision": "reference",
+      "review": "cmake-comments"
+    },
+    {
+      "path": "fincept-qt/CMakeLists.txt",
+      "licence": "OpenSSL",
+      "expression": "OpenSSL",
+      "decision": "reference",
+      "review": "cmake-comments"
+    },
+    {
+      "path": "fincept-qt/imf_flows.json",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "imf-survey-description"
+    },
+    {
+      "path": "fincept-qt/resources/wallet/vendor/web3.js",
+      "licence": "mplus",
+      "expression": "BSD-3-Clause AND mplus",
+      "decision": "false-positive",
+      "review": "web3-weak-match"
+    },
+    {
+      "path": "fincept-qt/scripts/Analytics/alternateInvestment/alt_market_snapshot.py",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/scripts/Analytics/backtesting/tests/helpers.py",
+      "licence": "SPL-1.0",
+      "expression": "SPL-1.0",
+      "decision": "false-positive",
+      "review": "stock-split-variable"
+    },
+    {
+      "path": "fincept-qt/scripts/akshare_macro.py",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/scripts/cftc_data.py",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/scripts/notebook_cell_runner.py",
+      "licence": "MPL-1.1",
+      "expression": "MPL-1.1",
+      "decision": "false-positive",
+      "review": "matplotlib-style"
+    },
+    {
+      "path": "fincept-qt/scripts/unesco_data.py",
+      "licence": "CC-BY-SA-4.0",
+      "expression": "CC-BY-SA-4.0",
+      "decision": "reference",
+      "review": "unesco-data-licence"
+    },
+    {
+      "path": "fincept-qt/src/screens/alt_investments/AltInvestmentsScreen_Live.cpp",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/src/screens/economics/panels/CftcPanel.cpp",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/src/screens/info/TrademarksScreen.cpp",
+      "licence": "ODbL-1.0",
+      "expression": "ODbL-1.0",
+      "decision": "reference",
+      "review": "openstreetmap-attribution"
+    },
+    {
+      "path": "fincept-qt/src/services/notebooks/NotebookKernel.cpp",
+      "licence": "MPL-1.1",
+      "expression": "MPL-1.1",
+      "decision": "false-positive",
+      "review": "matplotlib-style"
+    },
+    {
+      "path": "fincept-qt/src/ui/widgets/ResultLayout.cpp",
+      "licence": "MS-RL",
+      "expression": "MS-RL",
+      "decision": "false-positive",
+      "review": "millisecond-variable"
+    },
+    {
+      "path": "fincept-qt/third_party/qzip/README.md",
+      "licence": "GPL-2.0-only",
+      "expression": "LicenseRef-scancode-commercial-license AND LGPL-3.0-only AND GPL-2.0-only AND GPL-3.0-only",
+      "decision": "reference",
+      "review": "qzip-readme"
+    },
+    {
+      "path": "fincept-qt/third_party/qzip/README.md",
+      "licence": "LicenseRef-scancode-commercial-license",
+      "expression": "LicenseRef-scancode-commercial-license AND LGPL-3.0-only AND GPL-2.0-only AND GPL-3.0-only",
+      "decision": "reference",
+      "review": "qzip-readme"
+    },
+    {
+      "path": "fincept-qt/translations/fincept_de_DE.ts",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/translations/fincept_es_ES.ts",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/translations/fincept_fr_FR.ts",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/translations/fincept_id_ID.ts",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/translations/fincept_it_IT.ts",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/translations/fincept_pt_BR.ts",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/translations/fincept_tr_TR.ts",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/translations/fincept_vi_VN.ts",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/translations/fincept_zh_CN.ts",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/translations/fincept_zh_HK.ts",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    },
+    {
+      "path": "fincept-qt/translations/fincept_zh_TW.ts",
+      "licence": "LicenseRef-scancode-proprietary-license",
+      "expression": "LicenseRef-scancode-proprietary-license",
+      "decision": "false-positive",
+      "review": "cftc-non-commercial"
+    }
+  ],
+  "files": {
+    ".github/CONTRIBUTING.md": [
+      "AGPL-3.0-only",
+      "AGPL-3.0-or-later AND AGPL-3.0-only"
+    ],
+    ".github/workflows/release.yml": [
+      "AGPL-3.0-only AND LGPL-3.0-only",
+      "LicenseRef-scancode-unknown-license-reference"
+    ],
+    "LICENSE": [
+      "AGPL-3.0-only"
+    ],
+    "README.md": [
+      "AGPL-3.0-only",
+      "AGPL-3.0-only AND AGPL-3.0-or-later",
+      "AGPL-3.0-or-later AND LicenseRef-scancode-proprietary-license AND AGPL-3.0-only"
+    ],
+    "docs/ALPHA_ARENA.md": [
+      "AGPL-3.0-or-later AND AGPL-3.0-only"
+    ],
+    "docs/CONTRIBUTING.md": [
+      "AGPL-3.0-or-later"
+    ],
+    "docs/GETTING_STARTED.md": [
+      "AGPL-3.0-only"
+    ],
+    "docs/translations/README.de.md": [
+      "AGPL-3.0-only",
+      "AGPL-3.0-only AND AGPL-3.0-or-later",
+      "AGPL-3.0-or-later AND AGPL-3.0-only"
+    ],
+    "docs/translations/README.es.md": [
+      "AGPL-3.0-only",
+      "AGPL-3.0-only AND AGPL-3.0-or-later",
+      "AGPL-3.0-or-later AND AGPL-3.0-only"
+    ],
+    "docs/translations/README.fr.md": [
+      "AGPL-3.0-only",
+      "AGPL-3.0-only AND AGPL-3.0-or-later",
+      "AGPL-3.0-or-later AND AGPL-3.0-only"
+    ],
+    "docs/translations/README.hi.md": [
+      "AGPL-3.0-only",
+      "AGPL-3.0-only AND AGPL-3.0-or-later",
+      "AGPL-3.0-or-later AND AGPL-3.0-only"
+    ],
+    "docs/translations/README.ja.md": [
+      "AGPL-3.0-only",
+      "AGPL-3.0-only AND AGPL-3.0-or-later",
+      "AGPL-3.0-or-later AND AGPL-3.0-only"
+    ],
+    "docs/translations/README.ko.md": [
+      "AGPL-3.0-only",
+      "AGPL-3.0-only AND AGPL-3.0-or-later",
+      "AGPL-3.0-or-later AND AGPL-3.0-only"
+    ],
+    "docs/translations/README.zh-CN.md": [
+      "AGPL-3.0-only",
+      "AGPL-3.0-only AND AGPL-3.0-or-later",
+      "AGPL-3.0-or-later AND AGPL-3.0-only"
+    ],
+    "docs/translations/README.zh-TW.md": [
+      "AGPL-3.0-only",
+      "AGPL-3.0-only AND AGPL-3.0-or-later",
+      "AGPL-3.0-or-later AND AGPL-3.0-only"
+    ],
+    "fincept-qt/CMakeLists.txt": [
+      "AGPL-3.0-or-later",
+      "LGPL-3.0-only AND GPL-1.0-or-later",
+      "LicenseRef-scancode-unknown-license-reference",
+      "OpenSSL"
+    ],
+    "fincept-qt/docs/translations/README.zh-TW.md": [
+      "AGPL-3.0-only"
+    ],
+    "fincept-qt/imf_flows.json": [
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/packaging/flatpak/in.fincept.FinceptTerminal.metainfo.xml": [
+      "FSFAP AND AGPL-3.0-only AND AGPL-3.0-or-later"
+    ],
+    "fincept-qt/packaging/linux/fincept-terminal.appdata.xml": [
+      "FSFAP AND AGPL-3.0-only AND AGPL-3.0-or-later"
+    ],
+    "fincept-qt/resources/app.rc.in": [
+      "AGPL-3.0-or-later"
+    ],
+    "fincept-qt/resources/charts/vendor/klinecharts.min.js": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/resources/data_connectors.json": [
+      "CC-BY-4.0"
+    ],
+    "fincept-qt/resources/fonts/JetBrainsMono-Bold.ttf": [
+      "OFL-1.1"
+    ],
+    "fincept-qt/resources/fonts/JetBrainsMono-Medium.ttf": [
+      "OFL-1.1"
+    ],
+    "fincept-qt/resources/fonts/JetBrainsMono-Regular.ttf": [
+      "OFL-1.1"
+    ],
+    "fincept-qt/resources/fonts/JetBrainsMono-SemiBold.ttf": [
+      "OFL-1.1"
+    ],
+    "fincept-qt/resources/fonts/OFL.txt": [
+      "OFL-1.1"
+    ],
+    "fincept-qt/resources/fonts/fonts.qrc": [
+      "OFL-1.1"
+    ],
+    "fincept-qt/resources/maps/NATURAL_EARTH.txt": [
+      "LicenseRef-scancode-public-domain"
+    ],
+    "fincept-qt/resources/maps/maps.qrc": [
+      "LicenseRef-scancode-public-domain"
+    ],
+    "fincept-qt/resources/vader/LICENSE.txt": [
+      "MIT"
+    ],
+    "fincept-qt/resources/vader/vader.qrc": [
+      "MIT"
+    ],
+    "fincept-qt/resources/wallet/vendor/web3.js": [
+      "BSD-3-Clause AND mplus",
+      "MIT"
+    ],
+    "fincept-qt/scripts/Analytics/alternateInvestment/alt_market_snapshot.py": [
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/scripts/Analytics/backtesting/tests/helpers.py": [
+      "SPL-1.0"
+    ],
+    "fincept-qt/scripts/Analytics/py_vollib_wrapper/README.md": [
+      "MIT"
+    ],
+    "fincept-qt/scripts/Analytics/pypme_wrapper/README.md": [
+      "AGPL-3.0-or-later"
+    ],
+    "fincept-qt/scripts/Analytics/statsmodels_wrapper/README.md": [
+      "AGPL-3.0-or-later"
+    ],
+    "fincept-qt/scripts/README.md": [
+      "AGPL-3.0-or-later"
+    ],
+    "fincept-qt/scripts/akshare_macro.py": [
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/scripts/cftc_data.py": [
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/scripts/ember_energy_data.py": [
+      "CC-BY-4.0"
+    ],
+    "fincept-qt/scripts/notebook_cell_runner.py": [
+      "MPL-1.1"
+    ],
+    "fincept-qt/scripts/strategies/AccumulativeInsightPortfolioRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AddAlphaModelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AddFutureOptionContractDataStreamingRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AddFutureOptionSingleOptionChainSelectedInUniverseFilterRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AddOptionContractExpiresRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AddOptionContractFromUniverseRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AddRemoveSecurityRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AddRiskManagementAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AddUniverseSelectionModelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AlgorithmModeAndDeploymentTargetAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AllShortableSymbolsCoarseSelectionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AsynchronousUniverseRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AutoRegressiveIntegratedMovingAverageRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/AuxiliaryDataHandlersRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BaseFrameworkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicCSharpIntegrationTemplateAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicSetAccountCurrencyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicSetAccountCurrencyWithAmountAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateAxosAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateCfdAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateContinuousFutureAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateContinuousFutureWithExtendedMarketAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateCryptoAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateCryptoFutureAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateCryptoFutureHourlyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateDailyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateEurexFuturesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFillForwardAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateForexAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFutureOptionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFutureRolloverAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFuturesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFuturesConsolidationAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFuturesDailyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFuturesFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFuturesFrameworkWithExtendedMarketAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFuturesHistoryAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFuturesHistoryWithExtendedMarketHoursAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFuturesHourlyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFuturesWithExtendedMarketAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFuturesWithExtendedMarketDailyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateFuturesWithExtendedMarketHourlyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateIndexAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateIndexDailyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateIndexOptionsAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateIndiaAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateIndiaIndexAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateIntrinioEconomicData.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateLibrary.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateOptionEquityStrategyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateOptionStrategyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateOptionTradesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateOptionsAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateOptionsConsolidationAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateOptionsDailyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateOptionsFilterUniverseAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateOptionsFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateOptionsHistoryAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateOptionsHourlyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateOptionsPriceModel.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateSPXWeeklyIndexOptionsAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BasicTemplateTradableIndexAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BlackLittermanPortfolioOptimizationFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BrokerageActivityEventHandlingAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BrokerageModelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BubbleAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BybitCryptoFuturesRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BybitCryptoRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/BybitCustomDataCryptoRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CallbackCommandRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CanLiquidateWithOrderPropertiesRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CapmAlphaRankingFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ClassicRangeConsolidatorAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ClassicRangeConsolidatorWithTickAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ClassicRenkoConsolidatorAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CoarseFineAsyncUniverseRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CoarseFineFundamentalComboAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CoarseFineFundamentalRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CoarseFineOptionUniverseChainRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CoarseFundamentalTop3Algorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/Collective2PortfolioSignalExportDemonstrationAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/Collective2SignalExportDemonstrationAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ComboOrderTicketDemoAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ComboOrdersFillModelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CompleteOrderTagUpdateAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CompositeAlphaModelFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CompositeRiskManagementModelFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ConfidenceWeightedFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ConsolidateDifferentTickTypesRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ConsolidateHourBarsIntoDailyBarsRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ConsolidateRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ConstituentsQC500GeneratorAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ConstituentsUniverseRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ContinuousFutureModelsConsistencyRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ContinuousFutureRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ConvertToFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CorrectConsolidatedBarTypeForTickTypesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CoveredAndProtectiveCallStrategiesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CoveredAndProtectivePutStrategiesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CrunchDAOSignalExportDemonstrationAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomBenchmarkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomBenchmarkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomBrokerageModelRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomBrokerageSideOrderHandlingRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomBrokerageSideOrderHandlingRegressionPartialAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomBuyingPowerModelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomChartingAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomConsolidatorRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataBenchmarkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataBitcoinAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataIconicTypesAddDataRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataIndicatorExtensionsAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataLinkedIconicTypeAddDataCoarseSelectionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataLinkedIconicTypeAddDataOnSecuritiesChangedRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataMultiFileObjectStoreRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataNIFTYAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataObjectStoreRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataPropertiesRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataTypeHistoryAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataUniverseAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataUniverseRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataUniverseScheduledRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataUsingMapFileRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomDataZippedObjectStoreRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomIndicatorAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomIndicatorWithExtensionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomMarginInterestRateModelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomModelsAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomModelsPEP8Algorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomOptionAssignmentRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomOptionExerciseModelRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomPartialFillModelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomPortfolioOptimizerRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomSecurityDataFilterRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomSecurityInitializerAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomSettlementModelRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomShortableProviderRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomUniverseSelectionModelRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomVolatilityModelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/CustomWarmUpPeriodIndicatorAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/DailyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/DataConsolidationAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/DelistingEventsAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/DescendingCustomDataObjectStoreRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/DisplacedMovingAverageRibbon.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/DividendAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/DropboxBaseDataUniverseSelectionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/DropboxCoarseFineAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/DropboxUniverseSelectionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/DynamicSecurityDataRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ETFConstituentUniverseCompositeDelistingRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ETFConstituentUniverseCompositeDelistingRegressionAlgorithmNoAddEquityETF.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ETFConstituentUniverseFilterFunctionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ETFConstituentUniverseFrameworkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ETFConstituentUniverseMappedCompositeRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ETFConstituentUniverseRSIAlphaModelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ETFConstituentsFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ETFConstituentsFrameworkWithDifferentSelectionModelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ETFGlobalRotationAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/EmaCrossAlphaModelFrameworkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/EmaCrossFuturesFrontMonthAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/EmaCrossUniverseSelectionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/EmaCrossUniverseSelectionFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ExpiryHelperAlphaModelFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ExtendedMarketTradingRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FilterUniverseRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FilteredIdentityAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FinancialAdvisorDemoAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FineFundamentalFilteredUniverseRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ForwardDataOnlyFillModelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FractionalQuantityRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FuncRiskFreeRateInterestRateModelWithPythonLambda.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FundamentalCustomSelectionTimeRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FundamentalRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FundamentalUniverseSelectionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FundamentalUniverseSelectionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureContractsExtendedMarketHoursRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureOptionBuySellCallIntradayRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureOptionCallITMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureOptionCallOTMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureOptionDailyRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureOptionHourlyRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureOptionMultipleContractsInDifferentContractMonthsWithSameUnderlyingFutureRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureOptionPutITMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureOptionPutOTMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureOptionShortCallITMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureOptionShortCallOTMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureOptionShortPutITMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureOptionShortPutOTMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FutureStopMarketOrderOnExtendedHoursRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FuturesAndFuturesOptionsExpiryTimeAndLiquidationRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FuturesExtendedMarketHoursRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/FuturesMomentumAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/G10CurrencySelectionModelFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/GetParameterRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/HistoricalReturnsAlphaModelFrameworkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/HistoryAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/HistoryAuxiliaryDataRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/HistoryTickRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/HistoryWithCustomDataSourceRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/HistoryWithDifferentContinuousContractDepthOffsetsRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/HistoryWithDifferentDataMappingModeRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/HistoryWithDifferentDataNormalizationModeRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/HourReverseSplitRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/HourSplitRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ImmediateExecutionModelWorksWithBinanceFeeModel.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/InceptionDateSelectionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionBearCallSpreadAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionBearPutSpreadAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionBullCallSpreadAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionBullPutSpreadAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionBuySellCallIntradayRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionCallButterflyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionCallCalendarSpreadAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionCallITMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionCallITMGreeksExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionCallOTMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionChainApisConsistencyRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionIronCondorAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionModelsConsistencyRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionPutButterflyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionPutCalendarSpreadAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionPutITMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionPutOTMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionShortCallITMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionShortCallOTMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionShortPutITMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndexOptionShortPutOTMExpiryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndiaDataRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndicatorExtensionsSMAWithCustomIndicatorsRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndicatorHistoryAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndicatorHistoryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndicatorSelectorsWorkWithDifferentOptions.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndicatorSuiteAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndicatorWarmupAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndicatorWithRenkoBarsRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IndustryStandardSecurityIdentifiersRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/InsightScoringRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/InsightTagAlphaRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/InsightWeightingFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/IronCondorStrategyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/KerasNeuralNetworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/LICENSE-APACHE-2.0.txt": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/LimitFillRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/LimitIfTouchedRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/LiquidETFUniverseFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/LiveFeaturesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/LongAndShortButterflyCallStrategiesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/LongAndShortButterflyPutStrategiesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/LongAndShortCallCalendarSpreadStrategiesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/LongAndShortPutCalendarSpreadStrategiesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/LongAndShortStraddleStrategiesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/LongAndShortStrangleStrategiesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/LongOnlyAlphaStreamAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MACDTrendAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MacdAlphaModelFrameworkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ManuallyRemovedConsolidatorsAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ManuallySetMarketHoursAndSymbolPropertiesDatabaseEntriesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MarginCallEventsAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MarketImpactSlippageModelRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MarketOnCloseOrderBufferExtendedMarketHoursRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MarketOnCloseOrderBufferRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MarketOnOpenOnCloseAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MaximumDrawdownPercentPerSecurityFrameworkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MaximumDrawdownPercentPortfolioFrameworkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MaximumSectorExposureRiskManagementModelFrameworkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MaximumUnrealizedProfitPercentPerSecurityFrameworkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MeanReversionPortfolioAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MeanVarianceOptimizationFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MovingAverageCrossAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/MultipleSymbolConsolidationAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/NLTKSentimentTradingAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/NOTICE.txt": [
+      "Apache-2.0",
+      "Apache-2.0 AND AGPL-3.0-only"
+    ],
+    "fincept-qt/scripts/strategies/NakedCallStrategyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/NakedPutStrategyAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/NamedArgumentsRegression.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/NoUniverseSelectorRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/NullBuyingPowerOptionBullCallSpreadAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/NullMarginMultipleOrdersRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/NullOptionAssignmentRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/NumeraiSignalExportDemonstrationAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ObjectStoreExampleAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OnEndOfDayRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OnWarmupFinishedNoWarmup.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OnWarmupFinishedRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OpenInterestFuturesRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionChainApisConsistencyRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionChainConsistencyRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionChainFullDataRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionChainProviderAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionChainedUniverseSelectionModelRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionChainsMultipleFullDataRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionDataNullReferenceRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionExerciseAssignRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionIndicatorsMirrorContractsRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionIndicatorsRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionModelsConsistencyRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionOpenInterestRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionPriceModelForOptionStylesBaseRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionPriceModelForSupportedAmericanOptionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionPriceModelForSupportedAmericanOptionTimeSpanWarmupRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionPriceModelForSupportedEuropeanOptionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionPriceModelForSupportedEuropeanOptionTimeSpanWarmupRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionPriceModelForUnsupportedAmericanOptionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionPriceModelForUnsupportedAmericanOptionTimeSpanWarmupRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionPriceModelForUnsupportedEuropeanOptionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionPriceModelForUnsupportedEuropeanOptionTimeSpanWarmupRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionRenameRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionSplitRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionStrategyFactoryMethodsBaseAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionUniverseFilterGreeksRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionUniverseFilterGreeksShortcutsRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionUniverseFilterOptionsDataRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OptionUniverseHistoryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OrderTicketAssignmentDemoAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/OrderTicketDemoAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/PEP8StyleBasicAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/PandasDataFrameFromMultipleTickTypeTickHistoryRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/PandasDataFrameHistoryAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ParameterizedAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/PearsonCorrelationPairsTradingAlphaModelFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/PeriodBasedHistoryRequestNotAllowedWithTickResolutionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/PortfolioRebalanceOnCustomFuncRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/PortfolioRebalanceOnDateRulesRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/PortfolioTargetTagsRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/PythonDictionaryFeatureRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/PytorchNeuralNetworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/QuitAfterInitializationRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/QuitInInitializationRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/RangeConsolidatorAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/RangeConsolidatorWithTickAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/RawDataRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/RawPricesCoarseUniverseAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/RawPricesUniverseRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/RegisterIndicatorRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/RegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/RegressionChannelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/RiskParityPortfolioAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/RollingWindowAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/RsiAlphaModelFrameworkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ScheduledEventsAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ScheduledQueuingAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ScheduledUniverseRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ScheduledUniverseSelectionModelRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ScikitLearnLinearRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SectorExposureRiskFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SectorWeightingFrameworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SecurityCustomPropertiesAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SecurityDynamicPropertyPythonClassAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SecuritySeederRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SelectUniverseSymbolsFromIDRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SetCustomSettlementModelRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SetEquityDataNormalizationModeOnAddEquity.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SetHoldingsLiquidateExistingHoldingsMultipleTargetsRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SetHoldingsMultipleTargetsRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SetHoldingsRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ShortableProviderOrdersRejectedRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SliceGetByTypeRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SmaCrossUniverseSelectionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/SpreadExecutionModelRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/StableCoinsRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/StandardDeviationExecutionModelRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/StatisticsResultsAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/StochasticIndicatorWarmsUpProperlyRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/StopLimitOrderRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/StringToSymbolImplicitConversionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/TalibIndicatorsAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/TensorFlowNeuralNetworkAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/TickDataFilteringAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/TickHistoryRequestWithoutTickSubscriptionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/TiingoPriceAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/TimeInForceAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/TrailingStopOrderRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/TrailingStopRiskFrameworkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/TrainingExampleAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/TrainingInitializeRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/TwoLegCurrencyConversionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/UniverseOnlyRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/UniverseSelectedRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/UniverseSelectionDefinitionsAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/UniverseSelectionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/UniverseUnchangedRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/UnregisterIndicatorRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/UpdateOrderRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/UserDefinedUniverseAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/VolumeRenkoConsolidatorAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/VolumeShareSlippageModelAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/VolumeWeightedAveragePriceExecutionModelRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/WarmupAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/WarmupHistoryAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/WeeklyUniverseSelectionRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/ZeroedBenchmarkRegressionAlgorithm.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/ContingentClaimsAnalysisDefaultPredictionAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/GasAndCrudeOilEnergyCorrelationAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/GlobalEquityMeanReversionIBSAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/GreenblattMagicFormulaAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/IntradayReversalCurrencyMarketsAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/MeanReversionLunchBreakAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/MortgageRateVolatilityAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/PriceGapMeanReversionAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/RebalancingLeveragedETFAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/ShareClassMeanReversionAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/SykesShortMicroCapAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/TriangleExchangeRateArbitrageAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/TripleLeverageETFPairVolatilityDecayAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/alphas/VIXDualThrustAlpha.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/benchmarks/BasicTemplateBenchmark.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/benchmarks/CoarseFineUniverseSelectionBenchmark.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/benchmarks/EmptyEquityAndOptions400Benchmark.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/benchmarks/EmptyMinute400EquityBenchmark.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/benchmarks/EmptySingleSecuritySecondEquityBenchmark.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/benchmarks/HistoryRequestBenchmark.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/benchmarks/IndicatorRibbonBenchmark.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/benchmarks/ScheduledEventsBenchmark.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/benchmarks/StatefulCoarseUniverseSelectionBenchmark.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/benchmarks/StatelessCoarseUniverseSelectionBenchmark.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/strategies/fincept_engine/__init__.py": [
+      "MIT"
+    ],
+    "fincept-qt/scripts/strategies/main.py": [
+      "Apache-2.0"
+    ],
+    "fincept-qt/scripts/unesco_data.py": [
+      "CC-BY-SA-4.0"
+    ],
+    "fincept-qt/src/screens/about/AboutScreen.cpp": [
+      "AGPL-3.0-only",
+      "AGPL-3.0-or-later"
+    ],
+    "fincept-qt/src/screens/alt_investments/AltInvestmentsScreen_Live.cpp": [
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/src/screens/economics/panels/CftcPanel.cpp": [
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/src/screens/info/TrademarksScreen.cpp": [
+      "AGPL-3.0-or-later",
+      "LGPL-3.0-only AND Python-2.0",
+      "ODbL-1.0"
+    ],
+    "fincept-qt/src/screens/launchpad/OnboardingTour.cpp": [
+      "AGPL-3.0-only"
+    ],
+    "fincept-qt/src/services/news/VaderSentiment.cpp": [
+      "MIT"
+    ],
+    "fincept-qt/src/services/news/VaderSentiment.h": [
+      "MIT"
+    ],
+    "fincept-qt/src/services/notebooks/NotebookKernel.cpp": [
+      "MPL-1.1"
+    ],
+    "fincept-qt/src/trading/exchanges/hyperliquid/Keccak256.cpp": [
+      "LicenseRef-scancode-public-domain"
+    ],
+    "fincept-qt/src/trading/exchanges/hyperliquid/Keccak256.h": [
+      "LicenseRef-scancode-public-domain"
+    ],
+    "fincept-qt/src/ui/widgets/EnterprisePromo.cpp": [
+      "AGPL-3.0-only"
+    ],
+    "fincept-qt/src/ui/widgets/ResultLayout.cpp": [
+      "MS-RL"
+    ],
+    "fincept-qt/third_party/qzip/README.md": [
+      "LicenseRef-scancode-commercial-license AND LGPL-3.0-only AND GPL-2.0-only AND GPL-3.0-only"
+    ],
+    "fincept-qt/third_party/qzip/private/qzipreader_p.h": [
+      "LicenseRef-scancode-unknown-spdx OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only"
+    ],
+    "fincept-qt/third_party/qzip/private/qzipwriter_p.h": [
+      "LicenseRef-scancode-unknown-spdx OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only"
+    ],
+    "fincept-qt/third_party/qzip/qzip.cpp": [
+      "LicenseRef-scancode-unknown-spdx OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only"
+    ],
+    "fincept-qt/translations/fincept_de_DE.ts": [
+      "AGPL-3.0-only",
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/translations/fincept_es_ES.ts": [
+      "AGPL-3.0-only",
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/translations/fincept_fr_FR.ts": [
+      "AGPL-3.0-only",
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/translations/fincept_id_ID.ts": [
+      "AGPL-3.0-only",
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/translations/fincept_it_IT.ts": [
+      "AGPL-3.0-only",
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/translations/fincept_pt_BR.ts": [
+      "AGPL-3.0-only",
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/translations/fincept_tr_TR.ts": [
+      "AGPL-3.0-only",
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/translations/fincept_vi_VN.ts": [
+      "AGPL-3.0-only",
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/translations/fincept_zh_CN.ts": [
+      "AGPL-3.0-only",
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/translations/fincept_zh_HK.ts": [
+      "AGPL-3.0-only",
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "fincept-qt/translations/fincept_zh_TW.ts": [
+      "AGPL-3.0-only",
+      "LicenseRef-scancode-proprietary-license"
+    ],
+    "funding.json": [
+      "AGPL-3.0-only"
+    ]
+  }
+}

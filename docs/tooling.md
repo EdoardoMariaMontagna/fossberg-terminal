@@ -71,6 +71,55 @@ The SBOM is a [CycloneDX 1.6](https://cyclonedx.org/specification/overview/) doc
 
 Every parser stops at what it does not understand: a FetchContent pinned to a tag, an unknown download, a requirement that is not a plain one, or bundled material without an entry in `sbom/bundled.ini`. A changed bundled file stops it too, until someone has checked the new content and updated its entry. The output is deterministic: it has no timestamp, and its serial number derives from its content. When upstream changes a dependency, the change therefore shows up in the pull request's diff. CI fails if the committed file was not regenerated.
 
+## The non-free inventory
+
+[`inventory/non-free.ini`](../inventory/non-free.ini) lists the parts of the upstream source that are not free or break the [Freedom Policy](../FREEDOM-POLICY.md). Each entry records:
+
+- the policy at stake and the anti-features involved;
+- the paths and SBOM components concerned;
+- what FOSSberg does about it, and in which roadmap phase;
+- whether that is still `open` or `done`.
+
+```sh
+python3 utils/fossberg.py inventory build/src
+```
+
+The command checks the inventory against a prepared tree. Every path of an open entry must still exist, so a file that upstream moves or renames shows up as a problem instead of silently escaping the inventory. Every SBOM reference must name a component of the committed SBOM. A patch that fixes an entry sets it to `done` in the same pull request.
+
+## Licence scan
+
+CI scans the prepared source with [ScanCode Toolkit](https://github.com/aboutcode-org/scancode-toolkit), pinned by SHA-256 in `downloads.ini`. The scan takes about 15 minutes. CI then checks the result:
+
+```sh
+python3 utils/fossberg.py licences scancode.json           # write licences/upstream-scan.json
+python3 utils/fossberg.py licences scancode.json --check   # fail on an unreviewed finding or an outdated summary
+```
+
+How each detection is judged:
+
+- A detection is **accepted** when its SPDX expression can be satisfied by the licences in [`licences/accepted.list`](../licences/accepted.list): free, and compatible with AGPL-3.0-or-later. An `OR` needs one accepted alternative; an `AND` needs all of its parts.
+- Every other licence in a detection is a **finding**. Each finding must be reviewed in [`licences/reviewed.ini`](../licences/reviewed.ini) as one of:
+  - `false-positive`: the words matched are not about licensing;
+  - `reference`: the text mentions a licence but is not under it;
+  - `non-free`: a real problem. The review names the entry of the non-free inventory that deals with it.
+- A review that no longer matches a finding is an error too, so the reviews cannot go stale.
+
+The committed summary lists, for every file in which ScanCode found a licence, the expressions it detected. When upstream adds or changes a licence, the pull request's diff therefore shows it. CI keeps the raw scan as an artifact named `scancode-<commit>` for 30 days; `gh run download` fetches it.
+
+To scan locally, use Linux on x86-64 with Python 3.12. The macOS build of the application needs Rosetta.
+
+```sh
+TREE="$PWD/build/src"
+python3 utils/fossberg.py download scancode /tmp/scancode.tar.gz
+mkdir /tmp/scancode && tar -xzf /tmp/scancode.tar.gz -C /tmp/scancode --strip-components 1
+rm -rf "$TREE/.git"
+cd /tmp/scancode && ./scancode --license --license-references --strip-root --processes 4 --json /tmp/scan.json "$TREE"
+```
+
+## Copyright and licence of this repository
+
+Every file of this repository states its copyright and licence, as the [REUSE Specification](https://reuse.software/spec-3.3/) requires. Most files carry an SPDX header; [`REUSE.toml`](../REUSE.toml) covers the few that cannot. CI runs `reuse lint`, installing REUSE from [`ci/requirements-reuse.txt`](../ci/requirements-reuse.txt), a lock pinned by hash. Example headers that the tooling searches for belong between `REUSE-IgnoreStart` and `REUSE-IgnoreEnd` markers.
+
 ## Writing a patch
 
 1. Prepare a development tree. It is pruned and patched but not substituted, and committed as "FOSSberg base":
@@ -122,7 +171,8 @@ Every parser stops at what it does not understand: a FetchContent pinned to a ta
 
    Fix the pruning entries and patches that no longer apply until this succeeds.
 
-4. Regenerate the SBOM and review its diff. Each new or changed dependency is something the new release brings in:
+4. After CI has scanned the new release, review every new licence finding (see [Licence scan](#licence-scan)) and update the non-free inventory.
+5. Regenerate the SBOM and review its diff. Each new or changed dependency is something the new release brings in:
 
    ```sh
    python3 utils/fossberg.py sbom build/new

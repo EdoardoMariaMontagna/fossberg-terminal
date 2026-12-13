@@ -11,6 +11,8 @@ from typing import Callable
 
 from .common import ToolError, UpstreamPin, load_pin, read_downloads, read_list, run_git, validate_archive
 from .patches import header_problems, orphan_patches, read_series
+from .inventory import INVENTORY_PATH, read_inventory
+from .licences import ACCEPTED_PATH, REVIEWED_PATH, read_accepted, read_reviewed
 from .prune import read_pruning_list
 from .sbom import BUNDLED_PATH, read_bundled
 from .substitute import read_rules
@@ -43,6 +45,9 @@ def check_repository(root: Path) -> list[str]:
     attempt(lambda: read_rules(root / "domain_substitution.list"))
     attempt(lambda: check_flags(root / "flags.cmake"))
     attempt(lambda: read_bundled(root / BUNDLED_PATH))
+    attempt(lambda: read_inventory(root / INVENTORY_PATH))
+    attempt(lambda: read_accepted(root / ACCEPTED_PATH))
+    attempt(lambda: read_reviewed(root / REVIEWED_PATH, read_inventory(root / INVENTORY_PATH)))
 
     patches_dir = root / "patches"
     try:

@@ -7,6 +7,6 @@
 version = 1
 
 [[annotations]]
-path = ["NOTICE", ".github/pull_request_template.md", "sbom/fossberg-terminal.cdx.json"]
+path = ["NOTICE", ".github/pull_request_template.md", "sbom/fossberg-terminal.cdx.json", "licences/upstream-scan.json"]
 SPDX-FileCopyrightText = "2026 The FOSSberg Terminal contributors"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
