@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+#
+# Files removed from the upstream tree before patches are applied.
+# One path per line, relative to the root of the upstream tree. Every entry
+# must exist: a missing file means upstream has changed and the list needs
+# review. A file is added here together with whatever makes its removal safe,
+# such as a patch or a download that replaces it.
+
+# Fincept's update manifest, signed with Fincept's key. FOSSberg does not use
+# Fincept's update channel. Not referenced by the build.
+updates.json

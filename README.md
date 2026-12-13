@@ -38,6 +38,14 @@ FOSSberg Terminal is not a hard fork. Like ungoogled-chromium, it is a set of sm
 
 Releases are versioned after upstream: `4.5.3-1` is the first FOSSberg revision of Fincept Terminal 4.5.3.
 
+To prepare the source yourself, you need Python 3.10 or later and Git:
+
+```sh
+python3 utils/fossberg.py prepare build/src
+```
+
+See [docs/tooling.md](docs/tooling.md) for every step and for how to write a patch.
+
 ## Licence
 
 FOSSberg Terminal is licensed under the **GNU Affero General Public License, version 3 or (at your option) any later version**. See [LICENSE](LICENSE).

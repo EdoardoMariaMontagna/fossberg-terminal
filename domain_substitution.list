@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+#
+# Domain substitution, applied to every text file of the upstream tree after
+# the patches. Format: <Python regular expression>#<replacement>, split at the
+# last '#'. Replacements use the reserved .invalid top-level domain (RFC 6761),
+# which never resolves: anything the patches miss fails closed instead of
+# reaching a Fincept server. Every replacement must contain ".invalid" and must
+# not match its own rule, so that substitution can safely run twice.
+#
+# Substitution is a safety net, not the fix: features that talk to these hosts
+# are disabled by patches.
+
+# Fincept's domain: api., markets., docs., the bare domain and e-mail addresses.
+# 'com.fincept.terminal' is an application identifier, not a domain, and is left alone.
+(?i)(?<![a-z0-9-])fincept\.in(?![a-z0-9-])#fincept.invalid
+
+# Fincept's GitHub organisation. The updater downloads its manifest from here.
+(?i)\bgithub\.com/Fincept-Corporation\b#github.invalid/Fincept-Corporation
+(?i)\braw\.githubusercontent\.com/Fincept-Corporation\b#raw.githubusercontent.invalid/Fincept-Corporation
+(?i)\bapi\.github\.com/repos/Fincept-Corporation\b#api.github.invalid/repos/Fincept-Corporation

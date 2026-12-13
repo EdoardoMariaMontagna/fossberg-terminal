@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+#
+# Patches applied to the pruned upstream tree, in this order. One path per
+# line, relative to this directory. Every .patch file under patches/ must be
+# listed here, and every listed file must exist.
+#
+# The first patches arrive in phase 2 of the roadmap.

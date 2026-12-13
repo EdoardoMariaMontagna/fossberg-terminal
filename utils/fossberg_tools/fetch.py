@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+"""Fetch the pinned upstream commit into a fresh directory and verify it."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from .common import ToolError, run_git, tree_digest
+
+# Line endings must not depend on the platform, or the content digest would too.
+CHECKOUT_CONFIG = {"core.autocrlf": "false", "core.eol": "lf"}
+
+
+def fetch(url: str, commit: str, dest: Path, expected_digest: str | None) -> str:
+    """Check out exactly 'commit' from 'url' into 'dest' and return its content digest.
+
+    'dest' must not exist or must be empty. When 'expected_digest' is given, a
+    mismatch is an error: the source is not what the pin says it is.
+    """
+    if dest.exists() and (not dest.is_dir() or any(dest.iterdir())):
+        raise ToolError(f"{dest} already exists and is not empty: remove it or choose another directory")
+    dest.mkdir(parents=True, exist_ok=True)
+
+    run_git(["init", "--quiet", str(dest)])
+    for key, value in CHECKOUT_CONFIG.items():
+        run_git(["config", key, value], cwd=dest)
+    # Fetch the commit itself, not the tag: tags can be moved, commits cannot.
+    run_git(["fetch", "--quiet", "--depth", "1", "--no-tags", url, commit], cwd=dest)
+    run_git(["-c", "advice.detachedHead=false", "checkout", "--quiet", "FETCH_HEAD"], cwd=dest)
+
+    head = run_git(["rev-parse", "HEAD"], cwd=dest).strip()
+    if head != commit:
+        raise ToolError(f"fetched {head}, but the pin is {commit}")
+
+    digest = tree_digest(dest)
+    if expected_digest is not None and digest != expected_digest:
+        raise ToolError(
+            "the fetched source does not match the pinned content digest\n"
+            f"  expected {expected_digest}\n  got      {digest}"
+        )
+    return digest
