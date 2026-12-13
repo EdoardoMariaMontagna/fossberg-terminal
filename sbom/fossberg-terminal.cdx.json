@@ -1,0 +1,3515 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:cc616014-b371-592c-a3f1-da17e6c35b12",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "fossberg.py sbom",
+          "externalReferences": [
+            {
+              "type": "vcs",
+              "url": "https://github.com/EdoardoMariaMontagna/fossberg-terminal"
+            }
+          ]
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "bom-ref": "fossberg-terminal",
+      "name": "FOSSberg Terminal",
+      "version": "4.5.3-1",
+      "licenses": [
+        {
+          "license": {
+            "id": "AGPL-3.0-or-later"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/EdoardoMariaMontagna/fossberg-terminal"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "fossberg:upstream-tag",
+        "value": "v4.5.3"
+      },
+      {
+        "name": "fossberg:upstream-commit",
+        "value": "63a7ed6457d4dbbf6de6c5641e6227dbbe1e9974"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "application",
+      "bom-ref": "upstream:fincept-terminal",
+      "name": "Fincept Terminal",
+      "version": "4.5.3",
+      "licenses": [
+        {
+          "license": {
+            "id": "AGPL-3.0-or-later"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/Fincept-Corporation/FinceptTerminal.git#63a7ed6457d4dbbf6de6c5641e6227dbbe1e9974"
+        }
+      ],
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "upstream"
+        },
+        {
+          "name": "fossberg:commit",
+          "value": "63a7ed6457d4dbbf6de6c5641e6227dbbe1e9974"
+        },
+        {
+          "name": "fossberg:tree-sha256",
+          "value": "4703d01512554433ed24d27b746cc448a6721a70c867772d4b2ce357075472cc"
+        }
+      ],
+      "purl": "pkg:github/Fincept-Corporation/FinceptTerminal@63a7ed6457d4dbbf6de6c5641e6227dbbe1e9974"
+    },
+    {
+      "type": "library",
+      "bom-ref": "cmake:ed25519",
+      "name": "ed25519",
+      "version": "master @ 2026-04-27",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/orlp/ed25519.git#b1f19fab4aebe607805620d25a5e42566ce46a0e"
+        }
+      ],
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "cmake-fetchcontent"
+        },
+        {
+          "name": "fossberg:commit",
+          "value": "b1f19fab4aebe607805620d25a5e42566ce46a0e"
+        },
+        {
+          "name": "fossberg:declared-in",
+          "value": "fincept-qt/CMakeLists.txt:834"
+        }
+      ],
+      "purl": "pkg:github/orlp/ed25519@b1f19fab4aebe607805620d25a5e42566ce46a0e"
+    },
+    {
+      "type": "library",
+      "bom-ref": "cmake:md4c",
+      "name": "md4c",
+      "version": "release-0.5.2",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/mity/md4c.git#729e6b8b320caa96328968ab27d7db2235e4fb47"
+        }
+      ],
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "cmake-fetchcontent"
+        },
+        {
+          "name": "fossberg:commit",
+          "value": "729e6b8b320caa96328968ab27d7db2235e4fb47"
+        },
+        {
+          "name": "fossberg:declared-in",
+          "value": "fincept-qt/CMakeLists.txt:696"
+        }
+      ],
+      "purl": "pkg:github/mity/md4c@729e6b8b320caa96328968ab27d7db2235e4fb47"
+    },
+    {
+      "type": "library",
+      "bom-ref": "cmake:QGeoView",
+      "name": "QGeoView",
+      "version": "master @ 2026-04-11",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/AmonRaNet/QGeoView.git#4b2c52c80940e1073c259ded1a57df83036ba1c9"
+        }
+      ],
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "cmake-fetchcontent"
+        },
+        {
+          "name": "fossberg:commit",
+          "value": "4b2c52c80940e1073c259ded1a57df83036ba1c9"
+        },
+        {
+          "name": "fossberg:declared-in",
+          "value": "fincept-qt/CMakeLists.txt:741"
+        }
+      ],
+      "purl": "pkg:github/AmonRaNet/QGeoView@4b2c52c80940e1073c259ded1a57df83036ba1c9"
+    },
+    {
+      "type": "library",
+      "bom-ref": "cmake:QtADS",
+      "name": "QtADS",
+      "version": "4.5.0",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/githubuser0xFFFF/Qt-Advanced-Docking-System.git#87cffe5d40307c61141c88b88c10c5e7d181d880"
+        }
+      ],
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "cmake-fetchcontent"
+        },
+        {
+          "name": "fossberg:commit",
+          "value": "87cffe5d40307c61141c88b88c10c5e7d181d880"
+        },
+        {
+          "name": "fossberg:declared-in",
+          "value": "fincept-qt/CMakeLists.txt:794"
+        }
+      ],
+      "purl": "pkg:github/githubuser0xFFFF/Qt-Advanced-Docking-System@87cffe5d40307c61141c88b88c10c5e7d181d880"
+    },
+    {
+      "type": "library",
+      "bom-ref": "cmake:QXlsx",
+      "name": "QXlsx",
+      "version": "v1.4.9",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/QtExcel/QXlsx.git#3192b808a283f8eb18c97b9a087bf085054e9bb0"
+        }
+      ],
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "cmake-fetchcontent"
+        },
+        {
+          "name": "fossberg:commit",
+          "value": "3192b808a283f8eb18c97b9a087bf085054e9bb0"
+        },
+        {
+          "name": "fossberg:declared-in",
+          "value": "fincept-qt/CMakeLists.txt:613"
+        }
+      ],
+      "purl": "pkg:github/QtExcel/QXlsx@3192b808a283f8eb18c97b9a087bf085054e9bb0"
+    },
+    {
+      "type": "application",
+      "bom-ref": "build-download:yt-dlp",
+      "name": "yt-dlp",
+      "version": "2026.03.17",
+      "purl": "pkg:github/yt-dlp/yt-dlp@2026.03.17",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.03.17/yt-dlp.exe",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "3db811b366b2da47337d2fcfdfe5bbd9a258dad3f350c54974f005df115a1545"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.03.17/yt-dlp_macos",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "e80c47b3ce712acee51d5e3d4eace2d181b44d38f1942c3a32e3c7ff53cd9ed5"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://github.com/yt-dlp/yt-dlp/releases/download/2026.03.17/yt-dlp_linux",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c2b0189f581fe4a2ddd41954f1bcb7d327db04b07ed0dea97e4f1b3e09b5dd8e"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "build-download"
+        },
+        {
+          "name": "fossberg:declared-in",
+          "value": "fincept-qt/CMakeLists.txt:4716"
+        },
+        {
+          "name": "fossberg:status",
+          "value": "not downloaded: flags.cmake sets FINCEPT_DOWNLOAD_YTDLP OFF"
+        }
+      ],
+      "scope": "excluded"
+    },
+    {
+      "type": "library",
+      "bom-ref": "system:OpenGL",
+      "name": "OpenGL",
+      "scope": "optional",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "system"
+        },
+        {
+          "name": "fossberg:provided-by",
+          "value": "build environment"
+        },
+        {
+          "name": "fossberg:declared-in",
+          "value": "fincept-qt/CMakeLists.txt:419"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "system:OpenSSL",
+      "name": "OpenSSL",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "system"
+        },
+        {
+          "name": "fossberg:provided-by",
+          "value": "build environment"
+        },
+        {
+          "name": "fossberg:declared-in",
+          "value": "fincept-qt/CMakeLists.txt:4256"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "system:Qt6",
+      "name": "Qt6",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "system"
+        },
+        {
+          "name": "fossberg:provided-by",
+          "value": "build environment"
+        },
+        {
+          "name": "fossberg:declared-in",
+          "value": "fincept-qt/CMakeLists.txt:483, fincept-qt/CMakeLists.txt:499, fincept-qt/CMakeLists.txt:503, fincept-qt/CMakeLists.txt:510, fincept-qt/CMakeLists.txt:516, fincept-qt/CMakeLists.txt:522, fincept-qt/CMakeLists.txt:532, fincept-qt/tests/CMakeLists.txt:32, fincept-qt/tests/CMakeLists.txt:632, fincept-qt/tests/CMakeLists.txt:1177"
+        },
+        {
+          "name": "fossberg:modules",
+          "value": "Charts Concurrent LinguistTools Multimedia MultimediaWidgets Network PrintSupport Sql Test TextToSpeech WaylandClient WebChannel WebEngineWidgets WebSockets Widgets"
+        }
+      ],
+      "version": "6.8.3"
+    },
+    {
+      "type": "library",
+      "bom-ref": "system:Qt6ZlibPrivate",
+      "name": "Qt6ZlibPrivate",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "system"
+        },
+        {
+          "name": "fossberg:provided-by",
+          "value": "build environment"
+        },
+        {
+          "name": "fossberg:declared-in",
+          "value": "fincept-qt/CMakeLists.txt:654, fincept-qt/CMakeLists.txt:4263"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "system:ZLIB",
+      "name": "ZLIB",
+      "scope": "required",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "system"
+        },
+        {
+          "name": "fossberg:provided-by",
+          "value": "build environment"
+        },
+        {
+          "name": "fossberg:declared-in",
+          "value": "fincept-qt/CMakeLists.txt:657, fincept-qt/CMakeLists.txt:4266"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "first-run:cpython",
+      "name": "CPython",
+      "version": "3.11.9",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "first-run-download"
+        },
+        {
+          "name": "fossberg:installed-by",
+          "value": "uv, from its managed Python downloads; no checksum is pinned upstream"
+        }
+      ]
+    },
+    {
+      "type": "application",
+      "bom-ref": "first-run:uv",
+      "name": "uv",
+      "version": "0.7.12",
+      "purl": "pkg:github/astral-sh/uv@0.7.12",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://github.com/astral-sh/uv/releases/download/0.7.12/uv-aarch64-apple-darwin.tar.gz",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "189108cd026c25d40fb086eaaf320aac52c3f7aab63e185bac51305a1576fc7e"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://github.com/astral-sh/uv/releases/download/0.7.12/uv-aarch64-pc-windows-msvc.zip",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "fbedfb71356d0e63c86b507cf1434a58406afe6eac77aee9d37b8282d4006e14"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://github.com/astral-sh/uv/releases/download/0.7.12/uv-aarch64-unknown-linux-musl.tar.gz",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "0589f6d27bbbe2e205aa6fc25e4cd28ab97e984cdba20842de8d3a00714e13e9"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://github.com/astral-sh/uv/releases/download/0.7.12/uv-x86_64-apple-darwin.tar.gz",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a338354420dba089218c05d4d585e4bcf174a65fe53260592b2af19ceec85835"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://github.com/astral-sh/uv/releases/download/0.7.12/uv-x86_64-pc-windows-msvc.zip",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "2cf29c8ffaa2549aa0f86927b2510008e8ca3dcd2100277d86faf437382a371b"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://github.com/astral-sh/uv/releases/download/0.7.12/uv-x86_64-unknown-linux-musl.tar.gz",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "bb493f1e6ae426c06b5a103cb71aa60c678976d2377f0590644538658656c2a7"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "first-run-download"
+        },
+        {
+          "name": "fossberg:declared-in",
+          "value": "fincept-qt/src/python/PythonSetupManager.cpp"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:agno>=2.9,<3.0",
+      "name": "agno",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.9,<3.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:aiohappyeyeballs==2.6.1",
+      "name": "aiohappyeyeballs",
+      "version": "2.6.1",
+      "purl": "pkg:pypi/aiohappyeyeballs@2.6.1",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2.6.1"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:aiohttp==3.13.2",
+      "name": "aiohttp",
+      "version": "3.13.2",
+      "purl": "pkg:pypi/aiohttp@3.13.2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==3.13.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:aiosignal==1.4.0",
+      "name": "aiosignal",
+      "version": "1.4.0",
+      "purl": "pkg:pypi/aiosignal@1.4.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.4.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:akshare==1.20.36",
+      "name": "akshare",
+      "version": "1.20.36",
+      "purl": "pkg:pypi/akshare@1.20.36",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.20.36"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:anthropic>=0.71.0,<1.0",
+      "name": "anthropic",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.71.0,<1.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:attrs==25.4.0",
+      "name": "attrs",
+      "version": "25.4.0",
+      "purl": "pkg:pypi/attrs@25.4.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==25.4.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:backtesting==0.6.5",
+      "name": "backtesting",
+      "version": "0.6.5",
+      "purl": "pkg:pypi/backtesting@0.6.5",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.6.5"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:baostock==0.9.4",
+      "name": "baostock",
+      "version": "0.9.4",
+      "purl": "pkg:pypi/baostock@0.9.4",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.9.4"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:beautifulsoup4==4.14.2",
+      "name": "beautifulsoup4",
+      "version": "4.14.2",
+      "purl": "pkg:pypi/beautifulsoup4@4.14.2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==4.14.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2-core.txt, fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:bt>=1.1.2",
+      "name": "bt",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.1.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:catboost>=1.2.0,<1.3.0",
+      "name": "catboost",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.2.0,<1.3.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:ccxt>=4.5.44,<5.0",
+      "name": "ccxt",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=4.5.44,<5.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:certifi==2025.11.12",
+      "name": "certifi",
+      "version": "2025.11.12",
+      "purl": "pkg:pypi/certifi@2025.11.12",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2025.11.12"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2-core.txt, fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:cffi==2.0.0",
+      "name": "cffi",
+      "version": "2.0.0",
+      "purl": "pkg:pypi/cffi@2.0.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:charset-normalizer==3.4.4",
+      "name": "charset-normalizer",
+      "version": "3.4.4",
+      "purl": "pkg:pypi/charset-normalizer@3.4.4",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==3.4.4"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:cryptography>=42.0.0",
+      "name": "cryptography",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=42.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:curl-cffi==0.13.0",
+      "name": "curl-cffi",
+      "version": "0.13.0",
+      "purl": "pkg:pypi/curl-cffi@0.13.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.13.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt, fincept-qt/resources/requirements-numpy2-core.txt, fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:cvxopt==1.3.2",
+      "name": "cvxopt",
+      "version": "1.3.2",
+      "purl": "pkg:pypi/cvxopt@1.3.2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.3.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:cvxpy>=1.0.0",
+      "name": "cvxpy",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:databento==0.66.0",
+      "name": "databento",
+      "version": "0.66.0",
+      "purl": "pkg:pypi/databento@0.66.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.66.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:databento-dbn==0.44.0",
+      "name": "databento-dbn",
+      "version": "0.44.0",
+      "purl": "pkg:pypi/databento-dbn@0.44.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.44.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:ddgs>=6.0.0",
+      "name": "ddgs",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=6.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:deepagents==0.4.12",
+      "name": "deepagents",
+      "version": "0.4.12",
+      "purl": "pkg:pypi/deepagents@0.4.12",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.4.12"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:deepgram-sdk>=3.0,<4.0",
+      "name": "deepgram-sdk",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=3.0,<4.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:defusedxml>=0.7.1",
+      "name": "defusedxml",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.7.1"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:dill>=0.3.0",
+      "name": "dill",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.3.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:dnspython==2.8.0",
+      "name": "dnspython",
+      "version": "2.8.0",
+      "purl": "pkg:pypi/dnspython@2.8.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2.8.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:edgartools>=5.6.0",
+      "name": "edgartools",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=5.6.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:eth-account>=0.10.0",
+      "name": "eth-account",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.10.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:exchange-calendars>=4.0,<4.12",
+      "name": "exchange-calendars",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=4.0,<4.12"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:faiss-cpu>=1.7.0",
+      "name": "faiss-cpu",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.7.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:feedparser==6.0.12",
+      "name": "feedparser",
+      "version": "6.0.12",
+      "purl": "pkg:pypi/feedparser@6.0.12",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==6.0.12"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:ffn>=1.1.2",
+      "name": "ffn",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.1.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:financepy==1.0.1",
+      "name": "financepy",
+      "version": "1.0.1",
+      "purl": "pkg:pypi/financepy@1.0.1",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.0.1"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:fire>=0.4.0",
+      "name": "fire",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.4.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:fortitudo-tech==1.2",
+      "name": "fortitudo-tech",
+      "version": "1.2",
+      "purl": "pkg:pypi/fortitudo-tech@1.2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:frozendict==2.4.7",
+      "name": "frozendict",
+      "version": "2.4.7",
+      "purl": "pkg:pypi/frozendict@2.4.7",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2.4.7"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:frozenlist==1.8.0",
+      "name": "frozenlist",
+      "version": "1.8.0",
+      "purl": "pkg:pypi/frozenlist@1.8.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.8.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:fsspec==2025.12.0",
+      "name": "fsspec",
+      "version": "2025.12.0",
+      "purl": "pkg:pypi/fsspec@2025.12.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2025.12.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:gnews==0.4.2",
+      "name": "gnews",
+      "version": "0.4.2",
+      "purl": "pkg:pypi/gnews@0.4.2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.4.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:google-api-python-client>=2.0",
+      "name": "google-api-python-client",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:gs-quant==1.4.67",
+      "name": "gs-quant",
+      "version": "1.4.67",
+      "purl": "pkg:pypi/gs-quant@1.4.67",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.4.67"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:gspread>=6.0.0",
+      "name": "gspread",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=6.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:gymnasium>=1.0.0",
+      "name": "gymnasium",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:httpx>=0.28.1,<1.0",
+      "name": "httpx",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.28.1,<1.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:idna==3.11",
+      "name": "idna",
+      "version": "3.11",
+      "purl": "pkg:pypi/idna@3.11",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==3.11"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:jinja2==3.1.3",
+      "name": "jinja2",
+      "version": "3.1.3",
+      "purl": "pkg:pypi/jinja2@3.1.3",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==3.1.3"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:jupyter>=1.0.0",
+      "name": "jupyter",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:langchain>=0.1.0",
+      "name": "langchain",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.1.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:langchain-cohere==0.6.0",
+      "name": "langchain-cohere",
+      "version": "0.6.0",
+      "purl": "pkg:pypi/langchain-cohere@0.6.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.6.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:langchain-community>=0.0.1",
+      "name": "langchain-community",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.0.1"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:langchain-groq==1.1.3",
+      "name": "langchain-groq",
+      "version": "1.1.3",
+      "purl": "pkg:pypi/langchain-groq@1.1.3",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.1.3"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:langchain-openai==1.7.3",
+      "name": "langchain-openai",
+      "version": "1.7.3",
+      "purl": "pkg:pypi/langchain-openai@1.7.3",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.7.3"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:lightgbm>=4.6.0,<5.0.0",
+      "name": "lightgbm",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=4.6.0,<5.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:llvmlite==0.43.0",
+      "name": "llvmlite",
+      "version": "0.43.0",
+      "purl": "pkg:pypi/llvmlite@0.43.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.43.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:loguru>=0.6.0",
+      "name": "loguru",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.6.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:matplotlib>=3.8.0,<3.10.0",
+      "name": "matplotlib",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=3.8.0,<3.10.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:matplotlib>=3.9.3,<4.0",
+      "name": "matplotlib",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=3.9.3,<4.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:mcp>=1.30.0,<2.0",
+      "name": "mcp",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.30.0,<2.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:mlflow>=2.0.0,<4.0",
+      "name": "mlflow",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.0.0,<4.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:mplfinance>=0.12.0",
+      "name": "mplfinance",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.12.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:multidict==6.7.0",
+      "name": "multidict",
+      "version": "6.7.0",
+      "purl": "pkg:pypi/multidict@6.7.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==6.7.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:multitasking==0.0.12",
+      "name": "multitasking",
+      "version": "0.0.12",
+      "purl": "pkg:pypi/multitasking@0.0.12",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.0.12"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:nbconvert>=7.0.0",
+      "name": "nbconvert",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=7.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:nbformat>=5.0.0",
+      "name": "nbformat",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=5.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:numba==0.60.0",
+      "name": "numba",
+      "version": "0.60.0",
+      "purl": "pkg:pypi/numba@0.60.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.60.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:numpy>=1.26.4,<2.0",
+      "name": "numpy",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.26.4,<2.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:numpy>=2.2.3,<3.0",
+      "name": "numpy",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.2.3,<3.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2-core.txt, fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:ollama>=0.4.0",
+      "name": "ollama",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.4.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:openai>=2.8.1,<3.0",
+      "name": "openai",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.8.1,<3.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:openpyxl>=3.1.0",
+      "name": "openpyxl",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=3.1.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt, fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:orjson>=3.9",
+      "name": "orjson",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=3.9"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:packaging==24.2",
+      "name": "packaging",
+      "version": "24.2",
+      "purl": "pkg:pypi/packaging@24.2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==24.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pandarallel>=1.6.0",
+      "name": "pandarallel",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.6.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pandas>=2.0.0,<2.3.0",
+      "name": "pandas",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.0.0,<2.3.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pandas>=2.3.3,<3.0",
+      "name": "pandas",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.3.3,<3.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2-core.txt, fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:peewee>=3.17.0",
+      "name": "peewee",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=3.17.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pip-system-certs==5.3",
+      "name": "pip-system-certs",
+      "version": "5.3",
+      "purl": "pkg:pypi/pip-system-certs@5.3",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==5.3"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2-core.txt, fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:platformdirs==4.5.0",
+      "name": "platformdirs",
+      "version": "4.5.0",
+      "purl": "pkg:pypi/platformdirs@4.5.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==4.5.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:plotly>=5.18.0,<6.0.0",
+      "name": "plotly",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=5.18.0,<6.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:plotly>=6.0.0",
+      "name": "plotly",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=6.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:propcache==0.4.1",
+      "name": "propcache",
+      "version": "0.4.1",
+      "purl": "pkg:pypi/propcache@0.4.1",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.4.1"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:protobuf>=3.20.2,<6.0.0",
+      "name": "protobuf",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=3.20.2,<6.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt, fincept-qt/resources/requirements-numpy2-core.txt, fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:py-clob-client-v2>=1.2.1",
+      "name": "py-clob-client-v2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.2.1"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:py-vollib==1.0.1",
+      "name": "py-vollib",
+      "version": "1.0.1",
+      "purl": "pkg:pypi/py-vollib@1.0.1",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.0.1"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pyarrow>=16.0.0",
+      "name": "pyarrow",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=16.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pycparser==2.23",
+      "name": "pycparser",
+      "version": "2.23",
+      "purl": "pkg:pypi/pycparser@2.23",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2.23"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pydantic-settings>=2.0.0",
+      "name": "pydantic-settings",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pypdf>=4.0",
+      "name": "pypdf",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=4.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pypme==0.6.2",
+      "name": "pypme",
+      "version": "0.6.2",
+      "purl": "pkg:pypi/pypme@0.6.2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.6.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pyportfolioopt==1.5.6",
+      "name": "pyportfolioopt",
+      "version": "1.5.6",
+      "purl": "pkg:pypi/pyportfolioopt@1.5.6",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.5.6"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pyqlib==0.9.7;platform_machine != \"aarch64\" or sys_platform != \"linux\"",
+      "name": "pyqlib",
+      "version": "0.9.7",
+      "purl": "pkg:pypi/pyqlib@0.9.7",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.9.7"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        },
+        {
+          "name": "fossberg:marker",
+          "value": "platform_machine != \"aarch64\" or sys_platform != \"linux\""
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:python-dateutil==2.9.0.post0",
+      "name": "python-dateutil",
+      "version": "2.9.0.post0",
+      "purl": "pkg:pypi/python-dateutil@2.9.0.post0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2.9.0.post0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt, fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:python-redis-lock>=4.0.0",
+      "name": "python-redis-lock",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=4.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pyttsx3>=2.90",
+      "name": "pyttsx3",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.90"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:pytz==2025.2",
+      "name": "pytz",
+      "version": "2025.2",
+      "purl": "pkg:pypi/pytz@2025.2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2025.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:quantstats>=0.0.62",
+      "name": "quantstats",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.0.62"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:rdagent==0.8.0",
+      "name": "rdagent",
+      "version": "0.8.0",
+      "purl": "pkg:pypi/rdagent@0.8.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.8.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:requests==2.32.5",
+      "name": "requests",
+      "version": "2.32.5",
+      "purl": "pkg:pypi/requests@2.32.5",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2.32.5"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2-core.txt, fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:rich>=13.0.0",
+      "name": "rich",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=13.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:river>=0.21.0",
+      "name": "river",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.21.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:ruamel-yaml>=0.17.38,<0.18.0",
+      "name": "ruamel-yaml",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.17.38,<0.18.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:scikit-learn>=1.4.2,<1.7.0",
+      "name": "scikit-learn",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.4.2,<1.7.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:scipy==1.15.3",
+      "name": "scipy",
+      "version": "1.15.3",
+      "purl": "pkg:pypi/scipy@1.15.3",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.15.3"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:scipy>=1.13.0,<1.17.0",
+      "name": "scipy",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.13.0,<1.17.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:seaborn>=0.12.0",
+      "name": "seaborn",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.12.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:setuptools-scm>=8.0.0",
+      "name": "setuptools-scm",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=8.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:sgmllib3k==1.0.0",
+      "name": "sgmllib3k",
+      "version": "1.0.0",
+      "purl": "pkg:pypi/sgmllib3k@1.0.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.0.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:six==1.17.0",
+      "name": "six",
+      "version": "1.17.0",
+      "purl": "pkg:pypi/six@1.17.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.17.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:sounddevice>=0.4.6",
+      "name": "sounddevice",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.4.6"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:soupsieve==2.8",
+      "name": "soupsieve",
+      "version": "2.8",
+      "purl": "pkg:pypi/soupsieve@2.8",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2.8"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:speechrecognition>=3.10.0",
+      "name": "speechrecognition",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=3.10.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:sqlalchemy>=2.0",
+      "name": "sqlalchemy",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:stable-baselines3>=2.7.0;platform_machine != \"x86_64\" or sys_platform != \"darwin\"",
+      "name": "stable-baselines3",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.7.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        },
+        {
+          "name": "fossberg:marker",
+          "value": "platform_machine != \"x86_64\" or sys_platform != \"darwin\""
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:statsmodels>=0.14.2",
+      "name": "statsmodels",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.14.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:streamlit>=1.47",
+      "name": "streamlit",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.47"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:tables>=3.8.0",
+      "name": "tables",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=3.8.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:tiktoken>=0.5.0",
+      "name": "tiktoken",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.5.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:toolz==0.12.1",
+      "name": "toolz",
+      "version": "0.12.1",
+      "purl": "pkg:pypi/toolz@0.12.1",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.12.1"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:torch",
+      "name": "torch",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "unpinned"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:torch==2.2.2;platform_machine == \"x86_64\" and sys_platform == \"darwin\"",
+      "name": "torch",
+      "version": "2.2.2",
+      "purl": "pkg:pypi/torch@2.2.2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2.2.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        },
+        {
+          "name": "fossberg:marker",
+          "value": "platform_machine == \"x86_64\" and sys_platform == \"darwin\""
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:torch>=2.3.1;platform_machine != \"x86_64\" or sys_platform != \"darwin\"",
+      "name": "torch",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.3.1"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        },
+        {
+          "name": "fossberg:marker",
+          "value": "platform_machine != \"x86_64\" or sys_platform != \"darwin\""
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:torchvision>=0.17.0",
+      "name": "torchvision",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.17.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:trafilatura>=1.8",
+      "name": "trafilatura",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.8"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:typer>=0.9.0",
+      "name": "typer",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=0.9.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:typing-extensions==4.15.0",
+      "name": "typing-extensions",
+      "version": "4.15.0",
+      "purl": "pkg:pypi/typing-extensions@4.15.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==4.15.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:tzdata==2025.2",
+      "name": "tzdata",
+      "version": "2025.2",
+      "purl": "pkg:pypi/tzdata@2025.2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2025.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:urllib3==2.5.0",
+      "name": "urllib3",
+      "version": "2.5.0",
+      "purl": "pkg:pypi/urllib3@2.5.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2.5.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:vectorbt==0.28.2",
+      "name": "vectorbt",
+      "version": "0.28.2",
+      "purl": "pkg:pypi/vectorbt@0.28.2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.28.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:websockets==15.0.1",
+      "name": "websockets",
+      "version": "15.0.1",
+      "purl": "pkg:pypi/websockets@15.0.1",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==15.0.1"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt, fincept-qt/resources/requirements-numpy2-core.txt, fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:wikipedia>=1.4.0",
+      "name": "wikipedia",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=1.4.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:xgboost>=2.1.0,<2.2.0",
+      "name": "xgboost",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=2.1.0,<2.2.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:xlrd==2.0.2",
+      "name": "xlrd",
+      "version": "2.0.2",
+      "purl": "pkg:pypi/xlrd@2.0.2",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==2.0.2"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:yarl==1.22.0",
+      "name": "yarl",
+      "version": "1.22.0",
+      "purl": "pkg:pypi/yarl@1.22.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==1.22.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:yfinance==0.2.66",
+      "name": "yfinance",
+      "version": "0.2.66",
+      "purl": "pkg:pypi/yfinance@0.2.66",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.2.66"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt, fincept-qt/resources/requirements-numpy2-core.txt, fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:zipline-reloaded>=3.0",
+      "name": "zipline-reloaded",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": ">=3.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy1.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pypi:zstandard==0.25.0",
+      "name": "zstandard",
+      "version": "0.25.0",
+      "purl": "pkg:pypi/zstandard@0.25.0",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "python"
+        },
+        {
+          "name": "fossberg:version-specifier",
+          "value": "==0.25.0"
+        },
+        {
+          "name": "fossberg:requirements",
+          "value": "fincept-qt/resources/requirements-numpy2.txt"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled:fincept-qt/resources/wallet/vendor/web3.js",
+      "name": "@solana/web3.js",
+      "version": "1.95.8",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "bundled"
+        },
+        {
+          "name": "fossberg:path",
+          "value": "fincept-qt/resources/wallet/vendor/web3.js"
+        },
+        {
+          "name": "fossberg:evidence",
+          "value": "Upstream's resources/wallet/vendor/README.md records version 1.95.8 (IIFE build via unpkg, 2026-04-28) with this SHA-256; the npm registry lists it under MIT. The bundle also embeds other packages, among them buffer, noble-hashes and noble-curves, each marked MIT in its own header."
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a759deca1b65df140e8dda5ad8645c19579536bf822e5c0c7e4adb7793a5bd08"
+        }
+      ],
+      "purl": "pkg:npm/%40solana/web3.js@1.95.8",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/solana-labs/solana-web3.js"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled:fincept-qt/resources/charts/vendor/klinecharts.min.js",
+      "name": "KLineChart",
+      "version": "9.8.10",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "bundled"
+        },
+        {
+          "name": "fossberg:path",
+          "value": "fincept-qt/resources/charts/vendor/klinecharts.min.js"
+        },
+        {
+          "name": "fossberg:evidence",
+          "value": "The file's header states \"KLineChart v9.8.10\" and the Apache License 2.0; the npm registry lists klinecharts 9.8.10 under Apache-2.0. Minified, with no source or build recipe in upstream's tree."
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "de49082f0591a7da552fecf30aa135ea64230ffa24e23ef4c85efce8e0e64588"
+        }
+      ],
+      "purl": "pkg:npm/klinecharts@9.8.10",
+      "licenses": [
+        {
+          "license": {
+            "id": "Apache-2.0"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://github.com/klinecharts/KLineChart"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "bundled:fincept-qt/third_party/qzip",
+      "name": "QZipReader and QZipWriter (from Qt)",
+      "version": "6.8",
+      "properties": [
+        {
+          "name": "fossberg:category",
+          "value": "bundled"
+        },
+        {
+          "name": "fossberg:path",
+          "value": "fincept-qt/third_party/qzip"
+        },
+        {
+          "name": "fossberg:evidence",
+          "value": "The directory's README.md says qzip.cpp is verbatim from qtbase branch 6.8 and the private headers come from the Qt 6.8.3 SDK with two local edits; qzip.cpp carries the SPDX licence expression recorded here."
+        },
+        {
+          "name": "fossberg:tree-sha256",
+          "value": "8e0c84338df7fbd01e6c8703c66b47dfb790d34cf0ee5216ae58ac3a45a9c928"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "LicenseRef-Qt-Commercial OR LGPL-3.0-only OR GPL-2.0-only OR GPL-3.0-only"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://code.qt.io/cgit/qt/qtbase.git/tree/src/corelib/io/qzip.cpp?h=6.8"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "fossberg-terminal",
+      "dependsOn": [
+        "upstream:fincept-terminal",
+        "cmake:ed25519",
+        "cmake:md4c",
+        "cmake:QGeoView",
+        "cmake:QtADS",
+        "cmake:QXlsx",
+        "build-download:yt-dlp",
+        "system:OpenGL",
+        "system:OpenSSL",
+        "system:Qt6",
+        "system:Qt6ZlibPrivate",
+        "system:ZLIB",
+        "first-run:cpython",
+        "first-run:uv",
+        "pypi:agno>=2.9,<3.0",
+        "pypi:aiohappyeyeballs==2.6.1",
+        "pypi:aiohttp==3.13.2",
+        "pypi:aiosignal==1.4.0",
+        "pypi:akshare==1.20.36",
+        "pypi:anthropic>=0.71.0,<1.0",
+        "pypi:attrs==25.4.0",
+        "pypi:backtesting==0.6.5",
+        "pypi:baostock==0.9.4",
+        "pypi:beautifulsoup4==4.14.2",
+        "pypi:bt>=1.1.2",
+        "pypi:catboost>=1.2.0,<1.3.0",
+        "pypi:ccxt>=4.5.44,<5.0",
+        "pypi:certifi==2025.11.12",
+        "pypi:cffi==2.0.0",
+        "pypi:charset-normalizer==3.4.4",
+        "pypi:cryptography>=42.0.0",
+        "pypi:curl-cffi==0.13.0",
+        "pypi:cvxopt==1.3.2",
+        "pypi:cvxpy>=1.0.0",
+        "pypi:databento==0.66.0",
+        "pypi:databento-dbn==0.44.0",
+        "pypi:ddgs>=6.0.0",
+        "pypi:deepagents==0.4.12",
+        "pypi:deepgram-sdk>=3.0,<4.0",
+        "pypi:defusedxml>=0.7.1",
+        "pypi:dill>=0.3.0",
+        "pypi:dnspython==2.8.0",
+        "pypi:edgartools>=5.6.0",
+        "pypi:eth-account>=0.10.0",
+        "pypi:exchange-calendars>=4.0,<4.12",
+        "pypi:faiss-cpu>=1.7.0",
+        "pypi:feedparser==6.0.12",
+        "pypi:ffn>=1.1.2",
+        "pypi:financepy==1.0.1",
+        "pypi:fire>=0.4.0",
+        "pypi:fortitudo-tech==1.2",
+        "pypi:frozendict==2.4.7",
+        "pypi:frozenlist==1.8.0",
+        "pypi:fsspec==2025.12.0",
+        "pypi:gnews==0.4.2",
+        "pypi:google-api-python-client>=2.0",
+        "pypi:gs-quant==1.4.67",
+        "pypi:gspread>=6.0.0",
+        "pypi:gymnasium>=1.0.0",
+        "pypi:httpx>=0.28.1,<1.0",
+        "pypi:idna==3.11",
+        "pypi:jinja2==3.1.3",
+        "pypi:jupyter>=1.0.0",
+        "pypi:langchain>=0.1.0",
+        "pypi:langchain-cohere==0.6.0",
+        "pypi:langchain-community>=0.0.1",
+        "pypi:langchain-groq==1.1.3",
+        "pypi:langchain-openai==1.7.3",
+        "pypi:lightgbm>=4.6.0,<5.0.0",
+        "pypi:llvmlite==0.43.0",
+        "pypi:loguru>=0.6.0",
+        "pypi:matplotlib>=3.8.0,<3.10.0",
+        "pypi:matplotlib>=3.9.3,<4.0",
+        "pypi:mcp>=1.30.0,<2.0",
+        "pypi:mlflow>=2.0.0,<4.0",
+        "pypi:mplfinance>=0.12.0",
+        "pypi:multidict==6.7.0",
+        "pypi:multitasking==0.0.12",
+        "pypi:nbconvert>=7.0.0",
+        "pypi:nbformat>=5.0.0",
+        "pypi:numba==0.60.0",
+        "pypi:numpy>=1.26.4,<2.0",
+        "pypi:numpy>=2.2.3,<3.0",
+        "pypi:ollama>=0.4.0",
+        "pypi:openai>=2.8.1,<3.0",
+        "pypi:openpyxl>=3.1.0",
+        "pypi:orjson>=3.9",
+        "pypi:packaging==24.2",
+        "pypi:pandarallel>=1.6.0",
+        "pypi:pandas>=2.0.0,<2.3.0",
+        "pypi:pandas>=2.3.3,<3.0",
+        "pypi:peewee>=3.17.0",
+        "pypi:pip-system-certs==5.3",
+        "pypi:platformdirs==4.5.0",
+        "pypi:plotly>=5.18.0,<6.0.0",
+        "pypi:plotly>=6.0.0",
+        "pypi:propcache==0.4.1",
+        "pypi:protobuf>=3.20.2,<6.0.0",
+        "pypi:py-clob-client-v2>=1.2.1",
+        "pypi:py-vollib==1.0.1",
+        "pypi:pyarrow>=16.0.0",
+        "pypi:pycparser==2.23",
+        "pypi:pydantic-settings>=2.0.0",
+        "pypi:pypdf>=4.0",
+        "pypi:pypme==0.6.2",
+        "pypi:pyportfolioopt==1.5.6",
+        "pypi:pyqlib==0.9.7;platform_machine != \"aarch64\" or sys_platform != \"linux\"",
+        "pypi:python-dateutil==2.9.0.post0",
+        "pypi:python-redis-lock>=4.0.0",
+        "pypi:pyttsx3>=2.90",
+        "pypi:pytz==2025.2",
+        "pypi:quantstats>=0.0.62",
+        "pypi:rdagent==0.8.0",
+        "pypi:requests==2.32.5",
+        "pypi:rich>=13.0.0",
+        "pypi:river>=0.21.0",
+        "pypi:ruamel-yaml>=0.17.38,<0.18.0",
+        "pypi:scikit-learn>=1.4.2,<1.7.0",
+        "pypi:scipy==1.15.3",
+        "pypi:scipy>=1.13.0,<1.17.0",
+        "pypi:seaborn>=0.12.0",
+        "pypi:setuptools-scm>=8.0.0",
+        "pypi:sgmllib3k==1.0.0",
+        "pypi:six==1.17.0",
+        "pypi:sounddevice>=0.4.6",
+        "pypi:soupsieve==2.8",
+        "pypi:speechrecognition>=3.10.0",
+        "pypi:sqlalchemy>=2.0",
+        "pypi:stable-baselines3>=2.7.0;platform_machine != \"x86_64\" or sys_platform != \"darwin\"",
+        "pypi:statsmodels>=0.14.2",
+        "pypi:streamlit>=1.47",
+        "pypi:tables>=3.8.0",
+        "pypi:tiktoken>=0.5.0",
+        "pypi:toolz==0.12.1",
+        "pypi:torch",
+        "pypi:torch==2.2.2;platform_machine == \"x86_64\" and sys_platform == \"darwin\"",
+        "pypi:torch>=2.3.1;platform_machine != \"x86_64\" or sys_platform != \"darwin\"",
+        "pypi:torchvision>=0.17.0",
+        "pypi:trafilatura>=1.8",
+        "pypi:typer>=0.9.0",
+        "pypi:typing-extensions==4.15.0",
+        "pypi:tzdata==2025.2",
+        "pypi:urllib3==2.5.0",
+        "pypi:vectorbt==0.28.2",
+        "pypi:websockets==15.0.1",
+        "pypi:wikipedia>=1.4.0",
+        "pypi:xgboost>=2.1.0,<2.2.0",
+        "pypi:xlrd==2.0.2",
+        "pypi:yarl==1.22.0",
+        "pypi:yfinance==0.2.66",
+        "pypi:zipline-reloaded>=3.0",
+        "pypi:zstandard==0.25.0",
+        "bundled:fincept-qt/resources/wallet/vendor/web3.js",
+        "bundled:fincept-qt/resources/charts/vendor/klinecharts.min.js",
+        "bundled:fincept-qt/third_party/qzip"
+      ]
+    }
+  ]
+}

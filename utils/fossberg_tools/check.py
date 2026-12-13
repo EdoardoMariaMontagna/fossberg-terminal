@@ -12,6 +12,7 @@ from typing import Callable
 from .common import ToolError, UpstreamPin, load_pin, read_list, run_git
 from .patches import header_problems, orphan_patches, read_series
 from .prune import read_pruning_list
+from .sbom import BUNDLED_PATH, read_bundled
 from .substitute import read_rules
 
 CMAKE_CACHE_ENTRY = re.compile(
@@ -39,6 +40,7 @@ def check_repository(root: Path) -> list[str]:
     attempt(lambda: read_pruning_list(root / "pruning.list"))
     attempt(lambda: read_rules(root / "domain_substitution.list"))
     attempt(lambda: check_flags(root / "flags.cmake"))
+    attempt(lambda: read_bundled(root / BUNDLED_PATH))
 
     patches_dir = root / "patches"
     try:

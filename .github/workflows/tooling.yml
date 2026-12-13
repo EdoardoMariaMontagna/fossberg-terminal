@@ -45,3 +45,5 @@ jobs:
         run: python3 utils/fossberg.py check --online
       - name: Fetch, prune, patch and substitute
         run: python3 utils/fossberg.py prepare build/src
+      - name: Check that the committed SBOM matches the prepared source
+        run: python3 utils/fossberg.py sbom build/src --check

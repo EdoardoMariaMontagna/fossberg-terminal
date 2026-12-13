@@ -61,7 +61,7 @@ utils/                     prune, substitute, apply, check
 ```
 
 - [x] Scripts that fetch, prune, substitute domains and apply the series to a pristine upstream checkout, with tests and CI ([docs/tooling.md](docs/tooling.md))
-- [ ] Software bill of materials (SPDX or CycloneDX) covering C++ dependencies fetched with FetchContent, Python and bundled JavaScript
+- [x] Software bill of materials in CycloneDX 1.6: C++ dependencies fetched with FetchContent, build-time and first-run downloads, system libraries, Python requirements and bundled JavaScript, with CI failing when it is out of date ([`sbom/`](sbom/), [docs/tooling.md](docs/tooling.md#software-bill-of-materials))
 - [ ] Licence scanning with REUSE and ScanCode, and a versioned inventory of non-free parts
 - [ ] **Blob guard**: CI fails when an upstream release adds binaries, minified files, Git LFS pointer files or Fincept endpoints. Upstream's `.gitattributes` already routes `*.zip` through Git LFS, although there are none today.
 - [ ] **Zero phone-home test**: the built terminal runs on an isolated network behind a logging proxy. It goes from first start to the dashboard and must open no connection without user action.
@@ -77,6 +77,7 @@ Patches, in this order:
 5. Rebrand, with a separate settings directory.
 6. Make yt-dlp optional, using the system copy when present.
 7. Move proprietary bridges out of the default build.
+8. Lock the Python environment for the offline bundle. Upstream's requirements leave 76 of 138 packages as version ranges or unpinned, and CPython is downloaded without a pinned checksum, so today two installations made on different days can differ.
 
 **Exit criteria:**
 - the zero phone-home test passes;

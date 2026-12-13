@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from fossberg_tools.fetch import fetch  # noqa: E402
 from fossberg_tools.patches import apply_series  # noqa: E402
 from fossberg_tools.prepare import prepare  # noqa: E402
 from fossberg_tools.prune import prune  # noqa: E402
+from fossberg_tools.sbom import SBOM_PATH, build_sbom, describe_drift, render  # noqa: E402
 from fossberg_tools.substitute import read_rules, substitute  # noqa: E402
 
 
@@ -59,6 +61,13 @@ def build_parser() -> argparse.ArgumentParser:
     command = commands.add_parser("check", help="check the lists, the pin and the patches")
     command.add_argument("--online", action="store_true",
                          help="also confirm that upstream's tag still points to the pinned commit")
+
+    command = commands.add_parser("sbom", help="write the CycloneDX SBOM of a prepared tree, or check it")
+    command.add_argument("tree", type=Path)
+    command.add_argument("--output", type=Path, default=None,
+                         help=f"file to write (default: {SBOM_PATH.as_posix()})")
+    command.add_argument("--check", action="store_true",
+                         help="change nothing; fail if the file differs from what the tree produces")
 
     command = commands.add_parser("dco", help="check that every commit in BASE..HEAD is signed off")
     command.add_argument("base", help="the commit the branch starts from, e.g. origin/main")
@@ -109,6 +118,23 @@ def run(args: argparse.Namespace) -> int:
         if problems:
             return 1
         print("The patch set is consistent." + (" Upstream's tag matches the pin." if args.online else ""))
+    elif args.command == "sbom":
+        output = args.output or root / SBOM_PATH
+        sbom = build_sbom(args.tree, root)
+        if args.check:
+            if not output.is_file():
+                raise ToolError(f"{output} does not exist; generate it without --check")
+            drift = describe_drift(json.loads(output.read_text(encoding="utf-8")), sbom)
+            if drift or output.read_text(encoding="utf-8") != render(sbom):
+                print("\n".join(drift) or "~ formatting", file=sys.stderr)
+                raise ToolError(
+                    f"{output} is out of date: regenerate it with 'fossberg.py sbom TREE' and review the diff"
+                )
+            print(f"{output} is up to date ({len(sbom['components'])} components).")
+        else:
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_text(render(sbom), encoding="utf-8")
+            print(f"Wrote {len(sbom['components'])} components to {output}.")
     elif args.command == "dco":
         total, problems = check_sign_offs(args.repo, args.base, args.head)
         for problem in problems:
