@@ -1,6 +1,6 @@
 # Roadmap
 
-*Last updated: 12 December 2026. Upstream reference: Fincept Terminal [v4.5.3][tag] (18 November 2026) and `main` at [`2ab7fe8`][base] (10 December 2026).*
+*Last updated: 13 December 2026. Upstream reference: Fincept Terminal [v4.5.3][tag] (18 November 2026), which the patch set targets, and `main` at [`2ab7fe8`][base] (10 December 2026), which was audited.*
 
 This roadmap explains what FOSSberg Terminal sets out to achieve and in what order. It is a plan, not a promise of dates. Durations are estimates for a small volunteer team.
 
@@ -30,6 +30,7 @@ Fincept Terminal is a native C++20 and Qt 6 desktop terminal with an embedded Py
 | Bundled assets | [`klinecharts.min.js`][kline] (Apache-2.0) and a [`web3.js`][web3] bundle of `@solana/web3.js` ship prebuilt. The repository has no package manifest or lockfile to rebuild them. `natural_earth.bin` comes with its generator ([`build_natural_earth.py`][ne]), but not with the public-domain GeoJSON it is built from. | Rebuild the bundles from source with pinned lockfiles. Regenerate the map at build time from pinned downloads. |
 | Proprietary bridges | MT4 is reached through [MetaAPI][metaapi] (metaapi.cloud) and MT5 through [TickerAll][tickerall]. The proprietary `MetaTrader5` Python package is also referenced. | Remove from the default build (see phase 5). |
 | Third-party data | `yfinance` is subject to Yahoo's terms. Exchange data has redistribution limits, as upstream's README itself warns. | Label with anti-features. Prefer open sources by default. |
+| Identity sent to third parties | 37 files, 36 of them Python data scripts, tell third-party services that they are Fincept Terminal, giving a `fincept.in` contact. Examples are [SEC EDGAR][sec] and OpenStreetMap's [Nominatim][nominatim]; both services ask for the contact of whoever makes the requests. | One User-Agent set by the user, with their own contact where a service requires one. |
 | Branding | Fincept trade marks, icons, the `com.fincept.terminal.core` installer ID and strings in 11 translations. | Full rebrand, with a separate settings directory so that both terminals can coexist. |
 | Alpha Arena | Live mode is geofenced ([`Geofence.h`][geofence]). | Assess before touching: the restriction may exist for regulatory reasons. |
 
@@ -58,10 +59,10 @@ flags.cmake                CMake options, e.g. FINCEPT_DOWNLOAD_YTDLP=OFF
 utils/                     prune, substitute, apply, check
 ```
 
-- [ ] Scripts that prune, substitute domains and apply the series to a pristine upstream checkout
+- [x] Scripts that fetch, prune, substitute domains and apply the series to a pristine upstream checkout, with tests and CI ([docs/tooling.md](docs/tooling.md))
 - [ ] Software bill of materials (SPDX or CycloneDX) covering C++ dependencies fetched with FetchContent, Python and bundled JavaScript
 - [ ] Licence scanning with REUSE and ScanCode, and a versioned inventory of non-free parts
-- [ ] **Blob guard**: CI fails when an upstream release adds binaries, minified files or Fincept endpoints
+- [ ] **Blob guard**: CI fails when an upstream release adds binaries, minified files, Git LFS pointer files or Fincept endpoints. Upstream's `.gitattributes` already routes `*.zip` through Git LFS, although there are none today.
 - [ ] **Zero phone-home test**: the built terminal runs on an isolated network behind a logging proxy. It goes from first start to the dashboard and must open no connection without user action.
 
 ### Phase 2: FOSSberg 0.1, "de-Fincepted" (about 2–3 months)
@@ -173,6 +174,8 @@ Code already published under AGPL-3.0-or-later stays free for good. However, Fin
 [ne]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/resources/maps/build_natural_earth.py
 [metaapi]: https://github.com/Fincept-Corporation/FinceptTerminal/tree/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/trading/brokers/metaapi
 [tickerall]: https://github.com/Fincept-Corporation/FinceptTerminal/tree/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/trading/brokers/tickerall
+[sec]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/scripts/sec_data.py
+[nominatim]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/scripts/nominatim_data.py
 [geofence]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/screens/alpha_arena/panels/Geofence.h
 [flatpak]: https://github.com/Fincept-Corporation/FinceptTerminal/tree/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/packaging/flatpak
 [ibroker]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/2ab7fe8463a52b2e51937cf69c38739901fdd92a/fincept-qt/src/trading/BrokerInterface.h

@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+"""FOSSberg Terminal tooling. Run 'python3 utils/fossberg.py --help' for the commands."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from fossberg_tools.check import check_repository, check_upstream_tag  # noqa: E402
+from fossberg_tools.common import REPO_ROOT, ToolError, load_pin, tree_digest  # noqa: E402
+from fossberg_tools.fetch import fetch  # noqa: E402
+from fossberg_tools.patches import apply_series  # noqa: E402
+from fossberg_tools.prepare import prepare  # noqa: E402
+from fossberg_tools.prune import prune  # noqa: E402
+from fossberg_tools.substitute import read_rules, substitute  # noqa: E402
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="fossberg.py",
+        description="Turn the pinned Fincept Terminal release into FOSSberg Terminal source.",
+    )
+    commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
+
+    command = commands.add_parser("prepare", help="fetch, prune, patch and substitute, in that order")
+    command.add_argument("tree", type=Path, help="directory to create, e.g. build/src")
+    command.add_argument("--dev", action="store_true",
+                         help="skip substitution and commit the result, for writing patches")
+    command.add_argument("--skip-fetch", action="store_true",
+                         help="use an existing pristine tree instead of fetching one")
+
+    command = commands.add_parser("fetch", help="fetch the pinned upstream commit and verify it")
+    command.add_argument("tree", type=Path)
+    command.add_argument("--no-verify", action="store_true",
+                         help="do not compare with the pinned content digest (when updating the pin)")
+
+    command = commands.add_parser("prune", help="remove the files in pruning.list")
+    command.add_argument("tree", type=Path)
+    command.add_argument("--dry-run", action="store_true", help="only report what would be removed")
+
+    command = commands.add_parser("patch", help="apply patches/series")
+    command.add_argument("tree", type=Path)
+
+    command = commands.add_parser("substitute", help="apply domain_substitution.list")
+    command.add_argument("tree", type=Path)
+    command.add_argument("--verify", action="store_true",
+                         help="change nothing; fail if any upstream domain is present")
+
+    command = commands.add_parser("digest", help="print the content digest of a tree")
+    command.add_argument("tree", type=Path)
+
+    command = commands.add_parser("check", help="check the lists, the pin and the patches")
+    command.add_argument("--online", action="store_true",
+                         help="also confirm that upstream's tag still points to the pinned commit")
+    return parser
+
+
+def run(args: argparse.Namespace) -> int:
+    root = REPO_ROOT
+    if args.command == "prepare":
+        prepare(args.tree, root, dev=args.dev, skip_fetch=args.skip_fetch)
+    elif args.command == "fetch":
+        pin = load_pin(root)
+        digest = fetch(pin.url, pin.commit, args.tree, None if args.no_verify else pin.tree_sha256)
+        print(f"Fetched {pin.tag} ({pin.commit}).\ntree_sha256 = {digest}")
+    elif args.command == "prune":
+        removed = prune(args.tree, root / "pruning.list", dry_run=args.dry_run)
+        verb = "Would remove" if args.dry_run else "Removed"
+        print("\n".join(f"{verb} {entry}" for entry in removed) or "Nothing to remove.")
+    elif args.command == "patch":
+        applied = apply_series(args.tree, root / "patches")
+        print(f"Applied {len(applied)} patch(es).")
+    elif args.command == "substitute":
+        result = substitute(args.tree, read_rules(root / "domain_substitution.list"), verify=args.verify)
+        if args.verify:
+            for name, count in sorted(result.changed.items()):
+                print(f"{name}: {count}")
+            if result.changed:
+                print(f"error: upstream domains found in {len(result.changed)} file(s)", file=sys.stderr)
+                return 1
+            print("No upstream domains found.")
+        else:
+            print(f"Substituted {sum(result.counts)} occurrence(s) in {len(result.changed)} file(s); "
+                  f"skipped {result.binary_files} binary file(s).")
+    elif args.command == "digest":
+        print(tree_digest(args.tree))
+    elif args.command == "check":
+        problems = check_repository(root)
+        if args.online and not problems:
+            try:
+                check_upstream_tag(load_pin(root))
+            except ToolError as error:
+                problems.append(str(error))
+        for problem in problems:
+            print(f"error: {problem}", file=sys.stderr)
+        if problems:
+            return 1
+        print("The patch set is consistent." + (" Upstream's tag matches the pin." if args.online else ""))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return run(args)
+    except ToolError as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

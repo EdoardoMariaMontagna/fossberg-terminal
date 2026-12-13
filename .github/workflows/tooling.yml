@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+#
+# Checks the patch set, tests the tooling and prepares FOSSberg source from the
+# pinned upstream release. Actions are pinned by commit, not by tag.
+
+name: Tooling
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tooling-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Check the patch set and test the tooling
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the lists, the pin and the patches
+        run: python3 utils/fossberg.py check
+      - name: Run the tests
+        run: python3 -m unittest discover -s tests -v
+
+  prepare:
+    name: Prepare FOSSberg source from the pinned upstream release
+    needs: test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Confirm that upstream's tag still points to the pinned commit
+        run: python3 utils/fossberg.py check --online
+      - name: Fetch, prune, patch and substitute
+        run: python3 utils/fossberg.py prepare build/src

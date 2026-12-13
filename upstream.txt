@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+#
+# The Fincept Terminal release this revision of FOSSberg Terminal applies to.
+# The release version is <tag without "v">-<revision>, for example 4.5.3-1.
+# 'commit' is what is fetched; 'tag' is checked against it by 'check --online'.
+
+tag = v4.5.3
+commit = 63a7ed6457d4dbbf6de6c5641e6227dbbe1e9974
+revision = 1

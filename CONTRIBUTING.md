@@ -20,6 +20,8 @@ These are allowed. The person who signs off is responsible for the contribution:
 
 ## How patches are written
 
+[docs/tooling.md](docs/tooling.md#writing-a-patch) gives the commands step by step.
+
 - **One patch, one intent.** A patch that removes telemetry does not also rename a button.
 - **Patch at the boundaries.** Prefer a small change at a seam, such as authentication, the HTTP client or the updater, or a CMake option, over deleting large parts of upstream. Deletions conflict at every rebase.
 - **Explain yourself.** Every patch has a header that says what it does and why, and names the [Freedom Policy](FREEDOM-POLICY.md) rule or [roadmap](ROADMAP.md) item it serves.
