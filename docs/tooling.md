@@ -47,6 +47,29 @@ Comments start with `#` in every file.
 - **`domain_substitution.list`**: `<regular expression>#<replacement>`, split at the last `#`. Every replacement must use the `.invalid` top-level domain, which never resolves, and must not match its own rule.
 - **`patches/series`**: the patches, in order, relative to `patches/`.
 - **`flags.cmake`**: an initial CMake cache, used as `cmake -C flags.cmake ...`.
+- **`sbom/bundled.ini`**: third-party material that upstream keeps in its own tree, identified by hand and pinned by SHA-256 (see below).
+- **`sbom/fossberg-terminal.cdx.json`**: the generated software bill of materials. Do not edit it by hand.
+
+## Software bill of materials
+
+```sh
+python3 utils/fossberg.py sbom build/src           # write sbom/fossberg-terminal.cdx.json
+python3 utils/fossberg.py sbom build/src --check   # fail if the committed file is out of date
+```
+
+The SBOM is a [CycloneDX 1.6](https://cyclonedx.org/specification/overview/) document listing everything the prepared source obtains from elsewhere:
+
+| Category | Where it is found | Pinned by |
+|---|---|---|
+| `upstream` | `upstream.txt`, `downloads.ini` | Commit and content digest |
+| `cmake-fetchcontent` | `FetchContent_Declare` in CMake files | Commit; a tag or URL is an error |
+| `build-download` | `file(DOWNLOAD ...)` in CMake files: yt-dlp | SHA-256 per platform. Marked *excluded* while `flags.cmake` turns the download off. |
+| `system` | `find_package` in CMake files | Provided by the build environment; Qt's version from CMake |
+| `first-run-download` | uv and CPython in the terminal's C++ source | SHA-256 for uv; none upstream for CPython |
+| `python` | Every `requirements*.txt` file | Version specifiers, as declared |
+| `bundled` | JavaScript files and `third_party/` directories | SHA-256 recorded in `sbom/bundled.ini` |
+
+Every parser stops at what it does not understand: a FetchContent pinned to a tag, an unknown download, a requirement that is not a plain one, or bundled material without an entry in `sbom/bundled.ini`. A changed bundled file stops it too, until someone has checked the new content and updated its entry. The output is deterministic: it has no timestamp, and its serial number derives from its content. When upstream changes a dependency, the change therefore shows up in the pull request's diff. CI fails if the committed file was not regenerated.
 
 ## Writing a patch
 
@@ -96,6 +119,13 @@ Comments start with `#` in every file.
    ```
 
    Fix the pruning entries and patches that no longer apply until this succeeds.
+
+4. Regenerate the SBOM and review its diff. Each new or changed dependency is something the new release brings in:
+
+   ```sh
+   python3 utils/fossberg.py sbom build/new
+   git diff sbom/
+   ```
 
 ## Limits
 
