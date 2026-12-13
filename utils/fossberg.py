@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from fossberg_tools.check import check_repository, check_upstream_tag  # noqa: E402
 from fossberg_tools.common import REPO_ROOT, ToolError, load_pin, tree_digest  # noqa: E402
+from fossberg_tools.dco import check_sign_offs  # noqa: E402
 from fossberg_tools.fetch import fetch  # noqa: E402
 from fossberg_tools.patches import apply_series  # noqa: E402
 from fossberg_tools.prepare import prepare  # noqa: E402
@@ -58,6 +59,12 @@ def build_parser() -> argparse.ArgumentParser:
     command = commands.add_parser("check", help="check the lists, the pin and the patches")
     command.add_argument("--online", action="store_true",
                          help="also confirm that upstream's tag still points to the pinned commit")
+
+    command = commands.add_parser("dco", help="check that every commit in BASE..HEAD is signed off")
+    command.add_argument("base", help="the commit the branch starts from, e.g. origin/main")
+    command.add_argument("head", nargs="?", default="HEAD", help="the last commit to check (default: HEAD)")
+    command.add_argument("--repo", type=Path, default=REPO_ROOT,
+                         help="repository to check (default: this one)")
     return parser
 
 
@@ -102,6 +109,18 @@ def run(args: argparse.Namespace) -> int:
         if problems:
             return 1
         print("The patch set is consistent." + (" Upstream's tag matches the pin." if args.online else ""))
+    elif args.command == "dco":
+        total, problems = check_sign_offs(args.repo, args.base, args.head)
+        for problem in problems:
+            print(f"error: {problem.commit[:12]} {problem.subject}: {problem.reason}", file=sys.stderr)
+        if problems:
+            print(
+                f"{len(problems)} of {total} commit(s) are not signed off. Add the sign-offs with "
+                f"'git rebase --signoff {args.base}', then force-push the branch.",
+                file=sys.stderr,
+            )
+            return 1
+        print(f"All {total} commit(s) are signed off.")
     return 0
 
 

@@ -42,6 +42,7 @@ Fincept Terminal is a native C++20 and Qt 6 desktop terminal with an embedded Py
 - [x] [Freedom Policy](FREEDOM-POLICY.md): the written definition of what is not free
 - [x] [Name Policy](NAME-POLICY.md) and the [additional terms](ADDITIONAL-TERMS.md) under section 7 of the AGPL
 - [x] [Contribution rules](CONTRIBUTING.md): DCO sign-off, no CLA, no assignment
+- [x] `main` changes only through pull requests with passing checks; CI checks every sign-off; milestones group work by phase
 - [ ] Mirrors on a Forgejo instance, to be decided later
 
 ### Phase 1: tooling (about 1–2 months)

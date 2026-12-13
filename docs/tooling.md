@@ -108,4 +108,4 @@ Comments start with `#` in every file.
 python3 -m unittest discover -s tests
 ```
 
-The tests build a small stand-in upstream repository and need no network access. CI runs `check`, the tests, `check --online` and a full `prepare` on every push and pull request.
+The tests build a small stand-in upstream repository and need no network access. CI runs `check`, the tests, `check --online` and a full `prepare` on every push and pull request. On pull requests it also runs `dco`, which checks that every commit is signed off (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
