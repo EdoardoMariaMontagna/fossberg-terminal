@@ -51,11 +51,13 @@ UPSTREAM_FILES = {
     "updates.json": '{"version": "1.0"}\n',
     "README.md": "Visit https://fincept.in.\n",
 }
+# REUSE-IgnoreStart
 PATCH_HEADER = (
     "Description: Test patch.\n"
     "Serves: Freedom Policy rule 7\n"
     "SPDX-License-Identifier: AGPL-3.0-or-later\n\n"
 )
+# REUSE-IgnoreEnd
 
 
 def git(*args: str, cwd: Path) -> str:
@@ -248,7 +250,9 @@ class PatchTests(TempCase):
         patch.write_text("Description: no other fields\n\n" + make_patch("x", "a\n", "b\n")[len(PATCH_HEADER):])
         problems = header_problems(patch)
         self.assertIn("header lacks 'Serves:'", problems)
+        # REUSE-IgnoreStart
         self.assertIn("header lacks 'SPDX-License-Identifier: AGPL-3.0-or-later'", problems)
+        # REUSE-IgnoreEnd
 
 
 class SubstitutionTests(TempCase):

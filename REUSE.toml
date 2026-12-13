@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# Copyright and licence for files that cannot carry a header of their own
+# (https://reuse.software/spec-3.3/). Every other file has its own header.
+
+version = 1
+
+[[annotations]]
+path = ["NOTICE", ".github/pull_request_template.md", "sbom/fossberg-terminal.cdx.json"]
+SPDX-FileCopyrightText = "2026 The FOSSberg Terminal contributors"
+SPDX-License-Identifier = "AGPL-3.0-or-later"

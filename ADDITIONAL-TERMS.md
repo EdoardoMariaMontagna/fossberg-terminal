@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+-->
+
 # Additional terms under section 7 of the AGPL
 
 FOSSberg Terminal is licensed under the GNU Affero General Public License, version 3 or any later version.
@@ -24,8 +30,10 @@ The upstream code is licensed by its own copyright holders under AGPL-3.0-or-lat
 
 As section 7 requires, files added by the project carry the following header, adapted to each file's comment syntax:
 
+<!-- REUSE-IgnoreStart -->
 ```
 SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
 ```
+<!-- REUSE-IgnoreEnd -->

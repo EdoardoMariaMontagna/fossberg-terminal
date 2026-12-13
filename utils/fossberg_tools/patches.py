@@ -11,7 +11,9 @@ from pathlib import Path
 from .common import ToolError, read_list, run_git, safe_relative_path
 
 # Fields every patch header must carry, before the first line of the diff.
+# REUSE-IgnoreStart
 REQUIRED_HEADER_FIELDS = ("Description:", "Serves:", "SPDX-License-Identifier: AGPL-3.0-or-later")
+# REUSE-IgnoreEnd
 DIFF_START = re.compile(r"^(diff --git |--- |Index: )", re.MULTILINE)
 
 

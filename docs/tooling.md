@@ -82,6 +82,7 @@ Every parser stops at what it does not understand: a FetchContent pinned to a ta
 2. Change the source in `build/dev`.
 3. Write the header, then append the diff:
 
+   <!-- REUSE-IgnoreStart -->
    ```sh
    cat > patches/fossberg/0001-short-name.patch <<'EOF'
    Description: What the patch does, in one sentence.
@@ -93,6 +94,7 @@ Every parser stops at what it does not understand: a FetchContent pinned to a ta
    EOF
    git -C build/dev diff >> patches/fossberg/0001-short-name.patch
    ```
+   <!-- REUSE-IgnoreEnd -->
 
 4. Add `fossberg/0001-short-name.patch` to `patches/series`.
 5. Check the patch set, then prepare a fresh tree:

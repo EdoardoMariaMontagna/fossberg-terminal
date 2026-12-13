@@ -32,6 +32,12 @@ jobs:
         run: python3 utils/fossberg.py check
       - name: Run the tests
         run: python3 -m unittest discover -s tests -v
+      - name: Check that every file states its copyright and licence (REUSE)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reuse"
+          "$RUNNER_TEMP/reuse/bin/pip" install --quiet --disable-pip-version-check \
+            --require-hashes --no-deps -r ci/requirements-reuse.txt
+          "$RUNNER_TEMP/reuse/bin/reuse" lint
 
   prepare:
     name: Prepare FOSSberg source from the pinned upstream release

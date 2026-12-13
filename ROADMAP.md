@@ -1,3 +1,9 @@
+<!--
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+-->
+
 # Roadmap
 
 *Last updated: 13 December 2026. Upstream reference: Fincept Terminal [v4.5.3][tag] (18 November 2026), which the patch set targets, and `main` at [`2ab7fe8`][base] (10 December 2026), which was audited.*
