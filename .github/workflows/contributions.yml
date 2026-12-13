@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+#
+# Checks on every pull request that concern the contribution rather than the
+# code: each commit must be signed off under the Developer Certificate of
+# Origin (CONTRIBUTING.md). Actions are pinned by commit, not by tag.
+
+name: Contributions
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: contributions-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sign-off:
+    name: Every commit is signed off
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the Developer Certificate of Origin sign-offs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: python3 utils/fossberg.py dco "$BASE" "$HEAD"

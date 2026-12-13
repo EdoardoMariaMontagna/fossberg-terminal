@@ -19,6 +19,7 @@ sys.path.insert(0, str(REPO / "utils"))
 
 from fossberg_tools.check import check_repository  # noqa: E402
 from fossberg_tools.common import ToolError, load_pin, tree_digest  # noqa: E402
+from fossberg_tools.dco import check_sign_offs  # noqa: E402
 from fossberg_tools.fetch import fetch  # noqa: E402
 from fossberg_tools.patches import apply_series, header_problems  # noqa: E402
 from fossberg_tools.prepare import prepare  # noqa: E402
@@ -342,6 +343,56 @@ class CheckAndPrepareTests(TempCase):
         (upstream / "src" / "api.cpp").write_text("tampered\n")
         with self.assertRaisesRegex(ToolError, "not pristine"):
             prepare(upstream, root, skip_fetch=True, log=lambda message: None)
+
+
+class SignOffTests(TempCase):
+    def setUp(self) -> None:
+        super().setUp()
+        self.repo = self.tmp / "repo"
+        self.repo.mkdir()
+        git("init", "--quiet", "--initial-branch=main", cwd=self.repo)
+        self.base = self.commit("Base commit, outside the range and not signed off")
+
+    def commit(self, message: str, email: str = "test@example.invalid") -> str:
+        subprocess.run(
+            ["git", "commit", "--quiet", "--allow-empty", "--message", message],
+            cwd=self.repo, env=dict(GIT_ENV, GIT_AUTHOR_EMAIL=email), check=True,
+        )
+        return git("rev-parse", "HEAD", cwd=self.repo).strip()
+
+    def test_signed_off_commits_pass(self) -> None:
+        self.commit("Signed\n\nSigned-off-by: Test <test@example.invalid>")
+        self.commit("Address in another case\n\nSigned-off-by: Test <TEST@Example.Invalid>")
+        self.assertEqual(check_sign_offs(self.repo, self.base, "HEAD"), (2, []))
+
+    def test_missing_and_foreign_sign_offs_fail(self) -> None:
+        unsigned = self.commit("Not signed off")
+        foreign = self.commit("Someone else's sign-off\n\nSigned-off-by: Other <other@example.invalid>")
+        self.commit("Signed\n\nSigned-off-by: Test <test@example.invalid>")
+        total, problems = check_sign_offs(self.repo, self.base, "HEAD")
+        self.assertEqual(total, 3)
+        reasons = {problem.commit: problem.reason for problem in problems}
+        self.assertEqual(set(reasons), {unsigned, foreign})
+        self.assertEqual(reasons[unsigned], "no Signed-off-by line")
+        self.assertIn("author's address <test@example.invalid>", reasons[foreign])
+
+    def test_merge_commits_are_skipped(self) -> None:
+        git("switch", "--quiet", "--create", "side", cwd=self.repo)
+        self.commit("On a side branch\n\nSigned-off-by: Test <test@example.invalid>")
+        git("switch", "--quiet", "main", cwd=self.repo)
+        self.commit("On main\n\nSigned-off-by: Test <test@example.invalid>")
+        git("merge", "--quiet", "--no-ff", "--no-edit", "side", cwd=self.repo)
+        self.assertEqual(check_sign_offs(self.repo, self.base, "HEAD"), (2, []))
+
+    def test_command_line_explains_how_to_fix(self) -> None:
+        self.commit("Not signed off")
+        result = subprocess.run(
+            [sys.executable, str(REPO / "utils" / "fossberg.py"), "dco", "--repo", str(self.repo), self.base],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("1 of 1 commit(s) are not signed off", result.stderr)
+        self.assertIn(f"git rebase --signoff {self.base}", result.stderr)
 
 
 class CommandLineTests(TempCase):
