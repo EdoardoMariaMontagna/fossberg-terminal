@@ -5,10 +5,10 @@
 # Builds the prepared source from source and offline, with Flatpak against the
 # KDE runtime, then starts the terminal headless and walks every screen.
 #
-# A cold build takes about 40 minutes on a hosted runner, so the compiler
-# cache is kept between runs, also when a build fails or times out, and the
-# build runs only when something it depends on has changed. Actions and the
-# image are pinned by digest.
+# A cold build takes about an hour on a hosted runner and about 6 minutes
+# with the compiler cache, so the cache is kept between runs, also when a
+# build fails or times out, and the build runs only when something it depends
+# on has changed. Actions and the image are pinned by digest.
 
 name: Build
 

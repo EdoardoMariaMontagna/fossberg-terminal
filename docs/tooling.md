@@ -173,8 +173,8 @@ The manifest keeps upstream's Flatpak permissions with one exception. It drops `
 
 **In CI**, the Build workflow runs all of this whenever something the build depends on changes (the lists, the pin, the patches or the tooling), on pushes to `main` and on request.
 
-- **Duration.** A cold build takes about 40 minutes on a hosted runner.
-- **Cache.** The compiler cache is kept between runs, even after a failed or timed-out build, and each run reports how much it saved.
+- **Duration.** A cold build takes about an hour on a hosted runner (41 to 63 minutes so far); with the compiler cache, about 6 minutes.
+- **Cache.** The compiler cache is kept between runs, even after a failed or timed-out build, and each run reports how much it saved. A pull request can use the cache of `main`, but not the cache of another pull request.
 - **Smoke test.** `flatpak-builder --run` needs rofiles-fuse, which does not work in the CI container, so CI runs the same command through `flatpak build --with-appdir`.
 - **Pins.** The Flathub CI image is pinned by digest.
 
