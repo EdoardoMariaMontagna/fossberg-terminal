@@ -81,6 +81,9 @@ def build_manifest(tree: Path, root: Path = REPO_ROOT) -> dict:
     configure = [
         "-DCMAKE_BUILD_TYPE=Release",
         "-DCMAKE_INSTALL_PREFIX=/app",
+        # As flatpak-builder passes for CMake modules: the runtime looks for
+        # libraries in /app/lib, and upstream's cleanup removes /app/lib64.
+        "-DCMAKE_INSTALL_LIBDIR=lib",
         # Build against the runtime's Qt, as upstream's own Flatpak does.
         "-DFINCEPT_QT_PIN_MODE=ANY",
         "-DFETCHCONTENT_FULLY_DISCONNECTED=ON",
@@ -90,9 +93,6 @@ def build_manifest(tree: Path, root: Path = REPO_ROOT) -> dict:
         {"type": "git", "url": repository, "commit": commit, "dest": f"vendor/{name.lower()}"}
         for name, repository, commit in dependencies
     ]
-    md4c = next((item for item in vendored if item["dest"] == "vendor/md4c"), None)
-    if md4c is None:
-        raise ToolError("the SBOM lists no md4c, which the build needs")
 
     return {
         "id": APP_ID,
@@ -103,15 +103,6 @@ def build_manifest(tree: Path, root: Path = REPO_ROOT) -> dict:
         "finish-args": FINISH_ARGS,
         "cleanup": CLEANUP,
         "modules": [
-            {
-                # Built on its own as in upstream's working manifest; whether
-                # the build still needs it once FetchContent vendors md4c is
-                # to be checked once the build is green.
-                "name": "md4c",
-                "buildsystem": "cmake-ninja",
-                "config-opts": ["-DCMAKE_BUILD_TYPE=Release", "-DBUILD_SHARED_LIBS=OFF"],
-                "sources": [{"type": "git", "url": md4c["url"], "commit": md4c["commit"]}],
-            },
             {
                 "name": "fossberg-terminal",
                 "buildsystem": "simple",

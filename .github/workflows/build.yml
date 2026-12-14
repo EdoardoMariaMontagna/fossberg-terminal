@@ -76,6 +76,9 @@ jobs:
         # Shorter than the job's limit, so that the cache is still saved after a timeout.
         timeout-minutes: 320
         run: |
+          # Diagnosis, to remove once the cache hits: log how each compilation looks it up.
+          mkdir -p .flatpak-builder/ccache
+          echo "log_file = /run/ccache/ccache.log" >> .flatpak-builder/ccache/ccache.conf
           flatpak-builder --force-clean --disable-rofiles-fuse --ccache \
             --state-dir=.flatpak-builder build/flatpak/app build/flatpak/manifest.json
 
@@ -84,9 +87,30 @@ jobs:
         # Only a report: it must not decide the outcome of the job.
         continue-on-error: true
         run: |
+          # The diagnostic log leaves the cache first, so that it is never saved with it.
+          sed -i '/^log_file = /d' .flatpak-builder/ccache/ccache.conf
+          mkdir -p build/ccache-log
+          [ ! -f .flatpak-builder/ccache/ccache.log ] || mv .flatpak-builder/ccache/ccache.log build/ccache-log/
           # The statistics are reset after the report, so that each run reports only its own.
           flatpak build --bind-mount=/run/ccache="$PWD/.flatpak-builder/ccache" --env=CCACHE_DIR=/run/ccache \
             build/flatpak/app sh -c 'ccache --show-stats --verbose && ccache --zero-stats'
+          echo "Lookups by result and by target (count, result, target):"
+          awk '{ pid = $2 } / Object file: / { split($NF, part, "/"); target[pid] = part[1] "/" part[2] }
+               / Result: / { count[$NF " " target[pid]]++ } END { for (key in count) print count[key], key }' \
+            build/ccache-log/ccache.log | sort -k3 -k2
+          for object in cmake_pch.hxx.gch 'FinceptTerminal.dir/src/'; do
+            pid=$(grep -m1 -F "Object file: CMakeFiles/FinceptTerminal.dir/$object" build/ccache-log/ccache.log | awk '{ print $2 }' || true)
+            [ -z "$pid" ] || { echo "First lookup for $object:"; grep -F " $pid " build/ccache-log/ccache.log | head -60; }
+          done
+
+      - name: Keep the compiler cache log
+        if: always() && steps.scope.outputs.build == 'true'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ccache-log-${{ github.run_id }}
+          path: build/ccache-log/
+          retention-days: 7
 
       - name: Save the compiler cache
         if: always() && steps.scope.outputs.build == 'true'

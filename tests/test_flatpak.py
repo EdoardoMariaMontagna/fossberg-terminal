@@ -52,10 +52,9 @@ class ManifestTests(unittest.TestCase):
     def test_dependencies_come_from_the_sbom_and_build_offline(self) -> None:
         manifest = self.manifest()
         self.assertEqual((manifest["runtime"], manifest["runtime-version"]), ("org.kde.Platform", flatpak.RUNTIME_VERSION))
-        md4c_module, main = manifest["modules"]
-        self.assertEqual(md4c_module["sources"], [{"type": "git", "url": "https://github.com/mity/md4c.git",
-                                                   "commit": "b" * 40}])
+        [main] = manifest["modules"]
         configure = main["build-commands"][0]
+        self.assertIn("-DCMAKE_INSTALL_LIBDIR=lib", configure)
         self.assertIn("-C fossberg-flags.cmake", configure)
         self.assertIn("-DFETCHCONTENT_FULLY_DISCONNECTED=ON", configure)
         self.assertIn("-DFINCEPT_QT_PIN_MODE=ANY", configure)
@@ -76,9 +75,6 @@ class ManifestTests(unittest.TestCase):
         json.loads(flatpak.render(self.manifest()))
 
     def test_inconsistent_inputs_are_errors(self) -> None:
-        without_md4c = {"components": [c for c in SBOM["components"] if c["name"] != "md4c"]}
-        with self.assertRaisesRegex(ToolError, "no md4c"):
-            self.manifest(without_md4c)
         mismatched = json.loads(json.dumps(SBOM))
         mismatched["components"][0]["properties"][1]["value"] = "d" * 40
         with self.assertRaisesRegex(ToolError, "no repository and commit for QXlsx"):
