@@ -5,10 +5,10 @@
 # Builds the prepared source from source and offline, with Flatpak against the
 # KDE runtime, then starts the terminal headless and walks every screen.
 #
-# A cold build takes hours on a hosted runner (upstream measures about 20
-# minutes on 48 cores), so the compiler cache is kept between runs, also when
-# a build fails or times out, and the build runs only when something it
-# depends on has changed. Actions and the image are pinned by digest.
+# A cold build takes about 40 minutes on a hosted runner, so the compiler
+# cache is kept between runs, also when a build fails or times out, and the
+# build runs only when something it depends on has changed. Actions and the
+# image are pinned by digest.
 
 name: Build
 
@@ -79,6 +79,15 @@ jobs:
           flatpak-builder --force-clean --disable-rofiles-fuse --ccache \
             --state-dir=.flatpak-builder build/flatpak/app build/flatpak/manifest.json
 
+      - name: Show how much the compiler cache saved
+        if: always() && steps.scope.outputs.build == 'true'
+        # Only a report: it must not decide the outcome of the job.
+        continue-on-error: true
+        run: |
+          # The statistics are reset after the report, so that each run reports only its own.
+          flatpak build --bind-mount=/run/ccache="$PWD/.flatpak-builder/ccache" --env=CCACHE_DIR=/run/ccache \
+            build/flatpak/app sh -c 'ccache --show-stats --verbose && ccache --zero-stats'
+
       - name: Save the compiler cache
         if: always() && steps.scope.outputs.build == 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -92,6 +101,7 @@ jobs:
         run: |
           # The container has no machine ID, which D-Bus needs to start a session bus.
           [ -s /etc/machine-id ] || cat /proc/sys/kernel/random/uuid | tr -d '-' > /etc/machine-id
-          flatpak-builder --run --disable-rofiles-fuse --state-dir=.flatpak-builder \
-            build/flatpak/app build/flatpak/manifest.json \
-            env QT_QPA_PLATFORM=offscreen FinceptTerminal --smoke-test
+          # flatpak-builder --run mounts the build through rofiles-fuse, which does not work in this
+          # container and cannot be turned off for --run, so call flatpak build directly, as it would.
+          flatpak build --with-appdir --env=QT_QPA_PLATFORM=offscreen \
+            build/flatpak/app FinceptTerminal --smoke-test
