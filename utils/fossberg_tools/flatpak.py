@@ -106,6 +106,16 @@ def build_manifest(tree: Path, root: Path = REPO_ROOT) -> dict:
             {
                 "name": "fossberg-terminal",
                 "buildsystem": "simple",
+                "build-options": {
+                    "env": {
+                        # flatpak-builder --ccache puts a ccache link first in PATH, so
+                        # ccache cannot tell that the compiler is GCC. As "other" it
+                        # treats GCC like Clang and never reuses the precompiled header,
+                        # whose output differs from build to build: every file that
+                        # includes it then misses the cache.
+                        "CCACHE_COMPILERTYPE": "gcc",
+                    },
+                },
                 "build-commands": [
                     "SRC=$(pwd)\ncmake -C fossberg-flags.cmake -B _build -S fincept-qt -G Ninja " + " ".join(configure),
                     "cmake --build _build --parallel",

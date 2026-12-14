@@ -55,6 +55,7 @@ class ManifestTests(unittest.TestCase):
         [main] = manifest["modules"]
         configure = main["build-commands"][0]
         self.assertIn("-DCMAKE_INSTALL_LIBDIR=lib", configure)
+        self.assertEqual(main["build-options"]["env"]["CCACHE_COMPILERTYPE"], "gcc")
         self.assertIn("-C fossberg-flags.cmake", configure)
         self.assertIn("-DFETCHCONTENT_FULLY_DISCONNECTED=ON", configure)
         self.assertIn("-DFINCEPT_QT_PIN_MODE=ANY", configure)
