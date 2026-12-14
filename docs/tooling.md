@@ -86,6 +86,35 @@ python3 utils/fossberg.py inventory build/src
 
 The command checks the inventory against a prepared tree. Every path of an open entry must still exist, so a file that upstream moves or renames shows up as a problem instead of silently escaping the inventory. Every SBOM reference must name a component of the committed SBOM. A patch that fixes an entry sets it to `done` in the same pull request.
 
+## Blob guard
+
+```sh
+python3 utils/fossberg.py guard build/src
+```
+
+The guard runs on the **prepared** tree, after substitution, and reports four kinds of finding:
+
+| Class | What it finds |
+|---|---|
+| `binary` | A file with a NUL byte in its first 8 KiB |
+| `minified` | JavaScript or CSS with a line over 1,000 characters, or with `.min.` in its name |
+| `generated-data` | A file of at least 100 KiB that sits almost entirely on one line |
+| `endpoint` | A host naming Fincept or Quantcept, after a URL scheme or an `@`, that does not end in `.invalid` |
+
+Each finding must be reviewed in [`guard/reviewed.ini`](../guard/reviewed.ini), with one of two decisions:
+
+- `accepted`, with the reason;
+- `tracked`, naming the entry of the non-free inventory that deals with it.
+
+Reviews work as follows:
+
+- Files are pinned by SHA-256, so a changed binary must be reviewed again.
+- A review that matches nothing is an error.
+- A Git LFS pointer is always an error, because it stands for content that the tree does not contain.
+- Material identified in `sbom/bundled.ini` is pinned there and not reviewed twice.
+
+Run on the pristine tree, before substitution, the guard reports more than a hundred Fincept hosts. That is the point: it is the second net behind substitution, and it catches a new Fincept domain that no substitution rule covers yet.
+
 ## Licence scan
 
 CI scans the prepared source with [ScanCode Toolkit](https://github.com/aboutcode-org/scancode-toolkit), pinned by SHA-256 in `downloads.ini`. The scan takes about 15 minutes. CI then checks the result:
@@ -171,7 +200,7 @@ Every file of this repository states its copyright and licence, as the [REUSE Sp
 
    Fix the pruning entries and patches that no longer apply until this succeeds.
 
-4. After CI has scanned the new release, review every new licence finding (see [Licence scan](#licence-scan)) and update the non-free inventory.
+4. Review every new finding of the [blob guard](#blob-guard) and, once CI has scanned the new release, every new licence finding (see [Licence scan](#licence-scan)). Update the non-free inventory.
 5. Regenerate the SBOM and review its diff. Each new or changed dependency is something the new release brings in:
 
    ```sh
