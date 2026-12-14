@@ -149,6 +149,35 @@ cd /tmp/scancode && ./scancode --license --license-references --strip-root --pro
 
 Every file of this repository states its copyright and licence, as the [REUSE Specification](https://reuse.software/spec-3.3/) requires. Most files carry an SPDX header; [`REUSE.toml`](../REUSE.toml) covers the few that cannot. CI runs `reuse lint`, installing REUSE from [`ci/requirements-reuse.txt`](../ci/requirements-reuse.txt), a lock pinned by hash. Example headers that the tooling searches for belong between `REUSE-IgnoreStart` and `REUSE-IgnoreEnd` markers.
 
+## Building
+
+The prepared source is built with [Flatpak](https://flatpak.org/), against the KDE runtime, whose Qt Flathub builds from source. `fossberg.py flatpak` writes the manifest:
+
+- the C++ dependencies come from the SBOM, so they are listed in one place only;
+- flatpak-builder fetches them at their pinned commits;
+- the build itself runs without network access, so it cannot download anything undeclared.
+
+On Linux, with `flatpak-builder` and `org.kde.Sdk//6.11` and `org.kde.Platform//6.11` installed from Flathub:
+
+```sh
+python3 utils/fossberg.py prepare build/src
+python3 utils/fossberg.py flatpak build/src --output build/flatpak/manifest.json
+flatpak-builder --force-clean --ccache build/flatpak/app build/flatpak/manifest.json
+flatpak-builder --run build/flatpak/app build/flatpak/manifest.json \
+  env QT_QPA_PLATFORM=offscreen FinceptTerminal --smoke-test
+```
+
+The last command is upstream's smoke test: it starts the terminal headless, builds every screen and exits.
+
+The manifest keeps upstream's Flatpak permissions with one exception. It drops `--talk-name=org.freedesktop.Flatpak`, which would let the terminal run commands on the host outside its sandbox. The application ID is `io.github.EdoardoMariaMontagna.FOSSbergTerminal`. The binary keeps upstream's name until the rebrand.
+
+**In CI**, the Build workflow runs all of this whenever something the build depends on changes (the lists, the pin, the patches or the tooling), on pushes to `main` and on request.
+
+- **Duration.** A cold build takes about an hour on a hosted runner (41 to 63 minutes so far); with the compiler cache, about 6 minutes.
+- **Cache.** The compiler cache is kept between runs, even after a failed or timed-out build, and each run reports how much it saved. A pull request can use the cache of `main`, but not the cache of another pull request.
+- **Smoke test.** `flatpak-builder --run` needs rofiles-fuse, which does not work in the CI container, so CI runs the same command through `flatpak build --with-appdir`.
+- **Pins.** The Flathub CI image is pinned by digest.
+
 ## Writing a patch
 
 1. Prepare a development tree. It is pruned and patched but not substituted, and committed as "FOSSberg base":
