@@ -20,6 +20,7 @@ from fossberg_tools.fetch import download_archive, fetch  # noqa: E402
 from fossberg_tools.inventory import INVENTORY_PATH, check_inventory, read_inventory  # noqa: E402
 from fossberg_tools import licences as licence_scan  # noqa: E402
 from fossberg_tools.guard import GUARD_PATH, check_guard, read_reviews, scan_tree  # noqa: E402
+from fossberg_tools import flatpak  # noqa: E402
 from fossberg_tools.patches import apply_series  # noqa: E402
 from fossberg_tools.prepare import prepare  # noqa: E402
 from fossberg_tools.prune import prune  # noqa: E402
@@ -82,6 +83,11 @@ def build_parser() -> argparse.ArgumentParser:
                          help=f"file to write (default: {licence_scan.SUMMARY_PATH.as_posix()})")
     command.add_argument("--check", action="store_true",
                          help="change nothing; fail if the file differs from what the scan produces")
+
+    command = commands.add_parser("flatpak", help="write the Flatpak manifest that builds a prepared tree")
+    command.add_argument("tree", type=Path)
+    command.add_argument("--output", type=Path, default=None,
+                         help=f"file to write (default: build/flatpak/{flatpak.APP_ID}.json)")
 
     command = commands.add_parser("guard", help="fail on unreviewed binary, minified or generated files and upstream hosts")
     command.add_argument("tree", type=Path)
@@ -180,6 +186,12 @@ def run(args: argparse.Namespace) -> int:
             output.write_text(licence_scan.render(summary), encoding="utf-8")
             print(f"Wrote {output}: {summary['files-with-licences']} files with licences, "
                   f"{len(summary['findings'])} findings, all reviewed.")
+    elif args.command == "flatpak":
+        output = args.output or root / "build" / "flatpak" / f"{flatpak.APP_ID}.json"
+        manifest = flatpak.build_manifest(args.tree, root)
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(flatpak.render(manifest), encoding="utf-8")
+        print(f"Wrote {output}: {flatpak.APP_ID}, KDE runtime {flatpak.RUNTIME_VERSION}.")
     elif args.command == "guard":
         inventory = read_inventory(root / INVENTORY_PATH)
         bundled = set(read_bundled(root / BUNDLED_PATH))

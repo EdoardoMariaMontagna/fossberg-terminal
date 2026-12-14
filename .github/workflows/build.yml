@@ -1,0 +1,94 @@
+# SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+#
+# Builds the prepared source from source and offline, with Flatpak against the
+# KDE runtime, then starts the terminal headless and walks every screen.
+#
+# A cold build takes hours on a hosted runner (upstream measures about 20
+# minutes on 48 cores), so the compiler cache is kept between runs, also when
+# a build fails or times out, and the build runs only when something it
+# depends on has changed. Actions and the image are pinned by digest.
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  flatpak:
+    name: Build the prepared source with Flatpak
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    container:
+      # Flathub's CI image with flatpak-builder and org.kde.Sdk/Platform 6.11.
+      image: ghcr.io/flathub-infra/flatpak-github-actions@sha256:176cabd582921c60bcfe1362f870017000f2556162b66bf33ddc1071c4693a85 # kde-6.11
+      # bubblewrap, flatpak-builder's sandbox, needs namespaces that the default container profile does not grant.
+      options: --privileged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Decide whether anything the build depends on has changed
+        id: scope
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ -z "$BASE" ] || [ "$BASE" = 0000000000000000000000000000000000000000 ]; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BASE" HEAD | grep -qE '^(upstream\.txt|downloads\.ini|pruning\.list|domain_substitution\.list|flags\.cmake|patches/|sbom/bundled\.ini|utils/|\.github/workflows/build\.yml)'; then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing the build depends on has changed; skipping it."
+          fi
+
+      - name: Prepare the source and write the Flatpak manifest
+        if: steps.scope.outputs.build == 'true'
+        run: |
+          python3 utils/fossberg.py prepare build/src
+          python3 utils/fossberg.py flatpak build/src --output build/flatpak/manifest.json
+
+      - name: Restore the compiler cache
+        if: steps.scope.outputs.build == 'true'
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .flatpak-builder/ccache
+          key: ccache-kde-6.11-${{ github.run_id }}
+          restore-keys: ccache-kde-6.11-
+
+      - name: Build from source, offline
+        id: build
+        if: steps.scope.outputs.build == 'true'
+        # Shorter than the job's limit, so that the cache is still saved after a timeout.
+        timeout-minutes: 320
+        run: |
+          flatpak-builder --force-clean --disable-rofiles-fuse --ccache \
+            --state-dir=.flatpak-builder build/flatpak/app build/flatpak/manifest.json
+
+      - name: Save the compiler cache
+        if: always() && steps.scope.outputs.build == 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .flatpak-builder/ccache
+          key: ccache-kde-6.11-${{ github.run_id }}
+
+      - name: Start the terminal headless and walk every screen (smoke test)
+        if: steps.scope.outputs.build == 'true'
+        timeout-minutes: 15
+        run: |
+          flatpak-builder --run build/flatpak/app build/flatpak/manifest.json \
+            env QT_QPA_PLATFORM=offscreen FinceptTerminal --smoke-test

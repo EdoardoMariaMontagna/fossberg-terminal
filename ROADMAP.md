@@ -76,6 +76,8 @@ utils/                     prune, substitute, apply, check
 
 ### Phase 2: FOSSberg 0.1, "de-Fincepted" (about 2–3 months)
 
+**Build first.** Before any patch, CI builds the prepared source from source and offline, with Flatpak against the KDE runtime, and runs upstream's smoke test. A patch counts as verified only once the terminal still builds and starts. A cold build takes hours on a hosted runner, so the compiler cache is kept between runs ([docs/tooling.md](docs/tooling.md#building)).
+
 Patches, in this order:
 
 1. Remove telemetry. This is the first patch because it is small enough to prove the pipeline end to end.
