@@ -1,0 +1,38 @@
+Description: Remove the usage report and the identifying headers sent to the Fincept API. The usage reporter never starts, so every hook that feeds it stays a no-op and nothing is counted, saved or sent; requests no longer carry the installation id, the run id or the descriptive User-Agent (platform, install kind, operating system, Qt version). The code stays in place, inert, so that the patch keeps applying to new upstream releases.
+Serves: Freedom Policy rules 6 (no tracking) and 7 (no unrequested connections); roadmap phase 2, patch 1
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+
+diff --git a/fincept-qt/src/core/telemetry/ClientInfo.cpp b/fincept-qt/src/core/telemetry/ClientInfo.cpp
+index cfcc0d4..87ec061 100644
+--- a/fincept-qt/src/core/telemetry/ClientInfo.cpp
++++ b/fincept-qt/src/core/telemetry/ClientInfo.cpp
+@@ -187,9 +187,9 @@ QString ClientInfo::run_id() {
+ }
+ 
+ void ClientInfo::apply_headers(QNetworkRequest& request) {
+-    request.setHeader(QNetworkRequest::UserAgentHeader, user_agent());
+-    request.setRawHeader("X-Fincept-Install", install_id().toLatin1());
+-    request.setRawHeader("X-Fincept-Run", run_id().toLatin1());
++    // FOSSberg: no installation id, run id or descriptive User-Agent (platform,
++    // install kind, OS, Qt version): the request keeps the headers its caller set.
++    Q_UNUSED(request);
+ }
+ 
+ QJsonObject ClientInfo::client_json() {
+diff --git a/fincept-qt/src/core/telemetry/UsageReporter.cpp b/fincept-qt/src/core/telemetry/UsageReporter.cpp
+index 0d24203..c482333 100644
+--- a/fincept-qt/src/core/telemetry/UsageReporter.cpp
++++ b/fincept-qt/src/core/telemetry/UsageReporter.cpp
+@@ -169,6 +169,10 @@ UsageReporter& UsageReporter::instance() {
+ void UsageReporter::start(const QString& previous_exit) {
+     if (running_ || !QCoreApplication::instance())
+         return;
++    // FOSSberg: there is no usage report. The reporter never starts, so every
++    // hook stays a no-op and nothing is counted, saved or sent.
++    LOG_DEBUG(kUrTag, "Usage report removed by FOSSberg");
++    return;
+     if (ur_headless_run()) {
+         LOG_DEBUG(kUrTag, "Non-interactive run — usage report off");
+         return;

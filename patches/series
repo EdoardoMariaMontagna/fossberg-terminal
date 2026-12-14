@@ -5,5 +5,5 @@
 # Patches applied to the pruned upstream tree, in this order. One path per
 # line, relative to this directory. Every .patch file under patches/ must be
 # listed here, and every listed file must exist.
-#
-# The first patches arrive in phase 2 of the roadmap.
+
+fossberg/0001-remove-telemetry.patch
