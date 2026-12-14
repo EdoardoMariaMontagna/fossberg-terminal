@@ -90,5 +90,8 @@ jobs:
         if: steps.scope.outputs.build == 'true'
         timeout-minutes: 15
         run: |
-          flatpak-builder --run build/flatpak/app build/flatpak/manifest.json \
+          # The container has no machine ID, which D-Bus needs to start a session bus.
+          [ -s /etc/machine-id ] || cat /proc/sys/kernel/random/uuid | tr -d '-' > /etc/machine-id
+          flatpak-builder --run --disable-rofiles-fuse --state-dir=.flatpak-builder \
+            build/flatpak/app build/flatpak/manifest.json \
             env QT_QPA_PLATFORM=offscreen FinceptTerminal --smoke-test
