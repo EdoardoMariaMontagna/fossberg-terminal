@@ -19,10 +19,11 @@ from fossberg_tools.dco import check_sign_offs  # noqa: E402
 from fossberg_tools.fetch import download_archive, fetch  # noqa: E402
 from fossberg_tools.inventory import INVENTORY_PATH, check_inventory, read_inventory  # noqa: E402
 from fossberg_tools import licences as licence_scan  # noqa: E402
+from fossberg_tools.guard import GUARD_PATH, check_guard, read_reviews, scan_tree  # noqa: E402
 from fossberg_tools.patches import apply_series  # noqa: E402
 from fossberg_tools.prepare import prepare  # noqa: E402
 from fossberg_tools.prune import prune  # noqa: E402
-from fossberg_tools.sbom import SBOM_PATH, build_sbom, describe_drift, render  # noqa: E402
+from fossberg_tools.sbom import BUNDLED_PATH, SBOM_PATH, build_sbom, describe_drift, read_bundled, render  # noqa: E402
 from fossberg_tools.substitute import read_rules, substitute  # noqa: E402
 
 
@@ -81,6 +82,9 @@ def build_parser() -> argparse.ArgumentParser:
                          help=f"file to write (default: {licence_scan.SUMMARY_PATH.as_posix()})")
     command.add_argument("--check", action="store_true",
                          help="change nothing; fail if the file differs from what the scan produces")
+
+    command = commands.add_parser("guard", help="fail on unreviewed binary, minified or generated files and upstream hosts")
+    command.add_argument("tree", type=Path)
 
     command = commands.add_parser("inventory", help="check the non-free inventory against a prepared tree")
     command.add_argument("tree", type=Path)
@@ -176,6 +180,21 @@ def run(args: argparse.Namespace) -> int:
             output.write_text(licence_scan.render(summary), encoding="utf-8")
             print(f"Wrote {output}: {summary['files-with-licences']} files with licences, "
                   f"{len(summary['findings'])} findings, all reviewed.")
+    elif args.command == "guard":
+        inventory = read_inventory(root / INVENTORY_PATH)
+        bundled = set(read_bundled(root / BUNDLED_PATH))
+        findings, pointers = scan_tree(args.tree, bundled)
+        problems = check_guard(findings, pointers, read_reviews(root / GUARD_PATH, inventory))
+        for problem in problems:
+            print(f"error: {problem}", file=sys.stderr)
+        if problems:
+            print(f"Review each finding in {GUARD_PATH.as_posix()} (see docs/tooling.md).", file=sys.stderr)
+            return 1
+        counts = {}
+        for finding in findings:
+            counts[finding.kind] = counts.get(finding.kind, 0) + 1
+        summary = ", ".join(f"{count} {kind}" for kind, count in sorted(counts.items())) or "none"
+        print(f"Every finding of the blob guard is reviewed: {summary}.")
     elif args.command == "inventory":
         entries = read_inventory(root / INVENTORY_PATH)
         problems = check_inventory(entries, args.tree, root / SBOM_PATH)
