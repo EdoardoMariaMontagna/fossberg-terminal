@@ -3,7 +3,8 @@
 # Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
 #
 # Builds the prepared source from source and offline, with Flatpak against the
-# KDE runtime, then starts the terminal headless and walks every screen.
+# KDE runtime, then starts the terminal headless, walks every screen and
+# checks that it follows the proxy settings and never proxies loopback.
 #
 # A cold build takes about an hour on a hosted runner and about 6 minutes
 # with the compiler cache, so the cache is kept between runs, also when a
@@ -105,3 +106,10 @@ jobs:
           # container and cannot be turned off for --run, so call flatpak build directly, as it would.
           flatpak build --with-appdir --env=QT_QPA_PLATFORM=offscreen \
             build/flatpak/app FinceptTerminal --smoke-test
+
+      - name: Check that the terminal follows the proxy settings and never proxies loopback
+        if: steps.scope.outputs.build == 'true'
+        timeout-minutes: 5
+        run: |
+          flatpak build --with-appdir --env=QT_QPA_PLATFORM=offscreen \
+            build/flatpak/app FinceptTerminal --selftest-system-proxy

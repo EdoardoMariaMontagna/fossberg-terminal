@@ -165,9 +165,11 @@ python3 utils/fossberg.py flatpak build/src --output build/flatpak/manifest.json
 flatpak-builder --force-clean --ccache build/flatpak/app build/flatpak/manifest.json
 flatpak-builder --run build/flatpak/app build/flatpak/manifest.json \
   env QT_QPA_PLATFORM=offscreen FinceptTerminal --smoke-test
+flatpak-builder --run build/flatpak/app build/flatpak/manifest.json \
+  env QT_QPA_PLATFORM=offscreen FinceptTerminal --selftest-system-proxy
 ```
 
-The last command is upstream's smoke test: it starts the terminal headless, builds every screen and exits.
+The fourth command is upstream's smoke test: it starts the terminal headless, builds every screen and exits. The last one is FOSSberg's proxy self-test. It points the proxy variables at a stand-in proxy on 127.0.0.1, then checks that requests to other hosts go through it and that loopback is reached directly. No connection leaves the machine.
 
 The manifest keeps upstream's Flatpak permissions with one exception. It drops `--talk-name=org.freedesktop.Flatpak`, which would let the terminal run commands on the host outside its sandbox. The application ID is `io.github.EdoardoMariaMontagna.FOSSbergTerminal`. The binary keeps upstream's name until the rebrand.
 
@@ -175,7 +177,7 @@ The manifest keeps upstream's Flatpak permissions with one exception. It drops `
 
 - **Duration.** A cold build takes about an hour on a hosted runner (41 to 63 minutes so far); with the compiler cache, about 6 minutes.
 - **Cache.** The compiler cache is kept between runs, even after a failed or timed-out build, and each run reports how much it saved. A pull request can use the cache of `main`, but not the cache of another pull request.
-- **Smoke test.** `flatpak-builder --run` needs rofiles-fuse, which does not work in the CI container, so CI runs the same command through `flatpak build --with-appdir`.
+- **Smoke test and proxy self-test.** `flatpak-builder --run` needs rofiles-fuse, which does not work in the CI container, so CI runs the same commands through `flatpak build --with-appdir`.
 - **Pins.** The Flathub CI image is pinned by digest.
 
 ## Writing a patch

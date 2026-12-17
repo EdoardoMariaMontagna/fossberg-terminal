@@ -1,0 +1,494 @@
+Description: Follow the system's proxy settings: the system settings on Windows and macOS, and http_proxy, https_proxy, all_proxy and no_proxy on Linux. Without this, Qt and Qt WebEngine ignore every proxy setting and connect directly, so behind a firm's proxy the terminal reaches nothing. The first-run download of uv also follows the system when no proxy variable is set, instead of connecting directly. Qt never proxies loopback, so the MCP server, the sign-in listeners and local AI servers keep working. A new headless self-test, --selftest-system-proxy, checks both with a stand-in proxy and a stand-in service on 127.0.0.1, without any connection leaving the machine.
+Serves: roadmap phase 2, patch 9; operator deployments (docs/design/operator-deployments.md, Transport)
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+
+diff --git a/fincept-qt/CMakeLists.txt b/fincept-qt/CMakeLists.txt
+index d0c51df..47f14bf 100644
+--- a/fincept-qt/CMakeLists.txt
++++ b/fincept-qt/CMakeLists.txt
+@@ -922,6 +922,8 @@ set(CORE_SOURCES
+ set(NETWORK_SOURCES
+     src/network/http/HttpClient.cpp
+     src/network/cloud/CloudClient.cpp
++    # FOSSberg: --selftest-system-proxy
++    src/network/SystemProxySelfTest.cpp
+ )
+ # WebSocketClient is always compiled; it stubs out when HAS_QT_WEBSOCKETS is not defined
+ list(APPEND NETWORK_SOURCES src/network/websocket/WebSocketClient.cpp)
+diff --git a/fincept-qt/src/app/main.cpp b/fincept-qt/src/app/main.cpp
+index b025e57..52eba76 100644
+--- a/fincept-qt/src/app/main.cpp
++++ b/fincept-qt/src/app/main.cpp
+@@ -46,6 +46,7 @@
+ #include "mcp/core/CoreToolsSelfTest.h"
+ #include "mcp/server/McpServerSelfTest.h"
+ #include "network/http/HttpClient.h"
++#include "network/SystemProxySelfTest.h"
+ #include "python/PythonSetupManager.h"
+ #include "python/PythonRunner.h"
+ #include "python/PythonWorker.h"
+@@ -142,6 +143,7 @@
+ #include <QMessageBox>
+ #include <QPointer>
+ #include <QMutex>
++#include <QNetworkProxy>
+ #include <QPushButton>
+ #include <QSessionManager>
+ #include <QSettings>
+@@ -602,6 +604,15 @@ int main(int argc, char* argv[]) {
+     app.setApplicationName(QString::fromLatin1(fincept::edition::kSettingsApplication));
+     app.setOrganizationName(QString::fromLatin1(fincept::edition::kSettingsOrganization));
+ 
++    // FOSSberg: follow the system's proxy settings: the system settings on
++    // Windows and macOS, and http_proxy, https_proxy, all_proxy and no_proxy on
++    // Linux. Without this, Qt and Qt WebEngine connect directly, and behind a
++    // firm's proxy the terminal reaches nothing. Qt never proxies loopback:
++    // localhost and 127.0.0.0/8 are always reached directly, so the MCP server,
++    // the sign-in listeners and local AI servers keep working
++    // (--selftest-system-proxy checks both).
++    QNetworkProxyFactory::setUseSystemConfiguration(true);
++
+     // The data folder is part of this process's identity (app/InstanceKey.h):
+     // FINCEPT_DATA_DIR naming another folder than the edition's default one makes
+     // a separate terminal — its own single-instance key below, and its own
+@@ -1907,6 +1918,7 @@ int main(int argc, char* argv[]) {
+         {"--selftest-portfolio-monitor", &fincept::trading::run_portfolio_monitor_selftest},
+         {"--selftest-portfolio-replication", &fincept::trading::replication::run_portfolio_replication_selftest},
+         {"--selftest-arena", &fincept::arena::run_arena_selftest},
++        {"--selftest-system-proxy", &fincept::net::run_system_proxy_selftest},
+     };
+ 
+     for (int i = 1; i < argc; ++i) {
+diff --git a/fincept-qt/src/network/SystemProxySelfTest.cpp b/fincept-qt/src/network/SystemProxySelfTest.cpp
+new file mode 100644
+index 0000000..142eec2
+--- /dev/null
++++ b/fincept-qt/src/network/SystemProxySelfTest.cpp
+@@ -0,0 +1,372 @@
++// SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
++// SPDX-License-Identifier: AGPL-3.0-or-later
++// SystemProxySelfTest.cpp: see SystemProxySelfTest.h.
++
++#include "network/SystemProxySelfTest.h"
++
++#include <QByteArray>
++#include <QElapsedTimer>
++#include <QEventLoop>
++#include <QHostAddress>
++#include <QList>
++#include <QNetworkAccessManager>
++#include <QNetworkProxy>
++#include <QNetworkReply>
++#include <QNetworkRequest>
++#include <QStringList>
++#include <QTcpServer>
++#include <QTcpSocket>
++#include <QTimer>
++#include <QUrl>
++
++#include <cstdio>
++#include <functional>
++#include <memory>
++#include <optional>
++#include <utility>
++#include <vector>
++
++namespace fincept::net {
++
++namespace system_proxy_selftest_detail {
++
++constexpr int kWaitMs = 5000;
++
++// Hosts under .invalid never resolve. The test never looks them up: requests for
++// them go to the stand-in proxy, and no_proxy is checked without connecting.
++constexpr char kRemoteHost[] = "proxy-check.invalid";
++constexpr char kNoProxyHost[] = "direct-check.invalid";
++
++void out(const QString& line) {
++    std::fprintf(stdout, "%s\n", line.toUtf8().constData());
++    std::fflush(stdout);
++}
++
++struct Report {
++    int pass = 0;
++    int fail = 0;
++    int skip = 0;
++    void check(bool ok, const QString& what, const QString& detail = {}) {
++        if (ok)
++            ++pass;
++        else
++            ++fail;
++        out(QStringLiteral("  [%1] %2%3")
++                .arg(ok ? QStringLiteral("PASS") : QStringLiteral("FAIL"), what,
++                     detail.isEmpty() ? QString() : QStringLiteral("  (") + detail + QLatin1Char(')')));
++    }
++    void skipped(const QString& what, const QString& why) {
++        ++skip;
++        out(QStringLiteral("  [SKIP] %1  (%2)").arg(what, why));
++    }
++};
++
++/// Run the event loop until `done()` or the timeout. The self-test runs before
++/// QApplication::exec(), so this is the only loop serving the sockets.
++bool pump_until(const std::function<bool()>& done, int timeout_ms = kWaitMs) {
++    QElapsedTimer timer;
++    timer.start();
++    while (!done()) {
++        if (timer.elapsed() > timeout_ms)
++            return false;
++        QEventLoop loop;
++        QTimer::singleShot(5, &loop, &QEventLoop::quit);
++        loop.exec();
++    }
++    return true;
++}
++
++/// Sets environment variables for the length of the test, then restores them.
++class EnvOverride {
++  public:
++    EnvOverride() = default;
++    EnvOverride(const EnvOverride&) = delete;
++    EnvOverride& operator=(const EnvOverride&) = delete;
++    ~EnvOverride() {
++        for (auto it = saved_.crbegin(); it != saved_.crend(); ++it) {
++            if (it->second)
++                qputenv(it->first.constData(), *it->second);
++            else
++                qunsetenv(it->first.constData());
++        }
++    }
++    void set(const char* name, const QByteArray& value) {
++        save(name);
++        qputenv(name, value);
++    }
++    void unset(const char* name) {
++        save(name);
++        qunsetenv(name);
++    }
++
++  private:
++    void save(const char* name) {
++        saved_.emplace_back(QByteArray(name), qEnvironmentVariableIsSet(name)
++                                                  ? std::optional<QByteArray>(qgetenv(name))
++                                                  : std::nullopt);
++    }
++    std::vector<std::pair<QByteArray, std::optional<QByteArray>>> saved_;
++};
++
++QByteArray http_answer(const char* status, const char* who, const QByteArray& body = {}) {
++    return QByteArray("HTTP/1.1 ") + status + "\r\nX-Stand-In: " + who +
++           "\r\nContent-Length: " + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body;
++}
++
++/// A stand-in HTTP endpoint on loopback. It records the first line of each
++/// request and answers with `answer(first_line)`, one request per connection.
++class StandIn {
++  public:
++    using Answer = std::function<QByteArray(const QByteArray&)>;
++    explicit StandIn(Answer answer) : answer_(std::move(answer)) {}
++
++    /// Listens on `address`, on `port`, or with 0 on a port the system picks.
++    bool listen(const QHostAddress& address, quint16 port = 0) {
++        auto server = std::make_unique<QTcpServer>();
++        if (!server->listen(address, port))
++            return false;
++        QTcpServer* raw = server.get();
++        QObject::connect(raw, &QTcpServer::newConnection, raw, [this, raw]() {
++            while (QTcpSocket* socket = raw->nextPendingConnection())
++                serve(socket);
++        });
++        servers_.push_back(std::move(server));
++        return true;
++    }
++    quint16 port() const { return servers_.empty() ? 0 : servers_.front()->serverPort(); }
++    const QList<QByteArray>& lines() const { return lines_; }
++    bool saw(const QByteArray& prefix) const {
++        for (const QByteArray& line : lines_) {
++            if (line.startsWith(prefix))
++                return true;
++        }
++        return false;
++    }
++
++  private:
++    void serve(QTcpSocket* socket) {
++        auto buffer = std::make_shared<QByteArray>();
++        auto done = std::make_shared<bool>(false);
++        QObject::connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
++        QObject::connect(socket, &QTcpSocket::readyRead, socket, [this, socket, buffer, done]() {
++            if (*done)
++                return;
++            *buffer += socket->readAll();
++            if (buffer->startsWith('\x05')) { // a SOCKS5 greeting, which a stand-in cannot answer
++                *done = true;
++                lines_.append(QByteArrayLiteral("(a SOCKS5 handshake)"));
++                socket->close();
++                return;
++            }
++            if (!buffer->contains("\r\n\r\n"))
++                return;
++            *done = true;
++            const QByteArray first_line = buffer->left(buffer->indexOf("\r\n"));
++            lines_.append(first_line);
++            socket->write(answer_(first_line));
++            socket->disconnectFromHost();
++        });
++    }
++
++    Answer answer_;
++    std::vector<std::unique_ptr<QTcpServer>> servers_;
++    QList<QByteArray> lines_;
++};
++
++struct Fetched {
++    bool finished = false;
++    QNetworkReply::NetworkError error = QNetworkReply::NoError;
++    int status = 0;
++    QByteArray answered_by; // the stand-in that answered, from X-Stand-In
++    QString error_text;
++};
++
++Fetched fetch(QNetworkAccessManager& nam, const QUrl& url) {
++    QNetworkRequest request(url);
++    request.setTransferTimeout(kWaitMs);
++    QNetworkReply* reply = nam.get(request);
++    Fetched fetched;
++    fetched.finished = pump_until([reply]() { return reply->isFinished(); }, kWaitMs + 1000);
++    if (!fetched.finished)
++        reply->abort();
++    fetched.error = reply->error();
++    fetched.error_text = reply->errorString();
++    fetched.status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
++    fetched.answered_by = reply->rawHeader("X-Stand-In");
++    reply->deleteLater();
++    return fetched;
++}
++
++QString describe(const Fetched& fetched) {
++    if (!fetched.finished)
++        return QStringLiteral("no answer");
++    if (fetched.error != QNetworkReply::NoError)
++        return fetched.error_text;
++    return QStringLiteral("HTTP %1 from the %2")
++        .arg(fetched.status)
++        .arg(fetched.answered_by.isEmpty() ? QStringLiteral("unknown") : QString::fromLatin1(fetched.answered_by));
++}
++
++/// Opens a raw TCP connection, as a WebSocket or a broker's API client does,
++/// sends one request and waits until `arrived()` holds or the wait ends.
++void send_raw(const QString& host, quint16 port, const QByteArray& path, const std::function<bool()>& arrived) {
++    QTcpSocket socket;
++    const QByteArray request = "GET " + path + " HTTP/1.1\r\nHost: " + host.toLatin1() + "\r\n\r\n";
++    QObject::connect(&socket, &QTcpSocket::connected, &socket, [&socket, request]() { socket.write(request); });
++    socket.connectToHost(host, port);
++    pump_until(arrived);
++    socket.abort();
++}
++
++QNetworkProxy proxy_for(const QNetworkProxyQuery& query) {
++    const QList<QNetworkProxy> proxies = QNetworkProxyFactory::proxyForQuery(query);
++    return proxies.isEmpty() ? QNetworkProxy(QNetworkProxy::NoProxy) : proxies.first();
++}
++
++QString describe(const QNetworkProxy& proxy) {
++    switch (proxy.type()) {
++    case QNetworkProxy::NoProxy:
++        return QStringLiteral("direct");
++    case QNetworkProxy::HttpProxy:
++        return QStringLiteral("HTTP proxy %1:%2").arg(proxy.hostName()).arg(proxy.port());
++    case QNetworkProxy::Socks5Proxy:
++        return QStringLiteral("SOCKS5 proxy %1:%2").arg(proxy.hostName()).arg(proxy.port());
++    default:
++        return QStringLiteral("proxy type %1").arg(static_cast<int>(proxy.type()));
++    }
++}
++
++} // namespace system_proxy_selftest_detail
++
++int run_system_proxy_selftest() {
++    using namespace system_proxy_selftest_detail;
++    QElapsedTimer total;
++    total.start();
++    out(QStringLiteral("\n══════════════════════════════════════════════════════════════"));
++    out(QStringLiteral("  SYSTEM PROXY SELF-TEST (proxy settings · loopback)"));
++    out(QStringLiteral("══════════════════════════════════════════════════════════════"));
++    Report rep;
++
++    rep.check(QNetworkProxyFactory::usesSystemConfiguration(), QStringLiteral("the terminal follows the system's proxy settings"));
++
++    StandIn proxy([](const QByteArray& line) {
++        return line.startsWith("CONNECT ") ? http_answer("403 Forbidden", "proxy") : http_answer("204 No Content", "proxy");
++    });
++    StandIn service([](const QByteArray&) { return http_answer("200 OK", "service", "ok"); });
++    if (!proxy.listen(QHostAddress::LocalHost) || !service.listen(QHostAddress::LocalHost)) {
++        out(QStringLiteral("  ABORT: cannot listen on 127.0.0.1"));
++        return 1;
++    }
++    const bool have_ipv6 = service.listen(QHostAddress::LocalHostIPv6, service.port());
++    const QByteArray proxy_url = "http://127.0.0.1:" + QByteArray::number(proxy.port());
++    const QString service_port = QString::number(service.port());
++
++    // Qt reads these on Linux and the other Unix systems; elsewhere it reads the
++    // system settings, which the test does not touch.
++#if defined(Q_OS_UNIX) && !defined(Q_OS_DARWIN) && !defined(Q_OS_ANDROID)
++    constexpr bool kFromEnvironment = true;
++#else
++    constexpr bool kFromEnvironment = false;
++#endif
++    EnvOverride env;
++    env.set("http_proxy", proxy_url);
++    env.set("https_proxy", proxy_url);
++    env.unset("all_proxy");
++    env.set("no_proxy", kNoProxyHost);
++
++    QNetworkAccessManager nam;
++    const QString remote = QString::fromLatin1(kRemoteHost);
++
++    out(QStringLiteral("\n  Other hosts go through the proxy"));
++    if (kFromEnvironment) {
++        const Fetched http = fetch(nam, QUrl(QStringLiteral("http://%1/via-proxy").arg(remote)));
++        rep.check(proxy.saw("GET http://" + remote.toLatin1() + "/via-proxy ") && http.answered_by == "proxy",
++                  QStringLiteral("HTTP requests go through http_proxy"), describe(http));
++
++        const Fetched https = fetch(nam, QUrl(QStringLiteral("https://%1/via-proxy").arg(remote)));
++        rep.check(proxy.saw("CONNECT " + remote.toLatin1() + ":443 ") && https.finished,
++                  QStringLiteral("HTTPS requests are tunnelled through https_proxy"), describe(https));
++
++        const QByteArray raw_connect = "CONNECT " + remote.toLatin1() + ":7497 ";
++        send_raw(remote, 7497, "/raw-via-proxy", [&proxy, &raw_connect]() { return proxy.saw(raw_connect); });
++        rep.check(proxy.saw(raw_connect), QStringLiteral("raw TCP connections, such as WebSockets and broker APIs, are tunnelled too"));
++
++        const QNetworkProxy no_proxy = proxy_for(QNetworkProxyQuery(QUrl(QStringLiteral("http://%1/").arg(QLatin1String(kNoProxyHost)))));
++        rep.check(no_proxy.type() == QNetworkProxy::NoProxy, QStringLiteral("hosts listed in no_proxy are reached directly"),
++                  describe(no_proxy));
++    } else {
++        rep.skipped(QStringLiteral("the proxy checks"), QStringLiteral("Qt reads the system settings here, not the environment"));
++    }
++
++    out(QStringLiteral("\n  Loopback is never proxied"));
++    {
++        const Fetched v4 = fetch(nam, QUrl(QStringLiteral("http://127.0.0.1:%1/loopback-v4").arg(service_port)));
++        rep.check(v4.answered_by == "service" && service.saw("GET /loopback-v4 "),
++                  QStringLiteral("http://127.0.0.1 is reached directly"), describe(v4));
++    }
++    if (have_ipv6) {
++        const Fetched v6 = fetch(nam, QUrl(QStringLiteral("http://[::1]:%1/loopback-v6").arg(service_port)));
++        rep.check(v6.answered_by == "service" && service.saw("GET /loopback-v6 "), QStringLiteral("http://[::1] is reached directly"),
++                  describe(v6));
++    } else {
++        rep.skipped(QStringLiteral("http://[::1] is reached directly"), QStringLiteral("no IPv6 loopback here"));
++    }
++    // Checked without connecting: these names and addresses need not resolve or
++    // answer here, and Qt decides before any lookup.
++    for (const QString& host : {QStringLiteral("localhost"), QStringLiteral("localhost.localdomain"),
++                                QStringLiteral("127.8.9.10"), QStringLiteral("[::1]")}) {
++        const QNetworkProxy p = proxy_for(QNetworkProxyQuery(QUrl(QStringLiteral("http://%1:11434/").arg(host))));
++        rep.check(p.type() == QNetworkProxy::NoProxy, QStringLiteral("http://%1 is reached directly").arg(host), describe(p));
++    }
++    send_raw(QStringLiteral("127.0.0.1"), service.port(), "/raw-loopback",
++             [&service]() { return service.saw("GET /raw-loopback "); });
++    rep.check(service.saw("GET /raw-loopback "), QStringLiteral("raw TCP connections to 127.0.0.1 are direct"));
++
++    out(QStringLiteral("\n  Loopback stays direct with a SOCKS proxy for everything (all_proxy)"));
++    env.set("all_proxy", "socks5://127.0.0.1:" + QByteArray::number(proxy.port()));
++    if (kFromEnvironment) {
++        const QNetworkProxy any = proxy_for(QNetworkProxyQuery(quint16(0), QString(), QNetworkProxyQuery::TcpServer));
++        rep.check(any.type() == QNetworkProxy::Socks5Proxy, QStringLiteral("all_proxy is in effect for other addresses"),
++                  describe(any));
++    } else {
++        rep.skipped(QStringLiteral("all_proxy is in effect for other addresses"),
++                    QStringLiteral("Qt reads the system settings here, not the environment"));
++    }
++    {
++        QTcpServer listener;
++        const bool listening = listener.listen(QHostAddress::LocalHost, 0);
++        QTcpSocket client;
++        client.setProxy(QNetworkProxy::NoProxy);
++        if (listening)
++            client.connectToHost(QHostAddress::LocalHost, listener.serverPort());
++        const bool accepted = listening && pump_until([&listener]() { return listener.hasPendingConnections(); });
++        rep.check(accepted, QStringLiteral("servers on loopback, such as the MCP server, listen directly"),
++                  listening ? QString() : listener.errorString());
++        client.abort();
++    }
++    send_raw(QStringLiteral("127.0.0.1"), service.port(), "/raw-loopback-socks",
++             [&service]() { return service.saw("GET /raw-loopback-socks "); });
++    rep.check(service.saw("GET /raw-loopback-socks "), QStringLiteral("raw TCP connections to 127.0.0.1 are direct"));
++
++    // Anything else the stand-in proxy saw came from the rest of the terminal,
++    // which keeps running while the test pumps the event loop.
++    QStringList others;
++    for (const QByteArray& line : proxy.lines()) {
++        if (!line.contains(kRemoteHost))
++            others << QString::fromLatin1(line);
++    }
++    if (!others.isEmpty()) {
++        out(QStringLiteral("\n  [INFO] the stand-in proxy also saw, from the rest of the terminal:"));
++        for (const QString& line : others)
++            out(QStringLiteral("         %1").arg(line));
++    }
++
++    out(QStringLiteral("\n  %1 passed, %2 failed, %3 skipped in %4 ms")
++            .arg(rep.pass)
++            .arg(rep.fail)
++            .arg(rep.skip)
++            .arg(total.elapsed()));
++    return rep.fail == 0 ? 0 : 1;
++}
++
++} // namespace fincept::net
+diff --git a/fincept-qt/src/network/SystemProxySelfTest.h b/fincept-qt/src/network/SystemProxySelfTest.h
+new file mode 100644
+index 0000000..4fef458
+--- /dev/null
++++ b/fincept-qt/src/network/SystemProxySelfTest.h
+@@ -0,0 +1,22 @@
++// SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
++// SPDX-License-Identifier: AGPL-3.0-or-later
++#pragma once
++// SystemProxySelfTest.h: headless self-test of the proxy settings, wired to
++// `--selftest-system-proxy`. Added by FOSSberg Terminal.
++//
++// main() makes Qt follow the system's proxy settings. This test checks that the
++// terminal does follow them and that loopback is never proxied. It points the
++// proxy variables at a stand-in proxy on 127.0.0.1 and sends its requests either
++// through that proxy or to a stand-in service on loopback: no connection leaves
++// the machine and no host name is looked up. A few seconds.
++//
++// On Linux and the other Unix systems, Qt reads the proxy from the environment,
++// so every check applies. Windows and macOS have system settings instead, which
++// the test leaves alone: there it runs only the loopback checks.
++
++namespace fincept::net {
++
++/// Prints a PASS/FAIL report to stdout. Returns 0 when every check passes.
++int run_system_proxy_selftest();
++
++} // namespace fincept::net
+diff --git a/fincept-qt/src/python/PythonSetupManager.cpp b/fincept-qt/src/python/PythonSetupManager.cpp
+index 5ae4998..336efd7 100644
+--- a/fincept-qt/src/python/PythonSetupManager.cpp
++++ b/fincept-qt/src/python/PythonSetupManager.cpp
+@@ -258,7 +258,8 @@ bool psm_has_proxy_env(const QProcessEnvironment& env) {
+ }
+ 
+ /// Explicit HTTPS proxy from the environment, for the Qt download (Qt itself
+-/// does not read HTTPS_PROXY unless system proxy configuration is enabled).
++/// reads the system's settings once main() enables them, and on Linux only the
++/// lower-case https_proxy).
+ QNetworkProxy psm_proxy_from_env(const QProcessEnvironment& env) {
+     for (const char* key : {"HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"}) {
+         const QString value = env.value(QString::fromLatin1(key));
+@@ -276,7 +277,9 @@ QNetworkProxy psm_proxy_from_env(const QProcessEnvironment& env) {
+         }
+         return proxy;
+     }
+-    return QNetworkProxy(QNetworkProxy::NoProxy);
++    // FOSSberg: without a variable, follow the system's settings (main() enables
++    // them) rather than connect directly, which fails behind a firm's proxy.
++    return QNetworkProxy(QNetworkProxy::DefaultProxy);
+ }
+ 
+ QString psm_yn(bool v) {
