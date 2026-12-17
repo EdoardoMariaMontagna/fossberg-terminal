@@ -81,13 +81,14 @@ utils/                     prune, substitute, apply, check
 Patches, in this order:
 
 1. Remove telemetry. This is the first patch because it is small enough to prove the pipeline end to end. **Done** ([`0001-remove-telemetry.patch`](patches/fossberg/0001-remove-telemetry.patch)): the usage reporter never starts, and requests to the Fincept API no longer carry the installation id, the run id or the descriptive User-Agent.
-2. Local identity: no sign-in required.
+2. Local identity: no sign-in required. **Done** ([`0002-local-identity.patch`](patches/fossberg/0002-local-identity.patch)): the terminal starts as the local identity of the active profile and keeps the PIN lock; a forgotten PIN is reset by erasing it with every saved credential.
 3. Neutralise the updater.
 4. Disable and hide Fincept cloud features, pricing and checkout. Drop the `fincept-llm` provider.
 5. Rebrand, with a separate settings directory.
 6. Make yt-dlp optional, using the system copy when present.
 7. Move proprietary bridges out of the default build.
-8. Lock the Python environment for the offline bundle. Upstream's requirements leave 76 of 138 packages as version ranges or unpinned, and CPython is downloaded without a pinned checksum, so today two installations made on different days can differ.
+8. Lock the Python environment for the offline bundle, and make it honour the system's trust store. Upstream's requirements leave 76 of 138 packages as version ranges or unpinned, and CPython is downloaded without a pinned checksum, so today two installations made on different days can differ.
+9. Follow the system's proxy settings. Small and independent of the other patches, it comes right after patch 2, because behind a firm's proxy the terminal otherwise reaches nothing ([operator deployments](docs/design/operator-deployments.md#transport)).
 
 **Exit criteria:**
 - the zero phone-home test passes;
@@ -141,7 +142,7 @@ Upstream already has the seams, and we use them rather than invent new ones.
 ### Phase 6: enterprise grade (months 9–18)
 
 - **Security.** Broker credentials in the operating system's keychain (upstream already has `SecureStorage`), order audit logs, a kill switch and risk limits. Upstream's `OrderRiskGate` and `OrderApprovalRule` are the starting point.
-- **Centrally manageable builds.** Policy files in the spirit of Chromium's enterprise policies, and packages for device management.
+- **Centrally manageable builds.** Policy files in the spirit of Chromium's enterprise policies, and packages for device management. Sign-in with OpenID Connect, client certificates for mutual TLS, and manual or enforced proxy settings for operators ([operator deployments](docs/design/operator-deployments.md)).
 - **FOSSberg Hub.** An optional, self-hosted hub for teams, with shared watchlists, research notes and an AI gateway, reached through the `api/base_url` setting that upstream already supports. It is run by the team that uses it, never by the project, and the AGPL's network clause applies to it.
 - **Record keeping.** Exports that help professional users meet their own record-keeping duties, without the software ever giving investment advice.
 
@@ -160,6 +161,7 @@ Code already published under AGPL-3.0-or-later stays free for good. However, Fin
 - **Python comes as an offline bundle** built in CI, with online installation as an option.
 - **No substantial patches go upstream**, because of upstream's contribution terms. Bug reports to upstream are still welcome.
 - **GitHub first.** Mirrors are a later decision.
+- **Operators bring their own network; connections use open standards.** A team or provider may run the terminal against its own infrastructure. The client keeps one base address and no per-service endpoints: each operator routes requests in its own gateway. Every connection to an operator uses an open, documented standard, and nothing points at an operator by default ([operator deployments](docs/design/operator-deployments.md)).
 
 ## Risks
 

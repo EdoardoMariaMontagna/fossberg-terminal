@@ -1,0 +1,103 @@
+Description: Let the screen smoke test complete the mandatory PIN setup of the local identity, through the lock screen as a person would, with a random PIN that is cleared when the run ends. Without it every navigation is refused behind the PIN gate and the test cannot run. An existing PIN is never touched: the test still fails on a terminal locked by one.
+Serves: roadmap phase 2, patch 2 (verification in CI)
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+
+diff --git a/fincept-qt/src/app/ScreenSmokeTest.cpp b/fincept-qt/src/app/ScreenSmokeTest.cpp
+index 34df27e..8216d5b 100644
+--- a/fincept-qt/src/app/ScreenSmokeTest.cpp
++++ b/fincept-qt/src/app/ScreenSmokeTest.cpp
+@@ -2,14 +2,20 @@
+ 
+ #include "app/DockScreenRouter.h"
+ #include "auth/InactivityGuard.h"
++#include "auth/PinManager.h"
+ #include "core/logging/Logger.h"
++#include "screens/auth/LockScreen.h"
+ 
++#include <QApplication>
+ #include <QCoreApplication>
+ #include <QElapsedTimer>
+ #include <QEvent>
+ #include <QEventLoop>
++#include <QLineEdit>
+ #include <QPixmap>
+ #include <QPointer>
++#include <QPushButton>
++#include <QRandomGenerator>
+ #include <QString>
+ #include <QStringList>
+ #include <QWidget>
+@@ -119,6 +125,61 @@ int wait_for_construction(DockScreenRouter* router, const QString& id) {
+         QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
+     return static_cast<int>(t.elapsed());
+ }
++
++// FOSSberg: the terminal signs in as the local identity, so a machine with no
++// PIN starts on the mandatory PIN setup instead of a sign-in page, and every
++// navigation would be refused behind it. Complete that setup through the lock
++// screen itself, as a person would, with a random PIN that is cleared again
++// when the run ends. An existing PIN is never touched: the check that follows
++// still fails on a terminal locked by one.
++bool complete_pin_setup() {
++    if (!auth::InactivityGuard::instance().is_terminal_locked() ||
++        auth::PinManager::instance().pin_state() != auth::PinManager::PinState::NotSet)
++        return false;
++    QLineEdit* pin = nullptr;
++    QLineEdit* confirm = nullptr;
++    QPushButton* submit = nullptr;
++    for (QWidget* top : QApplication::topLevelWidgets()) {
++        for (auto* lock : top->findChildren<screens::LockScreen*>()) {
++            if (!lock->isVisible())
++                continue;
++            for (auto* edit : lock->findChildren<QLineEdit*>()) {
++                if (edit->accessibleName() == QLatin1String("New PIN"))
++                    pin = edit;
++                else if (edit->accessibleName() == QLatin1String("Confirm new PIN"))
++                    confirm = edit;
++            }
++            for (auto* button : lock->findChildren<QPushButton*>()) {
++                if (button->accessibleName() == QLatin1String("Set PIN"))
++                    submit = button;
++            }
++        }
++    }
++    if (!pin || !confirm || !submit)
++        return false;
++    QString code;
++    for (int i = 0; i < 6; ++i)
++        code += QChar(u'0' + QRandomGenerator::system()->bounded(10));
++    pin->setText(code);
++    confirm->setText(code);
++    submit->click();
++    QElapsedTimer t;
++    t.start();
++    while (auth::InactivityGuard::instance().is_terminal_locked() && t.elapsed() < 60000)
++        QCoreApplication::processEvents(QEventLoop::AllEvents, 50);
++    spin(3000); // let the unlock's own layout restore / first screen settle
++    std::fprintf(stderr, "[Smoke] set up a PIN for the local identity; it is cleared when the run ends\n");
++    return true;
++}
++
++// Clears the PIN that complete_pin_setup() chose, on every way out of the run.
++struct SetupPinCleanup {
++    bool armed = false;
++    ~SetupPinCleanup() {
++        if (armed)
++            auth::PinManager::instance().clear_pin();
++    }
++};
+ } // namespace
+ 
+ int run_screen_smoke_test(DockScreenRouter* router) {
+@@ -128,6 +189,9 @@ int run_screen_smoke_test(DockScreenRouter* router) {
+         return 2;
+     }
+ 
++    SetupPinCleanup setup_pin;
++    setup_pin.armed = complete_pin_setup();
++
+     // A PIN-locked terminal makes this test meaningless, and silently so.
+     // DockScreenRouter::navigate() hard-refuses while the terminal is locked
+     // (deliberately — nothing may mutate panel state behind the PIN gate), so
