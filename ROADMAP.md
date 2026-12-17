@@ -88,7 +88,7 @@ Patches, in this order:
 6. Make yt-dlp optional, using the system copy when present.
 7. Move proprietary bridges out of the default build.
 8. Lock the Python environment for the offline bundle, and make it honour the system's trust store. Upstream's requirements leave 76 of 138 packages as version ranges or unpinned, and CPython is downloaded without a pinned checksum, so today two installations made on different days can differ.
-9. Follow the system's proxy settings. Small and independent of the other patches, it comes right after patch 2, because behind a firm's proxy the terminal otherwise reaches nothing ([operator deployments](docs/design/operator-deployments.md#transport)).
+9. Follow the system's proxy settings. Small and independent of the other patches, it comes right after patch 2, because behind a firm's proxy the terminal otherwise reaches nothing ([operator deployments](docs/design/operator-deployments.md#transport)). **Done** ([`0004-follow-system-proxy.patch`](patches/fossberg/0004-follow-system-proxy.patch)): Qt follows the system's settings, loopback is never proxied, and CI checks both with `--selftest-system-proxy`.
 
 **Exit criteria:**
 - the zero phone-home test passes;

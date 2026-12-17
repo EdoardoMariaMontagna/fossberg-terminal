@@ -4,8 +4,8 @@
     "tag": "v4.5.3",
     "commit": "63a7ed6457d4dbbf6de6c5641e6227dbbe1e9974"
   },
-  "scanned-files": 4575,
-  "files-with-licences": 494,
+  "scanned-files": 4577,
+  "files-with-licences": 496,
   "licences": [
     {
       "spdx": "AGPL-3.0-only",
@@ -17,7 +17,7 @@
       "spdx": "AGPL-3.0-or-later",
       "category": "Copyleft",
       "accepted": true,
-      "files": 21
+      "files": 23
     },
     {
       "spdx": "Apache-2.0",
@@ -1800,6 +1800,12 @@
     ],
     "fincept-qt/scripts/unesco_data.py": [
       "CC-BY-SA-4.0"
+    ],
+    "fincept-qt/src/network/SystemProxySelfTest.cpp": [
+      "AGPL-3.0-or-later"
+    ],
+    "fincept-qt/src/network/SystemProxySelfTest.h": [
+      "AGPL-3.0-or-later"
     ],
     "fincept-qt/src/screens/about/AboutScreen.cpp": [
       "AGPL-3.0-only",

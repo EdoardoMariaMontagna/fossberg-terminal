@@ -68,12 +68,13 @@ The terminal follows the system for trust and for proxies. It adds no settings o
 - Inside the Flatpak sandbox, the host's trust store has to reach the runtime; this is still to be checked.
 - Client certificates for mutual TLS come with the policy files of phase 6, which say which certificate to present to which host.
 
-**Proxy.** A small patch enables Qt's system proxy configuration: the system settings on Windows and macOS, including automatic configuration, and the standard `http_proxy`, `https_proxy` and `no_proxy` variables on Linux. The embedded Python already passes those variables on; `requests` and `httpx` honour them, and `aiohttp` does when a script asks it to (`trust_env`).
+**Proxy.** A small patch enables Qt's system proxy configuration: the system settings on Windows and macOS, including automatic configuration, and the standard `http_proxy`, `https_proxy`, `all_proxy` and `no_proxy` variables on Linux. Qt reads only the lower-case names of the variables. The embedded Python already passes those variables on; `requests` and `httpx` honour them, and `aiohttp` does when a script asks it to (`trust_env`).
 
-- Loopback is never proxied: the MCP server, the redirect listeners and local AI servers such as Ollama. A test proves it.
+- Loopback is never proxied: the MCP server, the redirect listeners and local AI servers such as Ollama. Qt itself reaches `localhost` and 127.0.0.0/8 directly, whatever the settings say. Hosts on the local network, such as an AI server on another machine, follow `no_proxy` like any other host.
+- A self-test, `--selftest-system-proxy`, proves both in CI. It uses a stand-in proxy and a stand-in service on 127.0.0.1, so no connection leaves the machine.
 - In the Flatpak sandbox, the variables reach the terminal. Desktop proxy settings reach it only through the proxy portal of xdg-desktop-portal, a later step.
 - Manual and enforced proxy settings come with the policy files of phase 6.
-- It is patch 9 of phase 2 and comes right after patch 2, because behind a firm's proxy the terminal otherwise reaches nothing.
+- It is patch 9 of phase 2, [`0004-follow-system-proxy.patch`](../../patches/fossberg/0004-follow-system-proxy.patch), done right after patch 2, because behind a firm's proxy the terminal otherwise reaches nothing.
 
 ## Consequences for the patch set
 
