@@ -37,8 +37,8 @@ Taken on 17 December 2026.
 ## What is missing
 
 1. **Upstream's protocol is not an open standard.** A server behind `api/base_url` must speak Fincept's own API: sign-in, one-time codes, profile, subscription and credits. That API is not documented, changes with upstream releases and includes billing. Under decision 3, FOSSberg will not ask operators to reimplement it.
-2. **TLS.** The terminal accepts no private certificate authority, offers no client certificates for mutual TLS and pins nothing. Firms with an internal certificate authority need the first two.
-3. **Proxy.** The terminal sets no proxy of its own; only the Python set-up reads the proxy environment variables. Everything else relies on Qt's default behaviour, which is still to be checked on each platform.
+2. **TLS.** The embedded Python ignores the system's trust store: `requests` and `httpx`, used by some 200 scripts, verify against certifi's bundle. A firm's private certificate authority therefore works for the C++ side but not for the scripts. There are no client certificates for mutual TLS. See [Transport](#transport).
+3. **Proxy.** Qt reads no proxy settings unless the application enables the system configuration, which upstream does not do, as its own comment in `PythonSetupManager.cpp` notes. Only the Python set-up reads the proxy environment variables, so behind a proxy the rest of the terminal reaches nothing. See [Transport](#transport).
 4. **Enforced settings.** The system-wide values are defaults, and users can override them. Settings an operator can enforce need the policy files of phase 6.
 5. **Flatpak.** Where Qt looks for the system-wide store inside the Flatpak sandbox is still to be checked. It may be the runtime's own read-only folder, in which case operators would set defaults through an edition of their own or, later, through a policy file.
 
@@ -47,7 +47,7 @@ Taken on 17 December 2026.
 | Connection | Standard | Status |
 |---|---|---|
 | Identity | OpenID Connect on OAuth 2.0: authorisation code with PKCE ([RFC 7636][rfc7636]) and a loopback redirect ([RFC 8252][rfc8252]) | Phase 6. Works with any compliant provider, such as Keycloak, Authentik or a firm's directory, and builds on the loopback listeners above. |
-| Transport | TLS with the system's trust store plus an operator's certificate authority in PEM; X.509 client certificates for mutual TLS; HTTP and SOCKS proxies | Phase 6. |
+| Transport | TLS with the system's trust store; X.509 client certificates for mutual TLS; the system's proxy configuration | See [Transport](#transport). |
 | AI | The OpenAI-compatible chat API | Already supported per provider. It is a de facto interface rather than a formal standard, implemented by free servers such as Ollama, llama.cpp and vLLM, and by most gateways. |
 | Tools and agents | Model Context Protocol | Already in upstream. |
 | Data | Databases through their native protocols; REST described with OpenAPI; WebSocket; gRPC; Kafka | Already covered by Data Sources. |
@@ -57,12 +57,30 @@ Taken on 17 December 2026.
 | Configuration | Policy files in JSON, described by a published JSON Schema | Phase 6. |
 | FOSSberg Hub | A documented API, described with OpenAPI | Phase 6. |
 
+## Transport
+
+The terminal follows the system for trust and for proxies. It adds no settings of its own until the policy files of phase 6.
+
+**TLS.** FOSSberg implements no trust store, no certificate settings and no pinning. A private certificate authority is installed in the operating system by the user or the operator, with each system's own tools and device management. Trust is the system's job, and code that manages trust on its own is a common source of security flaws. FOSSberg makes sure that every part of the terminal honours the system's store:
+
+- Qt reads the system's store on every platform.
+- The embedded Python gets [truststore][truststore] (MIT), which makes Python's `ssl` use the system's store, with patch 8 of phase 2, the locked Python environment.
+- Inside the Flatpak sandbox, the host's trust store has to reach the runtime; this is still to be checked.
+- Client certificates for mutual TLS come with the policy files of phase 6, which say which certificate to present to which host.
+
+**Proxy.** A small patch enables Qt's system proxy configuration: the system settings on Windows and macOS, including automatic configuration, and the standard `http_proxy`, `https_proxy` and `no_proxy` variables on Linux. The embedded Python already passes those variables on; `requests` and `httpx` honour them, and `aiohttp` does when a script asks it to (`trust_env`).
+
+- Loopback is never proxied: the MCP server, the redirect listeners and local AI servers such as Ollama. A test proves it.
+- In the Flatpak sandbox, the variables reach the terminal. Desktop proxy settings reach it only through the proxy portal of xdg-desktop-portal, a later step.
+- Manual and enforced proxy settings come with the policy files of phase 6.
+- It is patch 9 of phase 2 and comes right after patch 2, because behind a firm's proxy the terminal otherwise reaches nothing.
+
 ## Consequences for the patch set
 
 - **Patch 2, local identity.** The local identity replaces the sign-in, not the network layer. `api/base_url` and the HTTP client's rule of sending credentials only to that host stay as they are.
 - **Patch 4, Fincept cloud.** The features that need Fincept's own API are disabled and hidden, as planned. The base address and the HTTP layer stay in place for the FOSSberg Hub and its documented API.
 - **Patch 5, rebrand.** The `FINCEPT_EDITION_*` options in `flags.cmake` come first; source patches only where they are not enough. The same options let an operator name its own edition.
-- **Phase 6.** OpenID Connect sign-in, private certificate authorities and mutual TLS, an application-wide proxy setting and policy files.
+- **Phase 6.** OpenID Connect sign-in, client certificates for mutual TLS, manual and enforced proxy settings, and policy files.
 - **Transparency.** When an operator configures destinations on its users' behalf, the terminal shows the user where it connects, so that rule 7 of the [Freedom Policy](../../FREEDOM-POLICY.md) holds in substance.
 
 ## Constraints
@@ -74,7 +92,7 @@ Taken on 17 December 2026.
 ## To check
 
 - Where Qt looks for the system-wide settings store inside the Flatpak sandbox.
-- Qt's default proxy behaviour on Linux, macOS and Windows.
+- Whether the Flatpak sandbox sees the host's trust store.
 
 [appconfig]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/63a7ed6457d4dbbf6de6c5641e6227dbbe1e9974/fincept-qt/src/core/config/AppConfig.cpp
 [appsettings]: https://github.com/Fincept-Corporation/FinceptTerminal/blob/63a7ed6457d4dbbf6de6c5641e6227dbbe1e9974/fincept-qt/src/core/config/AppSettings.h
@@ -89,3 +107,4 @@ Taken on 17 December 2026.
 [rfc4918]: https://www.rfc-editor.org/rfc/rfc4918
 [rfc7636]: https://www.rfc-editor.org/rfc/rfc7636
 [rfc8252]: https://www.rfc-editor.org/rfc/rfc8252
+[truststore]: https://github.com/sethmlarson/truststore

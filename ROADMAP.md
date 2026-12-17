@@ -87,7 +87,8 @@ Patches, in this order:
 5. Rebrand, with a separate settings directory.
 6. Make yt-dlp optional, using the system copy when present.
 7. Move proprietary bridges out of the default build.
-8. Lock the Python environment for the offline bundle. Upstream's requirements leave 76 of 138 packages as version ranges or unpinned, and CPython is downloaded without a pinned checksum, so today two installations made on different days can differ.
+8. Lock the Python environment for the offline bundle, and make it honour the system's trust store. Upstream's requirements leave 76 of 138 packages as version ranges or unpinned, and CPython is downloaded without a pinned checksum, so today two installations made on different days can differ.
+9. Follow the system's proxy settings. Small and independent of the other patches, it comes right after patch 2, because behind a firm's proxy the terminal otherwise reaches nothing ([operator deployments](docs/design/operator-deployments.md#transport)).
 
 **Exit criteria:**
 - the zero phone-home test passes;
@@ -141,7 +142,7 @@ Upstream already has the seams, and we use them rather than invent new ones.
 ### Phase 6: enterprise grade (months 9–18)
 
 - **Security.** Broker credentials in the operating system's keychain (upstream already has `SecureStorage`), order audit logs, a kill switch and risk limits. Upstream's `OrderRiskGate` and `OrderApprovalRule` are the starting point.
-- **Centrally manageable builds.** Policy files in the spirit of Chromium's enterprise policies, and packages for device management. Sign-in with OpenID Connect, private certificate authorities, mutual TLS and an application-wide proxy setting for operators ([operator deployments](docs/design/operator-deployments.md)).
+- **Centrally manageable builds.** Policy files in the spirit of Chromium's enterprise policies, and packages for device management. Sign-in with OpenID Connect, client certificates for mutual TLS, and manual or enforced proxy settings for operators ([operator deployments](docs/design/operator-deployments.md)).
 - **FOSSberg Hub.** An optional, self-hosted hub for teams, with shared watchlists, research notes and an AI gateway, reached through the `api/base_url` setting that upstream already supports. It is run by the team that uses it, never by the project, and the AGPL's network clause applies to it.
 - **Record keeping.** Exports that help professional users meet their own record-keeping duties, without the software ever giving investment advice.
 
