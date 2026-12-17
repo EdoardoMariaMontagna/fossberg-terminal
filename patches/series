@@ -7,3 +7,5 @@
 # listed here, and every listed file must exist.
 
 fossberg/0001-remove-telemetry.patch
+fossberg/0002-local-identity.patch
+fossberg/0003-smoke-test-local-pin-setup.patch

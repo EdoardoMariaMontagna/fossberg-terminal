@@ -1,0 +1,266 @@
+Description: Start the terminal as the local identity of the active profile, with no account. AuthManager::initialize() signs in locally instead of reading and validating a saved Fincept session, so nothing is sent to an auth server: every path that talks to it already stops on a session without an API key. The mandatory PIN setup and lock stay. LOCK (formerly LOGOUT) locks the terminal and keeps the work on screen. A forgotten PIN, or five wrong ones, is reset after confirmation by erasing it together with every saved credential, so that whoever resets it cannot use the owner's broker logins or keys. The local identity skips the plans and pricing page.
+Serves: Freedom Policy rule 5 (no account); roadmap phase 2, patch 2
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+
+diff --git a/fincept-qt/src/app/WindowFrame.cpp b/fincept-qt/src/app/WindowFrame.cpp
+index 7438d61..99494b9 100644
+--- a/fincept-qt/src/app/WindowFrame.cpp
++++ b/fincept-qt/src/app/WindowFrame.cpp
+@@ -88,6 +88,7 @@
+ #include "services/agent_tasks/TaskRunService.h"
+ #include "services/llm/LlmService.h"
+ #include "storage/repositories/SettingsRepository.h"
++#include "storage/secure/SecureStorage.h"
+ #include "trading/instruments/InstrumentService.h"
+ #include "ui/command/CommandPalette.h"
+ #include "ui/command/QuickCommandBar.h"
+@@ -481,7 +482,28 @@ WindowFrame::WindowFrame(int window_id, QWidget* parent, const WindowId& adopted
+ 
+     // Lock screen signals
+     connect(lock_screen_, &screens::LockScreen::unlocked, this, &WindowFrame::on_terminal_unlocked);
+-    connect(lock_screen_, &screens::LockScreen::reauth_requested, this, []() {
++    connect(lock_screen_, &screens::LockScreen::reauth_requested, this, [this]() {
++        // FOSSberg: the local identity has no account to sign in to again. A
++        // forgotten PIN is reset by erasing it together with every saved
++        // credential, so that whoever resets it cannot use the owner's broker
++        // logins or keys. The user confirms first.
++        if (auth::AuthManager::instance().session().is_local()) {
++            const auto answer = QMessageBox::warning(
++                this, tr("Reset PIN"),
++                tr("Resetting erases the PIN and every saved credential: broker logins, API keys and "
++                   "connection passwords. You can then choose a new PIN and enter the credentials again.\n\n"
++                   "Reset now?"),
++                QMessageBox::Reset | QMessageBox::Cancel, QMessageBox::Cancel);
++            if (answer != QMessageBox::Reset)
++                return;
++            auto erased = SecureStorage::instance().reset_all();
++            if (erased.is_err()) {
++                QMessageBox::critical(this, tr("Reset PIN"),
++                                      tr("Saved credentials could not be erased: %1")
++                                          .arg(QString::fromStdString(erased.error())));
++                return;
++            }
++        }
+         // Max PIN attempts exceeded — wipe the PIN (this is the ONLY path
+         // that should clear it) and force a full re-login so the server
+         // re-validates the user before they can configure a new PIN.
+diff --git a/fincept-qt/src/app/WindowFrame_Actions.cpp b/fincept-qt/src/app/WindowFrame_Actions.cpp
+index ce8a24f..71cb7c3 100644
+--- a/fincept-qt/src/app/WindowFrame_Actions.cpp
++++ b/fincept-qt/src/app/WindowFrame_Actions.cpp
+@@ -54,6 +54,12 @@ void WindowFrame::ensure_chat_mode_screen() {
+ }
+ 
+ void WindowFrame::confirm_logout() {
++    // FOSSberg: the local identity has nothing to sign out of. Lock at once and
++    // keep the work on screen, as the inactivity lock does.
++    if (auth::AuthManager::instance().session().is_local()) {
++        show_lock_screen();
++        return;
++    }
+     static bool asking = false; // the modal box runs an event loop: one question at a time
+     if (asking)
+         return;
+diff --git a/fincept-qt/src/app/WindowFrame_Auth.cpp b/fincept-qt/src/app/WindowFrame_Auth.cpp
+index e9bafea..5442d62 100644
+--- a/fincept-qt/src/app/WindowFrame_Auth.cpp
++++ b/fincept-qt/src/app/WindowFrame_Auth.cpp
+@@ -435,6 +435,8 @@ void WindowFrame::enter_terminal_after_auth() {
+     auto& auth = auth::AuthManager::instance();
+     if (!auth.is_authenticated() || auth.session().has_paid_plan())
+         return;
++    if (auth.session().is_local())
++        return; // FOSSberg: the local identity has no plan to choose
+     auto& settings = SettingsRepository::instance();
+     const QString key = wf_auth_pricing_seen_key(auth.session());
+     const QString version = wf_auth_app_version();
+diff --git a/fincept-qt/src/auth/AuthManager.cpp b/fincept-qt/src/auth/AuthManager.cpp
+index e10236f..7b72aa8 100644
+--- a/fincept-qt/src/auth/AuthManager.cpp
++++ b/fincept-qt/src/auth/AuthManager.cpp
+@@ -5,6 +5,7 @@
+ #include "auth/InactivityGuard.h"
+ #include "auth/PinManager.h"
+ #include "auth/UserApi.h"
++#include "core/config/ProfileManager.h"
+ #include "core/logging/Logger.h"
+ #include "network/http/HttpClient.h"
+ #include "storage/repositories/LlmConfigRepository.h"
+@@ -419,6 +420,12 @@ bool AuthManager::needs_pin_setup() const {
+ // ── Initialize ───────────────────────────────────────────────────────────────
+ 
+ void AuthManager::initialize() {
++    // FOSSberg: no account. The terminal starts as the local identity of the
++    // active profile; no saved Fincept session is read or validated, so nothing
++    // is sent to a server. Every path that talks to the auth server stops by
++    // itself on a session without an API key.
++    establish_local_session();
++    return;
+     set_loading(true);
+     load_session();
+ 
+@@ -452,6 +459,16 @@ void AuthManager::initialize() {
+     emit auth_state_changed();
+ }
+ 
++void AuthManager::establish_local_session() {
++    session_ = SessionData{};
++    session_.authenticated = true;
++    session_.user_info.username = ProfileManager::instance().active();
++    session_.user_info.account_type = QString::fromLatin1(kLocalAccountType);
++    set_loading(false);
++    LOG_INFO("Auth", "Local identity: no account");
++    emit auth_state_changed();
++}
++
+ void AuthManager::validate_saved_session() {
+     // Validate the saved api_key by fetching the user profile.
+     // We intentionally do NOT send X-Session-Token here — the api_key is
+@@ -965,6 +982,10 @@ void AuthManager::logout_impl(bool notify_server) {
+ 
+     emit logged_out();
+     emit auth_state_changed();
++
++    // FOSSberg: there is no account to sign out of. Signing out locks the
++    // terminal: the local identity is back at once, behind the PIN gate.
++    establish_local_session();
+ }
+ 
+ // ── Session recovery ─────────────────────────────────────────────────────────
+diff --git a/fincept-qt/src/auth/AuthManager.h b/fincept-qt/src/auth/AuthManager.h
+index 64dd7e7..cfa8f35 100644
+--- a/fincept-qt/src/auth/AuthManager.h
++++ b/fincept-qt/src/auth/AuthManager.h
+@@ -180,6 +180,8 @@ class AuthManager : public QObject {
+     void save_session();
+     void load_session();
+     void clear_session();
++    /// FOSSberg: sign in as the local identity of the active profile and announce it.
++    void establish_local_session();
+     // Move the API key / session token out of the plaintext places pre-CR-08
+     // builds wrote them to (the "fincept_session" blob, the "fincept_api_key"
+     // row) into SecureStorage: write -> read back -> compare -> only then delete
+diff --git a/fincept-qt/src/auth/AuthTypes.h b/fincept-qt/src/auth/AuthTypes.h
+index d6ee9d7..d552711 100644
+--- a/fincept-qt/src/auth/AuthTypes.h
++++ b/fincept-qt/src/auth/AuthTypes.h
+@@ -11,6 +11,9 @@
+ 
+ namespace fincept::auth {
+ 
++/// FOSSberg: the account type of the local identity, which has no account anywhere.
++inline constexpr char kLocalAccountType[] = "local";
++
+ /// An API timestamp shown in the user's own time zone: "yyyy-MM-dd" or
+ /// "yyyy-MM-dd HH:mm" (with_time). The API serialises naive UTC
+ /// ("2026-05-01T12:34:56", no offset), which QDateTime would read as LOCAL time,
+@@ -283,6 +286,11 @@ struct SessionData {
+     UserProfile user_info;
+     UserSubscription subscription;
+     bool has_subscription = false;
++    /// FOSSberg: the local identity of the active profile (AuthManager::establish_local_session),
++    /// signed in without an account, an API key or a session token.
++    bool is_local() const {
++        return authenticated && api_key.isEmpty() && user_info.account_type == QLatin1String(kLocalAccountType);
++    }
+ 
+     // Single authoritative source for the current plan.
+     // Subscription API is the most up-to-date; user_info is the fallback
+diff --git a/fincept-qt/src/screens/auth/LockScreen.cpp b/fincept-qt/src/screens/auth/LockScreen.cpp
+index d77075a..4b3c9e9 100644
+--- a/fincept-qt/src/screens/auth/LockScreen.cpp
++++ b/fincept-qt/src/screens/auth/LockScreen.cpp
+@@ -571,10 +571,11 @@ void LockScreen::build_unlock_page() {
+     connect(unlock_btn_, &QPushButton::clicked, this, &LockScreen::on_unlock_submit);
+     vl->addWidget(unlock_btn_);
+ 
+-    // "Forgot PIN?" escape — a forgotten PIN is recoverable by signing in again
+-    // (this clears the PIN). Without this link the only path was to fail the unlock
+-    // kMaxAttempts times through escalating lockouts, which is minutes of dead-end.
+-    unlock_forgot_btn_ = new QPushButton(tr("Forgot PIN?  Sign in again"));
++    // "Forgot PIN?" escape — FOSSberg: a forgotten PIN is reset by erasing it with
++    // every saved credential, after the user confirms (WindowFrame). Without this
++    // link the only path was to fail the unlock kMaxAttempts times through
++    // escalating lockouts, which is minutes of dead-end.
++    unlock_forgot_btn_ = new QPushButton(tr("Forgot PIN?  Reset it"));
+     unlock_forgot_btn_->setCursor(Qt::PointingHandCursor);
+     unlock_forgot_btn_->setStyleSheet(QString("QPushButton{color:%1; background:transparent; border:none;"
+                                               "font-size:" + fincept::ui::fonts::px(-2) + "px; text-decoration:underline;"
+@@ -591,7 +592,7 @@ void LockScreen::build_unlock_page() {
+     unlock_pin_input_->setAccessibleName(tr("Unlock PIN"));
+     unlock_pin_input_->setAccessibleDescription(tr("Six digit PIN that unlocks the terminal"));
+     unlock_btn_->setAccessibleName(tr("Unlock terminal"));
+-    unlock_forgot_btn_->setAccessibleName(tr("Forgot PIN, sign in again"));
++    unlock_forgot_btn_->setAccessibleName(tr("Forgot PIN, reset it"));
+     unlock_error_->setAccessibleName(tr("Unlock error"));
+     unlock_lockout_label_->setAccessibleName(tr("Lockout status"));
+     setTabOrder(unlock_pin_input_, unlock_btn_);
+@@ -644,8 +645,8 @@ void LockScreen::build_lockout_page() {
+ 
+     vl->addStretch();
+ 
+-    lockout_reauth_btn_->setAccessibleName(tr("Sign in again to reset your PIN"));
+-    lockout_msg_->setAccessibleName(tr("Account locked message"));
++    lockout_reauth_btn_->setAccessibleName(tr("Reset the PIN and erase saved credentials"));
++    lockout_msg_->setAccessibleName(tr("Terminal locked message"));
+ 
+     pages_->addWidget(page); // index 2
+ }
+@@ -683,19 +684,19 @@ void LockScreen::retranslateUi() {
+     if (unlock_btn_)
+         unlock_btn_->setText(unlock_busy_ ? tr("  VERIFYING…  ") : tr("  UNLOCK  "));
+     if (unlock_forgot_btn_)
+-        unlock_forgot_btn_->setText(tr("Forgot PIN?  Sign in again"));
++        unlock_forgot_btn_->setText(tr("Forgot PIN?  Reset it"));
+ 
+     if (lockout_title_)
+-        lockout_title_->setText(tr("ACCOUNT LOCKED"));
++        lockout_title_->setText(tr("TERMINAL LOCKED"));
+     if (lockout_badge_)
+         lockout_badge_->setText(tr("SECURITY"));
+     if (lockout_msg_)
+         lockout_msg_->setText(tr("Too many failed PIN attempts.\n\n"
+                                  "For your security, the terminal has been locked.\n"
+-                                 "You must sign in again with your email and password\n"
+-                                 "to reset your PIN and regain access."));
++                                 "Resetting erases the PIN and every saved credential,\n"
++                                 "then lets you choose a new PIN."));
+     if (lockout_reauth_btn_)
+-        lockout_reauth_btn_->setText(tr("  SIGN IN AGAIN  "));
++        lockout_reauth_btn_->setText(tr("  RESET PIN  "));
+ }
+ 
+ void LockScreen::refresh_attempts_label() {
+diff --git a/fincept-qt/src/ui/navigation/ToolBar.cpp b/fincept-qt/src/ui/navigation/ToolBar.cpp
+index 1cda1c2..9a98ac2 100644
+--- a/fincept-qt/src/ui/navigation/ToolBar.cpp
++++ b/fincept-qt/src/ui/navigation/ToolBar.cpp
+@@ -326,7 +326,7 @@ void ToolBar::retranslateUi() {
+         update_chat_badge(); // run counts in the tooltip / badges, in the new language
+     }
+     if (logout_btn_)
+-        logout_btn_->setText(tr("LOGOUT"));
++        logout_btn_->setText(tr("LOCK"));
+     if (overflow_btn_) {
+         overflow_btn_->setToolTip(tr("More — items that do not fit in the toolbar"));
+         overflow_btn_->setAccessibleName(tr("More toolbar items"));
+@@ -665,7 +665,7 @@ void ToolBar::fill_overflow_menu(QMenu* menu) {
+     }
+     if (logout_btn_ && logout_btn_->isHidden()) {
+         add_separator();
+-        menu->addAction(tr("Logout"), this, [this]() { emit logout_clicked(); });
++        menu->addAction(tr("Lock"), this, [this]() { emit logout_clicked(); });
+         menu->actions().constLast()->setProperty("fincept_agent_risk", "account"); // agents: signs out
+     }
+ }
+@@ -933,7 +933,7 @@ QMenu* ToolBar::build_help_menu() {
+     m->addAction(tr("Plans && Pricing…"), this, [this]() { emit plan_clicked(); });
+     // No other menu offers Logout (the toolbar LOGOUT button is not a menu).
+     m->addSeparator();
+-    m->addAction(tr("Logout"), this, [this]() { emit action_triggered("logout"); });
++    m->addAction(tr("Lock"), this, [this]() { emit action_triggered("logout"); });
+     m->actions().constLast()->setProperty("fincept_agent_risk", "account"); // agents: signs out
+     return m;
+ }

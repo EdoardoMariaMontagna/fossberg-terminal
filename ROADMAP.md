@@ -81,7 +81,7 @@ utils/                     prune, substitute, apply, check
 Patches, in this order:
 
 1. Remove telemetry. This is the first patch because it is small enough to prove the pipeline end to end. **Done** ([`0001-remove-telemetry.patch`](patches/fossberg/0001-remove-telemetry.patch)): the usage reporter never starts, and requests to the Fincept API no longer carry the installation id, the run id or the descriptive User-Agent.
-2. Local identity: no sign-in required.
+2. Local identity: no sign-in required. **Done** ([`0002-local-identity.patch`](patches/fossberg/0002-local-identity.patch)): the terminal starts as the local identity of the active profile and keeps the PIN lock; a forgotten PIN is reset by erasing it with every saved credential.
 3. Neutralise the updater.
 4. Disable and hide Fincept cloud features, pricing and checkout. Drop the `fincept-llm` provider.
 5. Rebrand, with a separate settings directory.
