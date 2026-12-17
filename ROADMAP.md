@@ -141,7 +141,7 @@ Upstream already has the seams, and we use them rather than invent new ones.
 ### Phase 6: enterprise grade (months 9–18)
 
 - **Security.** Broker credentials in the operating system's keychain (upstream already has `SecureStorage`), order audit logs, a kill switch and risk limits. Upstream's `OrderRiskGate` and `OrderApprovalRule` are the starting point.
-- **Centrally manageable builds.** Policy files in the spirit of Chromium's enterprise policies, and packages for device management.
+- **Centrally manageable builds.** Policy files in the spirit of Chromium's enterprise policies, and packages for device management. Sign-in with OpenID Connect, private certificate authorities, mutual TLS and an application-wide proxy setting for operators ([operator deployments](docs/design/operator-deployments.md)).
 - **FOSSberg Hub.** An optional, self-hosted hub for teams, with shared watchlists, research notes and an AI gateway, reached through the `api/base_url` setting that upstream already supports. It is run by the team that uses it, never by the project, and the AGPL's network clause applies to it.
 - **Record keeping.** Exports that help professional users meet their own record-keeping duties, without the software ever giving investment advice.
 
@@ -160,6 +160,7 @@ Code already published under AGPL-3.0-or-later stays free for good. However, Fin
 - **Python comes as an offline bundle** built in CI, with online installation as an option.
 - **No substantial patches go upstream**, because of upstream's contribution terms. Bug reports to upstream are still welcome.
 - **GitHub first.** Mirrors are a later decision.
+- **Operators bring their own network; connections use open standards.** A team or provider may run the terminal against its own infrastructure. The client keeps one base address and no per-service endpoints: each operator routes requests in its own gateway. Every connection to an operator uses an open, documented standard, and nothing points at an operator by default ([operator deployments](docs/design/operator-deployments.md)).
 
 ## Risks
 
