@@ -10,3 +10,4 @@ fossberg/0001-remove-telemetry.patch
 fossberg/0002-local-identity.patch
 fossberg/0003-smoke-test-local-pin-setup.patch
 fossberg/0004-follow-system-proxy.patch
+fossberg/0005-neutralise-updater.patch

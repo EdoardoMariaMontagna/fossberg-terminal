@@ -82,7 +82,7 @@ Patches, in this order:
 
 1. Remove telemetry. This is the first patch because it is small enough to prove the pipeline end to end. **Done** ([`0001-remove-telemetry.patch`](patches/fossberg/0001-remove-telemetry.patch)): the usage reporter never starts, and requests to the Fincept API no longer carry the installation id, the run id or the descriptive User-Agent.
 2. Local identity: no sign-in required. **Done** ([`0002-local-identity.patch`](patches/fossberg/0002-local-identity.patch)): the terminal starts as the local identity of the active profile and keeps the PIN lock; a forgotten PIN is reset by erasing it with every saved credential.
-3. Neutralise the updater.
+3. Neutralise the updater. **Done** ([`0005-neutralise-updater.patch`](patches/fossberg/0005-neutralise-updater.patch)): the terminal never checks Fincept's feed, which the domain substitution did not reach, and leaves updates to the package manager it was installed with.
 4. Disable and hide Fincept cloud features, pricing and checkout. Drop the `fincept-llm` provider.
 5. Rebrand, with a separate settings directory.
 6. Make yt-dlp optional, using the system copy when present.
@@ -112,6 +112,7 @@ Patches, in this order:
   A patch that no longer applies opens a rebase issue automatically.
 - The target is a FOSSberg release within 7–14 days of each upstream tag. Upstream currently ships roughly monthly: 4.5.0 on 1 September, 4.5.1 on 13 October, 4.5.2 on 9 November and 4.5.3 on 18 November 2026.
 - Releases are signed with FOSSberg's own keys. macOS notarisation and Windows code signing carry recurring costs that need funding.
+- Updates come from package managers. Systems without one, such as Windows and macOS, may get a FOSSberg update feed, signed with FOSSberg's key and off unless the user turns it on.
 
 ### Phase 4: local replacements for cloud features (months 4–9)
 
