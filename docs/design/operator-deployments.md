@@ -32,7 +32,7 @@ Taken on 17 December 2026.
 | A base address per AI provider | the `llm_configs` table, [`v002_llm_chat.cpp`][llm] | Point the terminal at an operator's AI gateway. |
 | MCP | [`src/mcp`][mcp] | Connect the terminal to an operator's MCP servers. The terminal is also an MCP server for agents on the same machine, bound to 127.0.0.1 and protected by a bearer token. |
 | Loopback redirect listeners | [`GoogleDesktopLogin.h`][google], [`RedirectServer.h`][redirect], [`LoopbackGuard.h`][loopback] | Sign in through the browser, with a redirect to a listener on 127.0.0.1 that refuses cross-site requests. This is the shape of OAuth 2.0 for native apps ([RFC 8252][rfc8252]), on which an OpenID Connect sign-in can be built. |
-| Environment variables | `FINCEPT_UPDATE_MANIFEST_URL`, `FINCEPT_MAP_IMAGERY_HOST`, `FINCEPT_DATA_DIR` | Point the update feed and the map imagery (NASA GIBS tiles) at a mirror, and keep a separate data folder. |
+| Environment variables | `FINCEPT_MAP_IMAGERY_HOST`, `FINCEPT_DATA_DIR` | Point the map imagery (NASA GIBS tiles) at a mirror, and keep a separate data folder. Upstream's `FINCEPT_UPDATE_MANIFEST_URL` no longer applies: the terminal does not update itself, and operators distribute updates with their own package management (patch 3). |
 
 ## What is missing
 

@@ -1,0 +1,107 @@
+Description: Neutralise the in-app updater. Its feed is Fincept's, on GitHub, signed with Fincept's key, and offers Fincept's builds; the domain substitution does not reach it, so the terminal checked it at every start and every six hours. UpdateService::update_checks_available() now returns false: no check runs, at start-up, periodically or on request, and without a check no release is found, so nothing is downloaded or installed. Help ▸ Check for Updates and the button on the About screen say where updates come from instead, the package manager the terminal was installed with, and no longer open upstream's releases page.
+Serves: Freedom Policy rule 7 (no unrequested connections); roadmap phase 2, patch 3
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+
+diff --git a/fincept-qt/src/screens/about/AboutScreen.cpp b/fincept-qt/src/screens/about/AboutScreen.cpp
+index 42e715b..3504157 100644
+--- a/fincept-qt/src/screens/about/AboutScreen.cpp
++++ b/fincept-qt/src/screens/about/AboutScreen.cpp
+@@ -174,19 +174,14 @@ AboutScreen::AboutScreen(QWidget* parent) : QWidget(parent) {
+ 
+         // Check for Updates — opens the update window with a user-initiated
+         // check, which reports the result (latest / newer release / failure).
+-        // A development build has no release to compare with: the releases page.
++        // FOSSberg: the terminal does not update itself, and check_now() says
++        // where updates come from instead of opening upstream's releases page.
+         check_btn_ = new QPushButton(tr("Check for Updates"));
+         check_btn_->setStyleSheet(LINK_BTN());
+         check_btn_->setCursor(Qt::PointingHandCursor);
+         if (!services::UpdateService::update_checks_available())
+-            check_btn_->setToolTip(tr("Development build — opens the releases page."));
+-        connect(check_btn_, &QPushButton::clicked, this, [this]() {
+-            if (!services::UpdateService::update_checks_available()) {
+-                QDesktopServices::openUrl(QUrl(services::UpdateService::releases_page_url()));
+-                return;
+-            }
+-            ui::UpdateDialog::check_now(this);
+-        });
++            check_btn_->setToolTip(tr("Updates come from the package manager this terminal was installed with."));
++        connect(check_btn_, &QPushButton::clicked, this, [this]() { ui::UpdateDialog::check_now(this); });
+         right->addWidget(check_btn_);
+ 
+         // A newer release known to the updater (the check at start-up included):
+@@ -560,7 +555,7 @@ void AboutScreen::retranslateUi() {
+     if (check_btn_) {
+         check_btn_->setText(tr("Check for Updates"));
+         if (!services::UpdateService::update_checks_available())
+-            check_btn_->setToolTip(tr("Development build — opens the releases page."));
++            check_btn_->setToolTip(tr("Updates come from the package manager this terminal was installed with."));
+     }
+     if (copyright_)
+         copyright_->setText(tr("© 2024-2026 Fincept Corporation. All rights reserved."));
+diff --git a/fincept-qt/src/services/updater/UpdateService.cpp b/fincept-qt/src/services/updater/UpdateService.cpp
+index 0eab94b..7811b66 100644
+--- a/fincept-qt/src/services/updater/UpdateService.cpp
++++ b/fincept-qt/src/services/updater/UpdateService.cpp
+@@ -271,11 +271,11 @@ void UpdateService::check_for_updates(bool user_initiated) {
+ 
+     const QString local = QCoreApplication::applicationVersion();
+     if (!update_checks_available()) {
+-        LOG_INFO("UpdateService",
+-                 QStringLiteral("Update check skipped — '%1' is a development build, not a release").arg(local));
+-        fail_check(tr("This is a development build of Fincept Terminal (%1), so it cannot check for updates. "
+-                      "Released versions are published on the releases page.")
+-                       .arg(local));
++        // FOSSberg: see update_checks_available().
++        LOG_INFO("UpdateService", "Update check skipped — this terminal does not update itself; updates come "
++                                  "from the package manager it was installed with");
++        fail_check(tr("This terminal does not update itself. Install updates the way you installed it: with "
++                      "\"flatpak update\" for the Flatpak, or with your system's package manager."));
+         return;
+     }
+ 
+@@ -488,8 +488,12 @@ QString UpdateService::blocked_reason() const {
+ }
+ 
+ bool UpdateService::update_checks_available() {
+-    int major = 0, minor = 0, patch = 0;
+-    return updater::parse_version(QCoreApplication::applicationVersion(), major, minor, patch);
++    // FOSSberg: the terminal does not update itself. Upstream's feed is
++    // Fincept's, signed with Fincept's key, and offers Fincept's builds; updates
++    // come from the package manager the terminal was installed with. No check
++    // runs, at start-up, every few hours or on request, and without a check no
++    // release is ever found, so nothing is downloaded or installed either.
++    return false;
+ }
+ 
+ QString UpdateService::releases_page_url() {
+diff --git a/fincept-qt/src/ui/widgets/UpdateDialog.cpp b/fincept-qt/src/ui/widgets/UpdateDialog.cpp
+index f165399..00f7ef8 100644
+--- a/fincept-qt/src/ui/widgets/UpdateDialog.cpp
++++ b/fincept-qt/src/ui/widgets/UpdateDialog.cpp
+@@ -19,6 +19,7 @@
+ #include <QLabel>
+ #include <QLayout>
+ #include <QLocale>
++#include <QMessageBox>
+ #include <QPointer>
+ #include <QProgressBar>
+ #include <QPushButton>
+@@ -414,6 +415,15 @@ UpdateDialog* UpdateDialog::present(QWidget* parent) {
+ }
+ 
+ void UpdateDialog::check_now(QWidget* parent) {
++    // FOSSberg: the terminal does not update itself (UpdateService::update_checks_available),
++    // so say where updates come from instead of opening a check that cannot run.
++    if (!UpdateService::update_checks_available()) {
++        QMessageBox::information(parent, tr("Updates"),
++                                 tr("This terminal does not update itself and never checks for updates on its "
++                                    "own. Install updates the way you installed the terminal: with \"flatpak "
++                                    "update\" for the Flatpak, or with your system's package manager."));
++        return;
++    }
+     UpdateDialog* dlg = present(parent);
+     if (dlg && dlg->notice_ != Notice::None)
+         dlg->set_notice(Notice::None, {});
