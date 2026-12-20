@@ -1,0 +1,611 @@
+Description: Hide every feature that works only with Fincept's API, so that the user never meets one; patch 4a already makes their requests fail locally. One list, in the new header src/app/HiddenFeatures.h, names what is hidden, and the registries ask it instead of each entry being edited: hidden screens are never registered with DockScreenRouter, so no menu, F-key tab, command palette, saved layout, perspective or MCP call can open them, and the search box, the Component Browser, Docs, the Help Center and the toolbar menus leave them out. The hidden screens are Chat Mode, QuantLib, Geopolitics, Maritime, Calendars, Support and Profile & Account; Chat Mode is never built, and loses its CHAT button, its F9 key and its action. Inside screens that otherwise work locally, the patch hides the Pro analytics buttons, the Fincept Macro source of Economics, the OPTIONS, ANALYST and OWNERSHIP tabs of Equity Research, the QuantLib cross-check of the derivatives pricer, the ANALYZE button of News, the Cloud Sync settings, the BOND and ECON rows of the command bar, the dashboard tiles fed by Fincept (economic and earnings calendars, yield curve, crypto overview, geopolitics events, maritime vessels) and the VIX futures curve of the volatility tile; templates and saved dashboards drop those tiles. Nothing is deleted: phase 4 brings each feature back with a local replacement by removing its entry from the list. The smoke test walks the 47 screens that remain.
+Serves: Freedom Policy rules 5 (no account), 8 (no preferred vendor) and 9 (no centre); roadmap phase 2, patch 4b
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+
+diff --git a/fincept-qt/src/app/DockScreenRouter.cpp b/fincept-qt/src/app/DockScreenRouter.cpp
+index dfc4d2c..58b7fd8 100644
+--- a/fincept-qt/src/app/DockScreenRouter.cpp
++++ b/fincept-qt/src/app/DockScreenRouter.cpp
+@@ -9,6 +9,7 @@
+ #include "app/DockScreenRouter.h"
+ #include "ui/theme/Theme.h"
+ 
++#include "app/HiddenFeatures.h"
+ #include "app/WindowFrame.h"
+ #include "auth/InactivityGuard.h"
+ #include "core/components/PopularityTracker.h"
+@@ -287,6 +288,10 @@ void DockScreenRouter::register_screen(const QString& id, QWidget* screen) {
+ }
+ 
+ void DockScreenRouter::register_factory(const QString& id, ScreenFactory factory) {
++    // FOSSberg: a screen that needs Fincept's API is never registered (app/HiddenFeatures.h),
++    // so no menu, palette, saved layout, perspective or MCP call can open it.
++    if (hidden_features::is_hidden_screen(id))
++        return;
+     factories_[id] = std::move(factory);
+ }
+ 
+diff --git a/fincept-qt/src/app/HiddenFeatures.h b/fincept-qt/src/app/HiddenFeatures.h
+new file mode 100644
+index 0000000..a131286
+--- /dev/null
++++ b/fincept-qt/src/app/HiddenFeatures.h
+@@ -0,0 +1,89 @@
++// SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
++// SPDX-License-Identifier: AGPL-3.0-or-later
++#pragma once
++// HiddenFeatures — what FOSSberg hides because it works only with Fincept's API.
++//
++// Hidden, not deleted: the code stays and builds, and phase 4 of the roadmap
++// brings each feature back with a local replacement by removing its entry here.
++// Every place that offers a feature asks these functions:
++//
++//   screens   DockScreenRouter::register_factory() never registers one, so no
++//             menu, F-key tab, palette, saved layout, perspective or MCP call can
++//             open it; the search box (CommandRegistry), the Component Browser
++//             (ComponentCatalog), Docs and the toolbar menus leave it out.
++//             "chat_mode" is a window mode, not a dock screen: WindowFrame never
++//             builds it and the toolbar has no CHAT button.
++//   sections  parts of screens that otherwise work locally: a tab, a data
++//             source, a settings page. Their search rows go too.
++//   tiles     dashboard tiles: WidgetRegistry never registers one, so the
++//             Add Widget dialog does not offer it, and templates and saved
++//             dashboards leave it out.
++//
++// Header-only, Qt Core only.
++
++#include <QLatin1String>
++#include <QString>
++
++namespace fincept::hidden_features {
++
++/// True for a screen id that needs Fincept's API.
++inline bool is_hidden_screen(const QString& id) {
++    static const char* const kScreens[] = {
++        "chat_mode",   // conversations and the cloud agent live on Fincept's API (ChatModeService)
++        "quantlib",    // remote QuantLib (QuantLibClient)
++        "geopolitics", // the conflict monitor and its lists (GeopoliticsService); HDX and TRADE are local
++        "maritime",    // vessel positions and history (MaritimeService)
++        "calendars",   // earnings, IPO, split and economic calendars of the /data API (FinceptDataService)
++        "support",     // tickets to Fincept's support desk
++        "profile",     // the Fincept account: plan, credits, usage, API key, payments
++    };
++    for (const char* screen : kScreens) {
++        if (id == QLatin1String(screen))
++            return true;
++    }
++    return false;
++}
++
++/// True for a section of a screen that needs Fincept's API (as a search row or a
++/// deep link names it: screen id and section id). A Docs guide to a hidden
++/// screen goes with the screen.
++inline bool is_hidden_section(const QString& screen_id, const QString& section) {
++    struct Entry {
++        const char* screen;
++        const char* section;
++    };
++    static const Entry kSections[] = {
++        {"economics", "fincept"},         // Fincept Macro (FinceptMacroService); also out of kSources
++        {"equity_research", "options"},   // the /data API (FinceptDataService)
++        {"equity_research", "analyst"},   // the /data API
++        {"equity_research", "ownership"}, // the /data API
++        {"settings", "cloud_sync"},       // mirrors the profile on Fincept's API (CloudSyncEngine)
++        {"dashboard", "volatility/vix_futures"}, // the futures curve of the VOLATILITY tile: the /data API
++    };
++    if (screen_id == QLatin1String("docs") && is_hidden_screen(section))
++        return true;
++    for (const Entry& e : kSections) {
++        if (screen_id == QLatin1String(e.screen) && section == QLatin1String(e.section))
++            return true;
++    }
++    return false;
++}
++
++/// True for a dashboard tile type id that needs Fincept's API.
++inline bool is_hidden_dashboard_tile(const QString& type_id) {
++    static const char* const kTiles[] = {
++        "econ_calendar",      // MacroCalendarService (/macro/upcoming-events)
++        "earnings_calendar",  // the /data API
++        "yield_curve",        // the /data API
++        "crypto_overview",    // the /data API
++        "geopolitics_events", // GeopoliticsService
++        "maritime_vessels",   // MaritimeService
++    };
++    for (const char* tile : kTiles) {
++        if (type_id == QLatin1String(tile))
++            return true;
++    }
++    return false;
++}
++
++} // namespace fincept::hidden_features
+diff --git a/fincept-qt/src/app/WindowFrame_Actions.cpp b/fincept-qt/src/app/WindowFrame_Actions.cpp
+index 71cb7c3..2a3f009 100644
+--- a/fincept-qt/src/app/WindowFrame_Actions.cpp
++++ b/fincept-qt/src/app/WindowFrame_Actions.cpp
+@@ -8,6 +8,7 @@
+ // Part of the partial-class split of WindowFrame.cpp.
+ 
+ #include "app/DockScreenRouter.h"
++#include "app/HiddenFeatures.h"
+ #include "app/WindowFrame.h"
+ #include "auth/AuthManager.h"
+ #include "core/logging/Logger.h"
+@@ -39,6 +40,10 @@ namespace fincept {
+ void WindowFrame::ensure_chat_mode_screen() {
+     if (chat_mode_screen_ || !chat_mode_host_)
+         return;
++    // FOSSberg: Chat Mode keeps its conversations on Fincept's API and is hidden
++    // (app/HiddenFeatures.h): it is never built, so nothing can open it.
++    if (hidden_features::is_hidden_screen(QStringLiteral("chat_mode")))
++        return;
+     QElapsedTimer t;
+     t.start();
+     // Built in its final parent (the stack page), so the finished tree is never
+@@ -75,6 +80,8 @@ void WindowFrame::confirm_logout() {
+ void WindowFrame::toggle_chat_mode() {
+     if (locked_)
+         return;
++    if (!chat_mode_ && hidden_features::is_hidden_screen(QStringLiteral("chat_mode")))
++        return; // FOSSberg: see ensure_chat_mode_screen()
+     if (!chat_mode_)
+         ensure_chat_mode_screen(); // before it is shown (lazy since the window constructor)
+     chat_mode_ = !chat_mode_;
+diff --git a/fincept-qt/src/core/actions/builtin_actions.cpp b/fincept-qt/src/core/actions/builtin_actions.cpp
+index aaa43bd..d5b61fd 100644
+--- a/fincept-qt/src/core/actions/builtin_actions.cpp
++++ b/fincept-qt/src/core/actions/builtin_actions.cpp
+@@ -1,6 +1,7 @@
+ #include "core/actions/builtin_actions.h"
+ 
+ #include "app/DockScreenRouter.h"
++#include "app/HiddenFeatures.h"
+ #include "app/WindowFrame.h"
+ #include "auth/InactivityGuard.h"
+ #include "core/actions/ActionRegistry.h"
+@@ -556,6 +557,9 @@ void register_builtins() {
+         /*handler*/ &handler_toggle_chat,
+         /*parameter_slots*/ {},
+     });
++    // FOSSberg: Chat Mode is hidden (app/HiddenFeatures.h): no palette or search entry and no F9.
++    if (hidden_features::is_hidden_screen(QStringLiteral("chat_mode")))
++        reg.unregister_action(QStringLiteral("frame.toggle_chat_mode"));
+ 
+     register_one(ActionDef{
+         "frame.toggle_fullscreen",
+@@ -1040,6 +1044,8 @@ QString action_id_for(KeyAction a) {
+         case KeyAction::Refresh:
+             return QStringLiteral("panel.refresh");
+         case KeyAction::ToggleChat:
++            if (hidden_features::is_hidden_screen(QStringLiteral("chat_mode")))
++                return {}; // FOSSberg: no such action (see register_builtins())
+             return QStringLiteral("frame.toggle_chat_mode");
+         case KeyAction::FocusMode:
+             return QStringLiteral("frame.toggle_focus_mode");
+diff --git a/fincept-qt/src/core/command/CommandRegistry.cpp b/fincept-qt/src/core/command/CommandRegistry.cpp
+index 4c57973..170de0e 100644
+--- a/fincept-qt/src/core/command/CommandRegistry.cpp
++++ b/fincept-qt/src/core/command/CommandRegistry.cpp
+@@ -1,6 +1,8 @@
+ // CommandRegistry.cpp — see CommandRegistry.h.
+ #include "core/command/CommandRegistry.h"
+ 
++#include "app/HiddenFeatures.h"
++
+ #include <QCoreApplication>
+ #include <QHash>
+ #include <QMetaObject>
+@@ -26,6 +28,11 @@ QString creg_owner_of(const QString& explicit_owner, const QString& id) {
+ }
+ 
+ bool creg_valid(const CommandItem& item) {
++    // FOSSberg: no row opens a screen or a section that needs Fincept's API (app/HiddenFeatures.h):
++    // seeded rows, the screens' own rows and providers' rows alike.
++    if (hidden_features::is_hidden_screen(item.screen_id) ||
++        hidden_features::is_hidden_section(item.screen_id, item.section))
++        return false;
+     return !item.id.trimmed().isEmpty() && !item.title.trimmed().isEmpty() && !item.group.isEmpty();
+ }
+ 
+diff --git a/fincept-qt/src/core/components/ComponentCatalog.cpp b/fincept-qt/src/core/components/ComponentCatalog.cpp
+index 95ae4f0..a9b26b1 100644
+--- a/fincept-qt/src/core/components/ComponentCatalog.cpp
++++ b/fincept-qt/src/core/components/ComponentCatalog.cpp
+@@ -1,5 +1,6 @@
+ #include "core/components/ComponentCatalog.h"
+ 
++#include "app/HiddenFeatures.h"
+ #include "core/components/PopularityTracker.h"
+ #include "core/logging/Logger.h"
+ 
+@@ -43,6 +44,8 @@ int ComponentCatalog::load_from_file(const QString& path) {
+         ComponentMeta m = ComponentMeta::from_json(v.toObject());
+         if (!m.is_valid())
+             continue;
++        if (hidden_features::is_hidden_screen(m.id))
++            continue; // FOSSberg: the screen needs Fincept's API (app/HiddenFeatures.h)
+         if (index_by_id_.contains(m.id)) {
+             LOG_WARN("ComponentCatalog", QString("Duplicate id: %1").arg(m.id));
+             continue;
+diff --git a/fincept-qt/src/screens/dashboard/canvas/DashboardTemplates.cpp b/fincept-qt/src/screens/dashboard/canvas/DashboardTemplates.cpp
+index 79a019c..c72114f 100644
+--- a/fincept-qt/src/screens/dashboard/canvas/DashboardTemplates.cpp
++++ b/fincept-qt/src/screens/dashboard/canvas/DashboardTemplates.cpp
+@@ -786,6 +786,9 @@ QVector<DashboardTemplate> all_dashboard_templates() {
+                     dt_item("desk_note", 8, 10, 4, 9, dt_note("focus")),
+                 }});
+ 
++    // FOSSberg: without the tiles WidgetRegistry does not register (app/HiddenFeatures.h).
++    for (DashboardTemplate& t : out)
++        t.items.removeIf([](const GridItem& item) { return !WidgetRegistry::instance().find(item.id); });
+     return out;
+ }
+ 
+diff --git a/fincept-qt/src/screens/dashboard/canvas/WidgetRegistry.cpp b/fincept-qt/src/screens/dashboard/canvas/WidgetRegistry.cpp
+index 8652151..4da4b41 100644
+--- a/fincept-qt/src/screens/dashboard/canvas/WidgetRegistry.cpp
++++ b/fincept-qt/src/screens/dashboard/canvas/WidgetRegistry.cpp
+@@ -1,5 +1,6 @@
+ ﻿#include "screens/dashboard/canvas/WidgetRegistry.h"
+ 
++#include "app/HiddenFeatures.h"
+ #include "core/market/MarketProfile.h"
+ 
+ #include "screens/dashboard/widgets/AgentErrorsWidget.h"
+@@ -471,6 +472,10 @@ QString WidgetRegistry::category_tr(const QString& category) {
+ }
+ 
+ void WidgetRegistry::register_widget(WidgetMeta meta) {
++    // FOSSberg: a tile that needs Fincept's API is never registered (app/HiddenFeatures.h): the Add
++    // Widget dialog does not offer it, and saved dashboards and templates leave it out.
++    if (hidden_features::is_hidden_dashboard_tile(meta.type_id))
++        return;
+     registry_.insert(meta.type_id, meta); // QMap::insert copies; std::move would be a no-op
+ }
+ 
+diff --git a/fincept-qt/src/screens/dashboard/widgets/DataApiTiles.cpp b/fincept-qt/src/screens/dashboard/widgets/DataApiTiles.cpp
+index 544be46..f7d5642 100644
+--- a/fincept-qt/src/screens/dashboard/widgets/DataApiTiles.cpp
++++ b/fincept-qt/src/screens/dashboard/widgets/DataApiTiles.cpp
+@@ -1,5 +1,6 @@
+ #include "screens/dashboard/widgets/DataApiTiles.h"
+ 
++#include "app/HiddenFeatures.h"
+ #include "core/agent/AgentRiskMarkers.h"
+ #include "core/market/MarketProfile.h"
+ #include "core/market/MarketSessions.h"
+@@ -557,6 +558,13 @@ void VolatilityWidget::on_topic_errors_changed() {
+ }
+ 
+ void VolatilityWidget::load_curve(bool refresh) {
++    // FOSSberg: the VIX futures curve comes from Fincept's /data API (app/HiddenFeatures.h): no
++    // LOAD CURVE offer and no curve; the tile shows the live VIX family alone.
++    if (hidden_features::is_hidden_section(QStringLiteral("dashboard"), QStringLiteral("volatility/vix_futures"))) {
++        chart_->hide();
++        structure_->hide();
++        return;
++    }
+     fetch_data(QStringLiteral("volatility.vix_futures"), QStringLiteral("/data/volatility/vix-futures"), {}, refresh,
+                [this](const fd::DataResult& r) {
+                    futures_.clear();
+diff --git a/fincept-qt/src/screens/derivatives/DerivPricerCompute.cpp b/fincept-qt/src/screens/derivatives/DerivPricerCompute.cpp
+index 963de82..81d40d0 100644
+--- a/fincept-qt/src/screens/derivatives/DerivPricerCompute.cpp
++++ b/fincept-qt/src/screens/derivatives/DerivPricerCompute.cpp
+@@ -4,6 +4,7 @@
+ 
+ #include "screens/derivatives/DerivPricerPage.h"
+ 
++#include "app/HiddenFeatures.h"
+ #include "core/logging/Logger.h"
+ #include "services/options/DerivativesPricing.h"
+ #include "services/options/ExoticPricing.h"
+@@ -823,7 +824,9 @@ void DerivPricerPage::display_results(const QJsonObject& result, const QJsonObje
+         QString ql_ep, ql_caveat;
+         QJsonObject ql_body;
+         double ql_scale = 1.0;
+-        if (quantlib_route(&ql_ep, &ql_body, &ql_scale, &ql_caveat)) {
++        // FOSSberg: no cross-check while QuantLib is hidden: it runs on Fincept's API (app/HiddenFeatures.h).
++        if (!hidden_features::is_hidden_screen(QStringLiteral("quantlib")) &&
++            quantlib_route(&ql_ep, &ql_body, &ql_scale, &ql_caveat)) {
+             auto* qrow = new QWidget(body);
+             auto* ql = new QHBoxLayout(qrow);
+             ql->setContentsMargins(0, 0, 0, 0);
+diff --git a/fincept-qt/src/screens/docs/DocsScreen.cpp b/fincept-qt/src/screens/docs/DocsScreen.cpp
+index e987770..0760817 100644
+--- a/fincept-qt/src/screens/docs/DocsScreen.cpp
++++ b/fincept-qt/src/screens/docs/DocsScreen.cpp
+@@ -9,6 +9,7 @@
+ // Shared QSS helpers live in DocsScreen_internal.h.
+ #include "screens/docs/DocsScreen.h"
+ 
++#include "app/HiddenFeatures.h"
+ #include "core/events/EventBus.h"
+ #include "screens/common/CommandRows.h"
+ #include "screens/docs/DocsScreen_internal.h"
+@@ -254,7 +255,9 @@ void DocsScreen::build_sidebar() {
+     sidebar_->setAnimated(true);
+     sidebar_->setRootIsDecorated(true);
+ 
+-    auto add_item = [&](QTreeWidgetItem* parent, const QString& label, const QString& id) {
++    auto add_item = [&](QTreeWidgetItem* parent, const QString& label, const QString& id) -> QTreeWidgetItem* {
++        if (hidden_features::is_hidden_section(QStringLiteral("docs"), id))
++            return nullptr; // FOSSberg: no guide to a screen that needs Fincept's API (app/HiddenFeatures.h)
+         auto* item = new QTreeWidgetItem(parent, {label});
+         item->setData(0, Qt::UserRole, id);
+         return item;
+diff --git a/fincept-qt/src/screens/economics/EconomicsScreen.cpp b/fincept-qt/src/screens/economics/EconomicsScreen.cpp
+index f926b68..adb074c 100644
+--- a/fincept-qt/src/screens/economics/EconomicsScreen.cpp
++++ b/fincept-qt/src/screens/economics/EconomicsScreen.cpp
+@@ -99,7 +99,8 @@ static const struct {
+     {"wto", "WTO", "#E91E63"},
+     {"unesco", "UNESCO", "#00ACC1"},
+     {"bea", "BEA", "#E65100"},
+-    {"fincept", "Fincept Macro", "#d97706"},
++    // FOSSberg: no "fincept" source (Fincept Macro): its data comes from Fincept's API.
++    // Its search row goes with it (app/HiddenFeatures.h).
+ };
+ 
+ // ── Panel factory ─────────────────────────────────────────────────────────────
+diff --git a/fincept-qt/src/screens/equity_research/EquityResearchScreen.cpp b/fincept-qt/src/screens/equity_research/EquityResearchScreen.cpp
+index 31c9090..65a8a6d 100644
+--- a/fincept-qt/src/screens/equity_research/EquityResearchScreen.cpp
++++ b/fincept-qt/src/screens/equity_research/EquityResearchScreen.cpp
+@@ -1,6 +1,7 @@
+ // src/screens/equity_research/EquityResearchScreen.cpp
+ #include "screens/equity_research/EquityResearchScreen.h"
+ 
++#include "app/HiddenFeatures.h"
+ #include "core/events/EventBus.h"
+ #include "core/session/ScreenStateManager.h"
+ #include "core/symbol/SymbolContext.h"
+@@ -355,6 +356,10 @@ void EquityResearchScreen::build_ui() {
+     for (size_t i = 0; i < std::size(tabs); ++i) {
+         tabs[i]->setProperty(kResearchTabKeyProp, QString::fromLatin1(kResearchTabs[i].key));
+         tab_widget_->addTab(tabs[i], QString()); // titles set by retranslateUi()
++        // FOSSberg: OPTIONS, ANALYST and OWNERSHIP show the /data API of Fincept (app/HiddenFeatures.h).
++        if (hidden_features::is_hidden_section(QStringLiteral("equity_research"),
++                                               QString::fromLatin1(kResearchTabs[i].key)))
++            tab_widget_->setTabVisible(static_cast<int>(i), false);
+     }
+ 
+     // A peer row asks to research that peer here (optionally straight to its chart).
+diff --git a/fincept-qt/src/screens/info/ContactScreen.cpp b/fincept-qt/src/screens/info/ContactScreen.cpp
+index bd3cbcd..d6cfcae 100644
+--- a/fincept-qt/src/screens/info/ContactScreen.cpp
++++ b/fincept-qt/src/screens/info/ContactScreen.cpp
+@@ -1,5 +1,6 @@
+ #include "screens/info/ContactScreen.h"
+ 
++#include "app/HiddenFeatures.h"
+ #include "core/events/EventBus.h"
+ #include "ui/theme/Theme.h"
+ #include "ui/widgets/EnterprisePromo.h"
+@@ -257,7 +258,8 @@ QWidget* ContactScreen::build_page() {
+ 
+         // Signed in (docked copy): the "IN-APP TICKETS" channel above is one click
+         // away, so offer it instead of leaving it as a description.
+-        if (!in_auth_stack) {
++        // FOSSberg: not while Support is hidden: tickets go to Fincept's API (app/HiddenFeatures.h).
++        if (!in_auth_stack && !hidden_features::is_hidden_screen(QStringLiteral("support"))) {
+             auto* tickets_btn = make_action(tr("Open Support Tab"));
+             tickets_btn->setAccessibleName(tr("Open the in-app support tickets tab"));
+             connect(tickets_btn, &QPushButton::clicked, this, []() {
+diff --git a/fincept-qt/src/screens/info/HelpScreen.cpp b/fincept-qt/src/screens/info/HelpScreen.cpp
+index 3468b09..d7391d2 100644
+--- a/fincept-qt/src/screens/info/HelpScreen.cpp
++++ b/fincept-qt/src/screens/info/HelpScreen.cpp
+@@ -1,5 +1,6 @@
+ #include "screens/info/HelpScreen.h"
+ 
++#include "app/HiddenFeatures.h"
+ #include "core/events/EventBus.h"
+ #include "screens/info/ContactScreen.h"
+ #include "screens/info/PrivacyScreen.h"
+@@ -67,6 +68,8 @@ Action open_url(const QString& url) {
+ 
+ /// Signed in: opens the screen as a dock panel in the frame this page lives in.
+ Action open_panel(const char* screen_id) {
++    if (hidden_features::is_hidden_screen(QString::fromLatin1(screen_id)))
++        return {}; // FOSSberg: the screen needs Fincept's API (app/HiddenFeatures.h); its row is left out
+     return [screen_id]() {
+         EventBus::instance().publish(QStringLiteral("nav.switch_screen"),
+                                      QVariantMap{{QStringLiteral("screen_id"), QString::fromLatin1(screen_id)}});
+@@ -227,6 +230,7 @@ QWidget* HelpScreen::build_page() {
+         }
+         rows.append({tr("Community"), tr("Questions and discussion with other users on Discord."), tr("Join Discord"),
+                      open_url(kDiscordUrl)});
++        rows.removeIf([](const Row& row) { return !row.action; }); // FOSSberg: see open_panel()
+ 
+         auto* card = make_card();
+         auto* grid = new QGridLayout(card);
+diff --git a/fincept-qt/src/screens/news/NewsDetailPanel.cpp b/fincept-qt/src/screens/news/NewsDetailPanel.cpp
+index d956d71..0c53ef6 100644
+--- a/fincept-qt/src/screens/news/NewsDetailPanel.cpp
++++ b/fincept-qt/src/screens/news/NewsDetailPanel.cpp
+@@ -360,10 +360,12 @@ QWidget* NewsDetailPanel::build_content_view() {
+         b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+     }
+ 
+-    QPushButton* action_btns[] = {open_btn_, copy_btn_,     copy_title_btn_, analyze_btn_,
+-                                  save_btn_, bookmark_btn_, translate_btn_};
++    // FOSSberg: no ANALYZE: Fincept's API analyses the article (/news/analyze). Saved
++    // analyses still show.
++    analyze_btn_->hide();
++    QPushButton* action_btns[] = {open_btn_, copy_btn_, copy_title_btn_, save_btn_, bookmark_btn_, translate_btn_};
+     constexpr int kCols = 3;
+-    for (int i = 0; i < 7; ++i)
++    for (int i = 0; i < 6; ++i)
+         action_layout->addWidget(action_btns[i], i / kCols, i % kCols);
+     for (int c = 0; c < kCols; ++c)
+         action_layout->setColumnStretch(c, 1);
+@@ -844,7 +846,7 @@ void NewsDetailPanel::show_article(const services::NewsArticle& article) {
+     // copy or send to the analysis endpoint.
+     const bool has_link = !article.link.isEmpty();
+     analyze_btn_->setEnabled(has_link);
+-    analysis_preview_->show();
++    analysis_preview_->setVisible(!analyze_btn_->isHidden()); // FOSSberg: it offers ANALYZE
+     sync_analysis_preview();
+     // A previous article's failure reason must not stay on the button.
+     analyze_btn_->setToolTip(tr("Fincept AI analysis of the full article — uses Fincept API credits "
+diff --git a/fincept-qt/src/screens/settings/SettingsScreen.cpp b/fincept-qt/src/screens/settings/SettingsScreen.cpp
+index 4d38816..976bb1c 100644
+--- a/fincept-qt/src/screens/settings/SettingsScreen.cpp
++++ b/fincept-qt/src/screens/settings/SettingsScreen.cpp
+@@ -3,6 +3,7 @@
+ 
+ #include "screens/settings/SettingsScreen.h"
+ 
++#include "app/HiddenFeatures.h"
+ #include "core/events/EventBus.h"
+ #include "core/i18n/LanguageManager.h"
+ #include "core/keys/KeyConfigManager.h"
+@@ -277,9 +278,11 @@ SettingsScreen::SettingsScreen(QWidget* parent) : QWidget(parent) {
+     make_btn(QStringLiteral("Storage & Cache"), 3,
+              QStringLiteral("disk database sqlite sql console query cache clear delete data danger zone workspaces "
+                             "logs reset ui state wipe"));
+-    make_btn(QStringLiteral("Cloud Sync"), 15,
+-             QStringLiteral("backup sync account devices domains credits cloud watchlists notes portfolios reports "
+-                            "workflows dashboard preferences notebooks upload merge"));
++    // FOSSberg: Cloud Sync mirrors the profile on Fincept's API (app/HiddenFeatures.h).
++    if (!hidden_features::is_hidden_section(QStringLiteral("settings"), QStringLiteral("cloud_sync")))
++        make_btn(QStringLiteral("Cloud Sync"), 15,
++                 QStringLiteral("backup sync account devices domains credits cloud watchlists notes portfolios "
++                                "reports workflows dashboard preferences notebooks upload merge"));
+ 
+     nav_no_match_ = new QLabel;
+     nav_no_match_->setWordWrap(true);
+diff --git a/fincept-qt/src/ui/navigation/FKeyBar.cpp b/fincept-qt/src/ui/navigation/FKeyBar.cpp
+index ded958a..fb12efa 100644
+--- a/fincept-qt/src/ui/navigation/FKeyBar.cpp
++++ b/fincept-qt/src/ui/navigation/FKeyBar.cpp
+@@ -1,5 +1,6 @@
+ #include "ui/navigation/FKeyBar.h"
+ 
++#include "app/HiddenFeatures.h"
+ #include "ui/theme/Theme.h"
+ #include "ui/theme/ThemeManager.h"
+ #include "ui/widgets/MnemonicText.h"
+@@ -37,6 +38,8 @@ TabBar::TabBar(QWidget* parent) : QWidget(parent) {
+         {"node_editor", "NODES"},     {"code_editor", "CODE"},     {"ai_quant_lab", "QUANT LAB"},
+         {"quantlib", "QUANTLIB"},     {"settings", "SETTINGS"},    {"profile", "PROFILE"},
+     };
++    // FOSSberg: no tab for a screen that needs Fincept's API (app/HiddenFeatures.h).
++    tab_defs_.removeIf([](const TabDef& def) { return hidden_features::is_hidden_screen(def.id); });
+     for (const auto& def : tab_defs_)
+         add_tab(def);
+     scroll_area->setWidget(container);
+diff --git a/fincept-qt/src/ui/navigation/ToolBar.cpp b/fincept-qt/src/ui/navigation/ToolBar.cpp
+index 9a98ac2..ff34b91 100644
+--- a/fincept-qt/src/ui/navigation/ToolBar.cpp
++++ b/fincept-qt/src/ui/navigation/ToolBar.cpp
+@@ -1,5 +1,6 @@
+ #include "ui/navigation/ToolBar.h"
+ 
++#include "app/HiddenFeatures.h"
+ #include "auth/AuthManager.h"
+ #include "services/agent_tasks/TaskRunService.h"
+ #include "services/llm/LlmService.h"
+@@ -565,6 +566,10 @@ void ToolBar::apply_responsive_layout(int w) {
+             return chat_active_runs_ > 0;
+         if (wd == chat_attention_badge_)
+             return chat_attention_runs_ > 0;
++        // FOSSberg: no CHAT button, nor its separator: Chat Mode is hidden (app/HiddenFeatures.h).
++        if ((wd == chat_mode_btn_ || wd == separators_.value(5)) &&
++            hidden_features::is_hidden_screen(QStringLiteral("chat_mode")))
++            return false;
+         return wd != nullptr;
+     };
+     auto width_of = [&](QWidget* wd) -> int {
+@@ -661,7 +666,8 @@ void ToolBar::fill_overflow_menu(QMenu* menu) {
+             label = tr("Chat Mode — %n run(s) need you\tF9", nullptr, chat_attention_runs_);
+         else if (chat_active_runs_ > 0)
+             label = tr("Chat Mode — %n run(s) in progress\tF9", nullptr, chat_active_runs_);
+-        menu->addAction(label, this, [this]() { emit chat_mode_toggled(); });
++        if (!hidden_features::is_hidden_screen(QStringLiteral("chat_mode"))) // FOSSberg: hidden, not collapsed
++            menu->addAction(label, this, [this]() { emit chat_mode_toggled(); });
+     }
+     if (logout_btn_ && logout_btn_->isHidden()) {
+         add_separator();
+@@ -781,6 +787,8 @@ QMenu* ToolBar::build_navigate_menu() {
+     };
+ 
+     auto nav = [this](QMenu* menu, const QString& label, const QString& id) {
++        if (hidden_features::is_hidden_screen(id))
++            return; // FOSSberg: the screen needs Fincept's API (app/HiddenFeatures.h)
+         menu->addAction(literal_ampersands(label), this, [this, id]() { emit navigate_to(id); });
+     };
+ 
+@@ -866,7 +874,8 @@ QMenu* ToolBar::build_view_menu() {
+     panels->addSeparator();
+     panels->addAction(tr("Equity Research"), this, [this]() { emit action_triggered("panel_research"); });
+     panels->addAction(tr("Economics"), this, [this]() { emit action_triggered("panel_economics"); });
+-    panels->addAction(tr("Geopolitics"), this, [this]() { emit action_triggered("panel_geopolitics"); });
++    if (!hidden_features::is_hidden_screen(QStringLiteral("geopolitics"))) // FOSSberg: app/HiddenFeatures.h
++        panels->addAction(tr("Geopolitics"), this, [this]() { emit action_triggered("panel_geopolitics"); });
+     panels->addAction(tr("AI Chat"), this, [this]() { emit action_triggered("panel_ai_chat"); });
+     m->addSeparator();
+ 
+@@ -899,7 +908,8 @@ QMenu* ToolBar::build_view_menu() {
+     qs_econ->addAction(tr("Economics"), this, [this]() { emit action_triggered("perspective_economics"); });
+     qs_econ->addAction(tr("Data Sources"), this, [this]() { emit action_triggered("perspective_data"); });
+ 
+-    persp->addAction(tr("Geopolitics View"), this, [this]() { emit action_triggered("perspective_geopolitics"); });
++    if (!hidden_features::is_hidden_screen(QStringLiteral("geopolitics"))) // FOSSberg: app/HiddenFeatures.h
++        persp->addAction(tr("Geopolitics View"), this, [this]() { emit action_triggered("perspective_geopolitics"); });
+ 
+     auto* qs_ai = persp->addMenu(tr("AI && Quant"));
+     qs_ai->setStyleSheet(popup_ss());
+@@ -919,7 +929,8 @@ QMenu* ToolBar::build_help_menu() {
+     m->setStyleSheet(popup_ss());
+     m->addAction(tr("Help Center"), this, [this]() { emit navigate_to("help"); });
+     m->addAction(tr("Documentation"), this, [this]() { emit navigate_to("docs"); });
+-    m->addAction(tr("Report a Problem"), this, [this]() { emit navigate_to("support"); });
++    if (!hidden_features::is_hidden_screen(QStringLiteral("support"))) // FOSSberg: app/HiddenFeatures.h
++        m->addAction(tr("Report a Problem"), this, [this]() { emit navigate_to("support"); });
+     m->addAction(tr("Check for Updates"), this, [this]() { emit action_triggered("check_updates"); });
+     m->addAction(tr("About Fincept"), this, [this]() { emit navigate_to("about"); });
+     m->addSeparator();
+diff --git a/fincept-qt/src/ui/navigation/search/SearchController.cpp b/fincept-qt/src/ui/navigation/search/SearchController.cpp
+index 08e1cea..3f04cf1 100644
+--- a/fincept-qt/src/ui/navigation/search/SearchController.cpp
++++ b/fincept-qt/src/ui/navigation/search/SearchController.cpp
+@@ -372,8 +372,9 @@ void SearchController::plan_instruments() {
+             case ph::Kind::AssetType: {
+                 inst_text_ = p->text;
+                 inst_classes_ = sc_classes_for_type(p->target);
+-                if (inst_classes_.isEmpty() && (p->target == QLatin1String("bond") || p->target == QLatin1String("economic")))
+-                    legacy_type_ = p->target;
++                // FOSSberg: no BOND / ECON rows (legacy_type_): only Fincept's API answers them
++                // (MarketSearchService, /market/search). The text is searched like any other,
++                // in the local index and on Yahoo.
+                 break;
+             }
+             case ph::Kind::Scope:
+diff --git a/fincept-qt/src/ui/widgets/ProAnalytics.cpp b/fincept-qt/src/ui/widgets/ProAnalytics.cpp
+index 33baa7f..3841975 100644
+--- a/fincept-qt/src/ui/widgets/ProAnalytics.cpp
++++ b/fincept-qt/src/ui/widgets/ProAnalytics.cpp
+@@ -152,7 +152,9 @@ QString description(Kind kind) {
+ }
+ 
+ bool available() {
+-    return fincept::billing::PlanAccess::instance().price(QLatin1String(kProAnalyticsCategory)) != nullptr;
++    // FOSSberg: Pro analytics are reports Fincept's API computes, so they are never
++    // offered: every button make_button() returns stays hidden.
++    return false;
+ }
+ 
+ void open(const Request& request, QWidget* origin) {
+@@ -169,6 +171,7 @@ void open(const Request& request, QWidget* origin) {
+ 
+ QPushButton* make_button(Kind kind, std::function<Request()> provider, QWidget* parent) {
+     auto* btn = new QPushButton(parent);
++    btn->hide(); // FOSSberg: explicitly, so that it stays hidden until available() (never, see there)
+     btn->setObjectName(QStringLiteral("proAnalyticsBtn"));
+     btn->setCursor(Qt::PointingHandCursor);
+     btn->setFocusPolicy(Qt::TabFocus);

@@ -85,7 +85,7 @@ Patches, in this order:
 3. Neutralise the updater. **Done** ([`0005-neutralise-updater.patch`](patches/fossberg/0005-neutralise-updater.patch)): the terminal never checks Fincept's feed, which the domain substitution did not reach, and leaves updates to the package manager it was installed with.
 4. Disable and hide Fincept cloud features, pricing and checkout. Drop the `fincept-llm` provider. In four parts:
    - 4a. No requests to Fincept's API by default. **Done** ([`0006-no-fincept-api-by-default.patch`](patches/fossberg/0006-no-fincept-api-by-default.patch)): the API base address is empty unless an operator sets it, the HTTP client refuses API paths without one before any lookup, and nothing that starts on its own asks Fincept's API, such as the health probe or the symbol sync.
-   - 4b. Hide the features that need Fincept's API.
+   - 4b. Hide the features that need Fincept's API. **Done** ([`0007-hide-fincept-cloud-features.patch`](patches/fossberg/0007-hide-fincept-cloud-features.patch)): one list, consulted by the screen router, menus, search, dashboard and docs, hides seven screens, six dashboard tiles and the cloud panels inside local screens, until phase 4 brings local replacements.
    - 4c. Remove plans, credits, checkout and the promotions of Fincept's paid editions.
    - 4d. Drop the `fincept-llm` provider.
 5. Rebrand, with a separate settings directory.
