@@ -87,7 +87,7 @@ Patches, in this order:
    - 4a. No requests to Fincept's API by default. **Done** ([`0006-no-fincept-api-by-default.patch`](patches/fossberg/0006-no-fincept-api-by-default.patch)): the API base address is empty unless an operator sets it, the HTTP client refuses API paths without one before any lookup, and nothing that starts on its own asks Fincept's API, such as the health probe or the symbol sync.
    - 4b. Hide the features that need Fincept's API. **Done** ([`0007-hide-fincept-cloud-features.patch`](patches/fossberg/0007-hide-fincept-cloud-features.patch)): one list, consulted by the screen router, menus, search, dashboard and docs, hides seven screens, six dashboard tiles and the cloud panels inside local screens, until phase 4 brings local replacements.
    - 4c. Remove plans, credits, checkout and the promotions of Fincept's paid editions. **Done** ([`0008-no-plans-or-promotions.patch`](patches/fossberg/0008-no-plans-or-promotions.patch)): nothing offers, prices or promotes Fincept's plans, credits, checkout or its proprietary Enterprise edition, and Plans & Pricing cannot be reached.
-   - 4d. Drop the `fincept-llm` provider.
+   - 4d. Drop the `fincept-llm` provider. **Done** ([`0009-no-default-ai-provider.patch`](patches/fossberg/0009-no-default-ai-provider.patch)): no AI provider is configured by default, Fincept's LLM service is no longer offered or used as a fallback, and every AI feature says when no model is configured and points to the provider settings.
 5. Rebrand, with a separate settings directory.
 6. Make yt-dlp optional, using the system copy when present.
 7. Move proprietary bridges out of the default build.

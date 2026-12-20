@@ -1,0 +1,347 @@
+Description: Configure no AI provider by default and stop offering Fincept's LLM service as one. A new database no longer gets the 'fincept' provider row (migration v002), so the migration that copies the active provider into a default profile (v010) copies nothing either. "fincept" leaves the provider catalogue, so Settings, model profiles and the Alpha Arena wizard no longer list it, and the model picker no longer offers "Fincept LLM (uses credits)". Upstream's routing rule ends every chain with Fincept LLM; the live router now drops that entry, and keeps it only as the placeholder of a feature that has no model. For that placeholder LlmService::is_configured() is false, so AI Chat, Quick Chat, Quick Ask, agents, the Report Builder and portfolio insights say plainly that no model is configured and point to Settings › LLM Configuration. Nothing is sent for the placeholder, or for a Fincept row an older database holds. Texts that told the user to pick the Fincept provider, or that Fincept LLM answers by default, now suggest a local OpenAI-compatible server such as Ollama or a cloud provider with the user's own key. The code that talks to Fincept's service stays in the tree but nothing reaches it, and its endpoint is unreachable after the domain substitution anyway.
+Serves: Freedom Policy rule 8 (no preferred vendor); roadmap phase 2, patch 4d
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+
+diff --git a/fincept-qt/scripts/agents/deepagents/orchestrator.py b/fincept-qt/scripts/agents/deepagents/orchestrator.py
+index 4eb1ba6..3924269 100644
+--- a/fincept-qt/scripts/agents/deepagents/orchestrator.py
++++ b/fincept-qt/scripts/agents/deepagents/orchestrator.py
+@@ -120,9 +120,10 @@ class FinceptOrchestrator:
+         """
+         if self.provider != FINCEPT_PROVIDER:
+             shown = self.provider or "none"
++            # FOSSberg: Fincept's LLM service is not offered as a provider (no preferred vendor).
+             return self._failure(
+-                f"LLM provider '{shown}' does not support tool calling, and the fallback agent runs only "
+-                f"on the Fincept LLM. Choose a tool-calling provider or Fincept for AI Quant Lab."
++                f"LLM provider '{shown}' does not support tool calling. Choose a tool-calling provider "
++                f"for AI Quant Lab in Settings > LLM Configuration."
+             )
+         if not self.api_key:
+             return self._failure(
+diff --git a/fincept-qt/src/screens/ai_chat/AiChatBubble.cpp b/fincept-qt/src/screens/ai_chat/AiChatBubble.cpp
+index c7d4cdc..9b20abe 100644
+--- a/fincept-qt/src/screens/ai_chat/AiChatBubble.cpp
++++ b/fincept-qt/src/screens/ai_chat/AiChatBubble.cpp
+@@ -669,9 +669,10 @@ void AiChatBubble::on_send() {
+ 
+     // Fail fast if LLM is not configured — inline notice beats a delayed network failure.
+     if (!ai_chat::LlmService::instance().is_configured()) {
++        // FOSSberg: there is no Fincept provider to pick (no preferred vendor).
+         add_turn(aic::TurnRole::Notice,
+-                 tr("AI chat is not configured. Open **Settings → LLM Config** and add an API key or pick the "
+-                    "Fincept provider."),
++                 tr("AI chat is not configured. Open **Settings → LLM Config** and add a provider: a local "
++                    "OpenAI-compatible server such as Ollama, or a cloud provider with your own API key."),
+                  aic::NoticeKind::Setup);
+         return;
+     }
+diff --git a/fincept-qt/src/screens/alpha_arena/AlphaArenaScreen.cpp b/fincept-qt/src/screens/alpha_arena/AlphaArenaScreen.cpp
+index 9d176b8..9a8d284 100644
+--- a/fincept-qt/src/screens/alpha_arena/AlphaArenaScreen.cpp
++++ b/fincept-qt/src/screens/alpha_arena/AlphaArenaScreen.cpp
+@@ -270,8 +270,8 @@ void AlphaArenaScreen::refresh_start_page() {
+     QString note;
+     ui::EmptyState::Tone tone = ui::EmptyState::Tone::Info;
+     if (!keyed) {
+-        note = tr("No provider key yet — Fincept LLM (uses credits) and local Ollama work without one; add keys in "
+-                  "Settings > LLM Configuration");
++        // FOSSberg: Fincept LLM is not offered as a competitor (ProviderCatalog::known_providers).
++        note = tr("No provider key yet — local Ollama works without one; add keys in Settings > LLM Configuration");
+         tone = ui::EmptyState::Tone::Warning;
+     } else {
+         note = tr("Ready: %1").arg(ready.join(QStringLiteral(", ")));
+diff --git a/fincept-qt/src/screens/alpha_arena/NewCompetitionWizard.cpp b/fincept-qt/src/screens/alpha_arena/NewCompetitionWizard.cpp
+index 3345a47..5c11248 100644
+--- a/fincept-qt/src/screens/alpha_arena/NewCompetitionWizard.cpp
++++ b/fincept-qt/src/screens/alpha_arena/NewCompetitionWizard.cpp
+@@ -123,8 +123,8 @@ void NewCompetitionWizard::build_step1() {
+     model_hint_ = new QLabel(tr("Pick a provider on the left, then check its models — selections "
+                                 "from several providers combine. A greyed entry says what it needs (hover for "
+                                 "details): an API key in Settings > LLM Configuration, or for an agent harness "
+-                                "an API-key sign-in or your OK (click the row). Ollama and Fincept work without "
+-                                "a key."));
++                                "an API-key sign-in or your OK (click the row). Ollama works without "
++                                "a key.")); // FOSSberg: Fincept LLM is not offered (no preferred vendor)
+     model_hint_->setWordWrap(true);
+     model_hint_->setStyleSheet(QString("color:%1;").arg(TEXT_TERTIARY()));
+     v->addWidget(model_hint_);
+diff --git a/fincept-qt/src/screens/dashboard/widgets/AiQuickAskWidget.cpp b/fincept-qt/src/screens/dashboard/widgets/AiQuickAskWidget.cpp
+index 3d82797..5c25f9c 100644
+--- a/fincept-qt/src/screens/dashboard/widgets/AiQuickAskWidget.cpp
++++ b/fincept-qt/src/screens/dashboard/widgets/AiQuickAskWidget.cpp
+@@ -361,8 +361,9 @@ void AiQuickAskWidget::update_answer_view() {
+         spec.glyph = QStringLiteral("⚙"); // ⚙
+         spec.glyph_tone = ui::EmptyState::Tone::Warning;
+         spec.title = tr("No AI model configured");
+-        spec.message = tr("Add a provider and its API key — or choose the Fincept provider — in Settings > LLM "
+-                          "Configuration, then ask your question here.");
++        // FOSSberg: there is no Fincept provider to choose (no preferred vendor).
++        spec.message = tr("Add a provider in Settings > LLM Configuration — a local OpenAI-compatible server such as "
++                          "Ollama, or a cloud provider with your own API key — then ask your question here.");
+         spec.primary = tr("OPEN SETTINGS > LLM CONFIGURATION");
+     } else {
+         spec.glyph = QStringLiteral("✦"); // ✦
+@@ -430,9 +431,9 @@ void AiQuickAskWidget::update_status_text() {
+ }
+ 
+ void AiQuickAskWidget::render_not_configured() {
++    // FOSSberg: there is no Fincept provider to choose (no preferred vendor).
+     answer_->setPlainText(tr("No AI model is configured yet.\n\n"
+-                             "Open Settings › LLM Configuration to add a provider and its API key "
+-                             "(or choose the Fincept provider), then ask again."));
++                             "Open Settings › LLM Configuration to add a provider, then ask again."));
+ }
+ 
+ void AiQuickAskWidget::render_failure() {
+diff --git a/fincept-qt/src/screens/settings/LlmConfigSection_Harness.cpp b/fincept-qt/src/screens/settings/LlmConfigSection_Harness.cpp
+index 7699519..316e587 100644
+--- a/fincept-qt/src/screens/settings/LlmConfigSection_Harness.cpp
++++ b/fincept-qt/src/screens/settings/LlmConfigSection_Harness.cpp
+@@ -294,9 +294,10 @@ class LtaTerminalAiTab : public QWidget {
+         rb_fallback_->setText(lta_tr("Fall back automatically"));
+         rb_ask_->setText(lta_tr("Ask me"));
+         rb_fail_->setText(lta_tr("Fail"));
++        // FOSSberg: a route no longer ends with Fincept LLM (ModelRouter::route).
+         behaviour_hint_->setText(lta_tr("Signed out, rate limited, not installed or no answer in time — before anything "
+-                                        "was shown, the next model of the feature's route answers once. A fallback to "
+-                                        "Fincept LLM spends credits and is always announced."));
++                                        "was shown, the next model of the feature's route answers once. A fallback is "
++                                        "always announced."));
+         features_title_->setText(lta_tr("FEATURES"));
+         features_hint_->setText(lta_tr("What answers each AI feature now (an explicit choice made with a feature's model "
+                                        "badge wins). Features that send your financial data use a harness "
+@@ -354,8 +355,10 @@ class LtaTerminalAiTab : public QWidget {
+         spec.glyph = QStringLiteral("⌁");
+         spec.glyph_tone = ui::EmptyState::Tone::Info;
+         spec.title = lta_tr("No agent harness on this computer");
++        // FOSSberg: Fincept LLM is not a provider; without a harness, the user's API provider answers.
+         spec.message = lta_tr("Install Claude Code or Codex and give it an API key: it then answers AI Chat, Quick Chat "
+-                              "and Quick Ask directly, billed to your own key. Until then Fincept LLM answers.");
++                              "and Quick Ask directly, billed to your own key. Until then, the API provider you "
++                              "configure answers.");
+         for (const auto& h : rows) {
+             const lta_h::IHarnessAdapter* a = reg.adapter(h.id);
+             if (!a || !a->descriptor().caps.chat)
+diff --git a/fincept-qt/src/screens/settings/LlmConfigSection_Providers.cpp b/fincept-qt/src/screens/settings/LlmConfigSection_Providers.cpp
+index 685a468..e89aa09 100644
+--- a/fincept-qt/src/screens/settings/LlmConfigSection_Providers.cpp
++++ b/fincept-qt/src/screens/settings/LlmConfigSection_Providers.cpp
+@@ -510,10 +510,11 @@ void LlmConfigSection::load_providers() {
+ 
+     // Max Tokens applies to the provider LlmService actually uses: the active
+     // row, else the first row, else the built-in Fincept default.
++    // FOSSberg: with no row there is no provider, not a built-in Fincept default.
+     QString effective_provider = active_provider;
+     if (effective_provider.isEmpty())
+         effective_provider = (result.is_ok() && !result.value().isEmpty()) ? result.value().first().provider
+-                                                                          : QStringLiteral("fincept");
++                                                                          : QString();
+     const bool fincept_active = effective_provider.compare(QLatin1String("fincept"), Qt::CaseInsensitive) == 0;
+     const int tokens_max = fincept_active ? ai_chat::ModelCatalog::kFinceptMaxOutputTokens : kLlmProvidersTokensMax;
+     tokens_spin_->setMaximum(tokens_max);
+diff --git a/fincept-qt/src/services/llm/LlmService.cpp b/fincept-qt/src/services/llm/LlmService.cpp
+index e6187cc..39a58cc 100644
+--- a/fincept-qt/src/services/llm/LlmService.cpp
++++ b/fincept-qt/src/services/llm/LlmService.cpp
+@@ -320,13 +320,10 @@ void LlmService::ensure_config() const {
+         }
+     }
+ 
+-    // Nothing configured — default to Fincept with the session key.
+-    if (provider_.isEmpty()) {
+-        provider_ = "fincept";
+-        model_ = "MiniMax-M2.7";
+-        base_url_ = {};
+-        LOG_INFO(kLlmSvcTag, "No LLM provider configured — using Fincept default");
+-    }
++    // FOSSberg: nothing configured stays nothing configured. Upstream fell back to
++    // Fincept's LLM service here; there is no default provider (no preferred vendor).
++    if (provider_.isEmpty())
++        LOG_INFO(kLlmSvcTag, "No LLM provider configured");
+ 
+     // Fincept key resolves via AuthManager (live session → encrypted
+     // SecureStorage). The legacy plaintext settings row is no longer read (CR-08).
+@@ -523,11 +520,17 @@ void LlmService::stamp_route(LlmResponse& resp, const ModelChoice& choice, const
+ 
+ QString LlmService::active_provider() const {
+     // What answers AI Chat now: the first choice of its route.
+-    return ModelRouter::instance().resolve(QString::fromLatin1(kFeatureAiChat)).provider_id();
++    const ModelChoice c = ModelRouter::instance().resolve(QString::fromLatin1(kFeatureAiChat));
++    return c.is_fincept() ? QString() : c.provider_id(); // FOSSberg: see active_model()
+ }
+ 
+ QString LlmService::active_model() const {
+     const ModelChoice c = ModelRouter::instance().resolve(QString::fromLatin1(kFeatureAiChat));
++    // FOSSberg: a route to Fincept LLM means that no model is configured
++    // (ModelRouter::route), so nothing answers: no provider, no model. A chat
++    // session started before the user adds one is not labelled with Fincept's.
++    if (c.is_fincept())
++        return {};
+     if (!c.model.isEmpty() || c.is_harness())
+         return c.model; // a harness without a model = the CLI's default
+     QMutexLocker lock(&mutex_);
+@@ -575,6 +578,10 @@ bool LlmService::is_configured() const {
+     // A route always ends with Fincept LLM, so something can answer; only a
+     // blocked provider chosen explicitly is "not configured".
+     const ModelChoice c = ModelRouter::instance().resolve(QString::fromLatin1(kFeatureAiChat));
++    // FOSSberg: a route to Fincept LLM is the placeholder of no model configured
++    // (ModelRouter::route): every surface then says so and points to the settings.
++    if (c.is_fincept())
++        return false;
+     if (c.kind != ModelChoice::Kind::Api)
+         return true;
+     QMutexLocker lock(&mutex_);
+@@ -701,6 +708,15 @@ LlmResponse LlmService::do_request(const QString& user_message, const std::vecto
+ 
+     LlmResponse resp;
+ 
++    // FOSSberg: Fincept's LLM service is not a provider (no preferred vendor). Its
++    // route, the placeholder of no model configured or a Fincept row an older
++    // database holds, sends nothing. The streaming path comes here for it too. The
++    // error is the one AI Quick Ask and the Report Builder recognise as "no model".
++    if (provider_ == "fincept") {
++        resp.error = "No LLM provider configured";
++        return resp;
++    }
++
+     if (ProviderCatalog::is_blocked(provider_, base_url_)) {
+         resp.error = "AtlasCloud has been banned by Fincept and cannot be used.";
+         return resp;
+diff --git a/fincept-qt/src/services/llm/ModelRouter_Live.cpp b/fincept-qt/src/services/llm/ModelRouter_Live.cpp
+index cdf694b..5ea9ca0 100644
+--- a/fincept-qt/src/services/llm/ModelRouter_Live.cpp
++++ b/fincept-qt/src/services/llm/ModelRouter_Live.cpp
+@@ -308,7 +308,18 @@ std::optional<RouterHarness> ModelRouter::current_harness(const QString& harness
+ }
+ 
+ RouteResult ModelRouter::route(const QString& feature, const QString& context_id) const {
+-    return resolve_with(state(), feature, context_id);
++    RouteResult r = resolve_with(state(), feature, context_id);
++    // FOSSberg: Fincept's LLM service is not a provider (no preferred vendor) and
++    // answers nothing. The rule ends every chain with it (one entry at most), and
++    // picks it for a Fincept profile an older database holds: dropped here, unless
++    // it is all there is. Then it stays as the placeholder of a feature with no
++    // model, so the chain is never empty: LlmService::is_configured() is false for
++    // it and LlmService sends nothing for it.
++    if (r.chain.size() > 1)
++        r.chain.removeIf([](const ModelChoice& c) { return c.is_fincept(); });
++    else if (!r.chain.isEmpty() && r.chain.constFirst().is_fincept())
++        r.chain.first().label = QStringLiteral("No model");
++    return r;
+ }
+ 
+ QVector<ModelChoice> ModelRouter::resolve_chain(const QString& feature, const QString& context_id) const {
+diff --git a/fincept-qt/src/services/llm/ProviderCatalog.cpp b/fincept-qt/src/services/llm/ProviderCatalog.cpp
+index 505f777..a266240 100644
+--- a/fincept-qt/src/services/llm/ProviderCatalog.cpp
++++ b/fincept-qt/src/services/llm/ProviderCatalog.cpp
+@@ -12,9 +12,11 @@
+ namespace fincept::ai_chat {
+ 
+ const QStringList& ProviderCatalog::known_providers() {
++    // FOSSberg: Fincept's LLM service ("fincept") is not offered as a provider (no
++    // preferred vendor); its metadata below stays for rows an older database holds.
+     static const QStringList kProviders = {"openai",     "anthropic", "gemini",       "groq",    "deepseek",
+                                            "openrouter", "minimax",   "kimi",         "ollama",  "xai",
+-                                           "fincept",    "astraflow", "astraflow_cn", "aihubmix"};
++                                           "astraflow",  "astraflow_cn", "aihubmix"};
+     return kProviders;
+ }
+ 
+diff --git a/fincept-qt/src/services/report_builder/ReportAiLlmBackend.cpp b/fincept-qt/src/services/report_builder/ReportAiLlmBackend.cpp
+index 8e49ee3..1685bd7 100644
+--- a/fincept-qt/src/services/report_builder/ReportAiLlmBackend.cpp
++++ b/fincept-qt/src/services/report_builder/ReportAiLlmBackend.cpp
+@@ -91,12 +91,9 @@ AiModelInfo ReportAiLlmBackend::model_info() const {
+     if (info.label.isEmpty())
+         info.label = c.is_fincept() ? QStringLiteral("Fincept LLM") : c.provider_id();
+     if (c.is_fincept()) {
+-        info.cost_note = ralb_tr("Fincept LLM — uses your Fincept credits");
+-        if (!auth::AuthManager::instance().is_authenticated()) {
+-            info.needs_setup = true;
+-            info.setup_reason =
+-                ralb_tr("Sign in to Fincept, or set up your own model in Settings › LLM Configuration.");
+-        }
++        // FOSSberg: Fincept LLM is not a provider. This route means that no model is
++        // configured (ModelRouter::route): the panel asks for one, with a settings link.
++        info.needs_setup = true;
+     } else {
+         info.cost_note = ai_chat::ModelRouter::billing_note(c);
+     }
+diff --git a/fincept-qt/src/storage/sqlite/migrations/v002_llm_chat.cpp b/fincept-qt/src/storage/sqlite/migrations/v002_llm_chat.cpp
+index 160f93e..ebbdfaa 100644
+--- a/fincept-qt/src/storage/sqlite/migrations/v002_llm_chat.cpp
++++ b/fincept-qt/src/storage/sqlite/migrations/v002_llm_chat.cpp
+@@ -30,9 +30,8 @@ Result<void> apply_v002(QSqlDatabase& db) {
+     if (r.is_err())
+         return r;
+ 
+-    // Insert default Fincept LLM
+-    sql(db, "INSERT OR IGNORE INTO llm_configs (provider, api_key, base_url, model, is_active) "
+-            "VALUES ('fincept', '', 'https://api.fincept.in/research/llm', 'fincept-llm', 1)");
++    // FOSSberg: no provider by default (no preferred vendor). Upstream inserted
++    // Fincept's LLM service here as the active provider; the user adds their own.
+ 
+     // ── LLM Global Settings (singleton row) ──────────────────────────────────
+     r = sql(db, "CREATE TABLE IF NOT EXISTS llm_global_settings ("
+diff --git a/fincept-qt/src/ui/widgets/ModelBadge.cpp b/fincept-qt/src/ui/widgets/ModelBadge.cpp
+index 1b1faae..675418a 100644
+--- a/fincept-qt/src/ui/widgets/ModelBadge.cpp
++++ b/fincept-qt/src/ui/widgets/ModelBadge.cpp
+@@ -139,8 +139,9 @@ void ModelBadge::refresh() {
+     const QString billing = mb_ai::ModelRouter::billing_note(c);
+     if (!billing.isEmpty())
+         tip << billing;
+-    else if (c.is_fincept())
+-        tip << tr("Fincept LLM uses your Fincept credits.");
++    else if (c.is_fincept()) // FOSSberg: no model configured (ModelRouter::route)
++        tip << tr("Add a provider in Settings › LLM Configuration: a local OpenAI-compatible server such as "
++                  "Ollama, or a cloud provider with your own API key.");
+     if (!skipped.isEmpty())
+         tip << tr("Not used: %1").arg(skipped);
+     tip << tr("Click to choose the model for this feature.");
+@@ -269,7 +270,10 @@ void ModelBadge::open_picker() {
+     if (!context_id_.isEmpty())
+         auto_state.assignments.remove(mb_ai::ModelRouter::assignment_key(feature_, {}));
+     const mb_ai::RouteResult auto_route = mb_ai::ModelRouter::resolve_with(auto_state, feature_, context_id_);
+-    const QString auto_label = auto_route.chain.isEmpty() ? tr("Fincept LLM") : auto_route.chain.constFirst().label;
++    // FOSSberg: Fincept LLM answers nothing (ModelRouter::route): Auto is the first other model.
++    const auto auto_first = std::find_if(auto_route.chain.cbegin(), auto_route.chain.cend(),
++                                         [](const mb_ai::ModelChoice& c) { return !c.is_fincept(); });
++    const QString auto_label = auto_first == auto_route.chain.cend() ? tr("No model") : auto_first->label;
+ 
+     auto* menu = new QMenu(this);
+     menu->setAttribute(Qt::WA_DeleteOnClose);
+@@ -290,8 +294,8 @@ void ModelBadge::open_picker() {
+     QAction* auto_action = menu->addAction(literal_ampersands(tr("Auto — %1").arg(auto_label)));
+     auto_action->setCheckable(true);
+     auto_action->setChecked(current_pid.isEmpty());
+-    auto_action->setToolTip(tr("The terminal's rule: your choice → your connected harness → your API provider → "
+-                               "Fincept LLM."));
++    // FOSSberg: the rule no longer ends with Fincept LLM (ModelRouter::route).
++    auto_action->setToolTip(tr("The terminal's rule: your choice → your connected harness → your API provider."));
+     connect(auto_action, &QAction::triggered, this, [self, feature, context]() {
+         mb_ai::ModelRouter::instance().clear_choice(feature, context);
+         if (self)
+@@ -443,17 +447,7 @@ void ModelBadge::open_picker() {
+         c.label = row.model.isEmpty() ? provider_name : provider_name + QStringLiteral(" · ") + row.model;
+         connect(a, &QAction::triggered, this, [pick, c]() { pick(c); });
+     }
+-    {
+-        QAction* a = menu->addAction(tr("Fincept LLM (uses credits)"));
+-        a->setCheckable(true);
+-        a->setChecked(current_key.startsWith(QLatin1String("fincept|")));
+-        mb_ai::ModelChoice c;
+-        c.kind = mb_ai::ModelChoice::Kind::Fincept;
+-        c.provider = QStringLiteral("fincept");
+-        c.label = QStringLiteral("Fincept LLM");
+-        c.vendor = QStringLiteral("Fincept");
+-        connect(a, &QAction::triggered, this, [pick, c]() { pick(c); });
+-    }
++    // FOSSberg: Fincept's LLM service is not offered as a model (no preferred vendor).
+     menu->addSeparator();
+     connect(menu->addAction(tr("Model settings…")), &QAction::triggered, this, []() { open_llm_settings(); });
+     menu->popup(mapToGlobal(QPoint(0, height())));
