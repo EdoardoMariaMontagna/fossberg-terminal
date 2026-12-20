@@ -1,0 +1,211 @@
+Description: Make no request to Fincept's API unless an operator configures one. The defaults of api/base_url and api/cloud_base_url are now empty, meaning "not configured"; an operator who sets them, for example in the system-wide settings store, gets the old plumbing back. While the base address is empty, HttpClient refuses every API path at once, before any lookup or connection, with the error "No API server is configured; nothing was sent" and one debug line; absolute third-party URLs and the rule of sending credentials only to the API host are unchanged. The background /health probe does not run: ConnectivityService answers with a reading marked "configured": false, the dashboard status bar leaves out its API and latency readings and reads READY, and the connection tile drops its API row. The two automatic requests that need no account, the daily symbol-master sync and the backend symbol search behind every search box, are switched off, so the sync asks nothing and searches use the local index and Yahoo instead of calling themselves offline.
+Serves: Freedom Policy rules 7 (no unrequested connections) and 9 (no centre); roadmap phase 2, patch 4a
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+
+diff --git a/fincept-qt/src/core/config/AppConfig.cpp b/fincept-qt/src/core/config/AppConfig.cpp
+index fd72bc0..6b18bbf 100644
+--- a/fincept-qt/src/core/config/AppConfig.cpp
++++ b/fincept-qt/src/core/config/AppConfig.cpp
+@@ -54,12 +54,16 @@ void AppConfig::remove(const QString& key) {
+         LOG_INFO("Settings", logf("Setting removed", {{"key", key}}));
+ }
+ 
++// FOSSberg: no API server by default. Empty means "not configured": nothing is
++// sent to an API until an operator sets api/base_url (and api/cloud_base_url),
++// for example in the system-wide settings store. HttpClient refuses API paths
++// while it is empty (http_is_sendable_url).
+ QString AppConfig::api_base_url() const {
+-    return settings_.value("api/base_url", "https://api.fincept.in").toString();
++    return settings_.value("api/base_url").toString();
+ }
+ 
+ QString AppConfig::cloud_base_url() const {
+-    return settings_.value("api/cloud_base_url", "https://api.fincept.in/v1").toString();
++    return settings_.value("api/cloud_base_url").toString();
+ }
+ 
+ bool AppConfig::dark_mode() const {
+diff --git a/fincept-qt/src/network/http/HttpClient.cpp b/fincept-qt/src/network/http/HttpClient.cpp
+index 5466f57..07d469a 100644
+--- a/fincept-qt/src/network/http/HttpClient.cpp
++++ b/fincept-qt/src/network/http/HttpClient.cpp
+@@ -67,6 +67,14 @@ bool http_is_absolute_url(const QString& url) {
+            url.startsWith(QLatin1String("https://"), Qt::CaseInsensitive);
+ }
+ 
++// FOSSberg: no API server is configured by default (AppConfig::api_base_url() stays
++// empty until an operator sets api/base_url), and then an API path has nothing to
++// be resolved against. http_is_sendable_url() refuses it before anything is looked
++// up or sent, and http_reject_bad_url(), which every caller runs next on the same
++// thread, says why. The first flag mirrors set_base_url().
++bool http_api_server_configured = false;
++thread_local bool http_refused_for_no_api_server = false;
++
+ /// A request is only well-formed if it is an absolute http(s) URL or a Fincept
+ /// API path ("/user/login"). build_request() resolves a relative path against the
+ /// Fincept base URL and attaches the user's X-API-Key / X-Session-Token to it, so
+@@ -74,13 +82,24 @@ bool http_is_absolute_url(const QString& url) {
+ /// without "https://") must NOT fall into that branch — it would POST the
+ /// webhook payload plus the user's Fincept credentials to the Fincept backend.
+ bool http_is_sendable_url(const QString& url) {
+-    return http_is_absolute_url(url) || url.startsWith(QLatin1Char('/'));
++    // FOSSberg: an API path only with an API server (see above).
++    http_refused_for_no_api_server = url.startsWith(QLatin1Char('/')) && !http_api_server_configured;
++    return http_is_absolute_url(url) || (url.startsWith(QLatin1Char('/')) && http_api_server_configured);
+ }
+ 
+ /// Deliver a "bad URL" failure through the same async callback path as a real
+ /// reply (queued, never re-entrant into the caller). Nothing about the URL is
+ /// echoed: it may be a webhook secret.
+ void http_reject_bad_url(const QObject* receiver, HttpClient::JsonCallback callback) {
++    // FOSSberg: an API path with no API server configured is the default, not a
++    // caller's mistake: a debug line, and an error that says nothing was sent.
++    if (http_refused_for_no_api_server) {
++        LOG_DEBUG("HTTP", "API path not sent: no API server is configured (api/base_url)");
++        QTimer::singleShot(0, receiver, [cb = std::move(callback)]() {
++            cb(Result<QJsonDocument>::err("No API server is configured; nothing was sent"));
++        });
++        return;
++    }
+     LOG_WARN("HTTP", "Rejected request: URL must be absolute http(s):// or an API path starting with '/'");
+     QTimer::singleShot(0, receiver, [cb = std::move(callback)]() {
+         cb(Result<QJsonDocument>::err("Invalid URL: expected http:// or https:// (or an API path starting with '/')"));
+@@ -999,6 +1018,7 @@ void HttpClient::clear_session_token() {
+ 
+ void HttpClient::set_base_url(const QString& base) {
+     base_url_ = base;
++    http_api_server_configured = !base.isEmpty(); // FOSSberg: see http_is_sendable_url()
+ }
+ 
+ } // namespace fincept
+diff --git a/fincept-qt/src/screens/dashboard/DashboardStatusBar.cpp b/fincept-qt/src/screens/dashboard/DashboardStatusBar.cpp
+index 64bd0fb..900493b 100644
+--- a/fincept-qt/src/screens/dashboard/DashboardStatusBar.cpp
++++ b/fincept-qt/src/screens/dashboard/DashboardStatusBar.cpp
+@@ -1,6 +1,7 @@
+ #include "screens/dashboard/DashboardStatusBar.h"
+ #include "screens/dashboard/DashboardPaint.h"
+ 
++#include "core/config/AppConfig.h"
+ #include "core/market/MarketProfile.h"
+ #include "datahub/DataHub.h"
+ #include "screens/action_center/PendingOrdersBadge.h"
+@@ -163,6 +164,19 @@ DashboardStatusBar::DashboardStatusBar(QWidget* parent) : QWidget(parent) {
+     latency_label_->setObjectName("dsLatency");
+     latency_label_->setProperty("tone", QStringLiteral("dim"));
+     rl->addWidget(latency_label_);
++    // FOSSberg: no API server is configured by default (api/base_url), so there is
++    // no API health to show and nothing is probed (hub_subscribe()). The API group,
++    // the latency reading and the separator in front of it are left out, and the
++    // bar reads READY instead of CHECKING.
++    if (AppConfig::instance().api_base_url().isEmpty()) {
++        api_state_ = 1;
++        const QVector<QWidget*> api_group = left_groups_.takeLast(); // the last group above
++        for (QWidget* w : api_group)
++            w->hide();
++        latency_label_->hide();
++        if (QLayoutItem* sep = rl->itemAt(rl->indexOf(latency_label_) - 1); sep && sep->widget())
++            sep->widget()->hide();
++    }
+ 
+     rl->addWidget(make_sep());
+     ready_lbl_ = make_lbl(QString::fromUtf8("● ") + tr("READY"), "dsReady");
+@@ -325,6 +339,8 @@ void DashboardStatusBar::hideEvent(QHideEvent* event) {
+ void DashboardStatusBar::hub_subscribe() {
+     if (hub_active_)
+         return;
++    if (AppConfig::instance().api_base_url().isEmpty())
++        return; // FOSSberg: no API server configured, nothing to probe (see the constructor)
+     auto& svc = services::ConnectivityService::instance();
+     svc.ensure_registered_with_hub();
+     // subscribe() hands back the cached reading when it is still fresh and
+diff --git a/fincept-qt/src/screens/dashboard/widgets/ConnectionHealthWidget.cpp b/fincept-qt/src/screens/dashboard/widgets/ConnectionHealthWidget.cpp
+index 17f2a70..ca24897 100644
+--- a/fincept-qt/src/screens/dashboard/widgets/ConnectionHealthWidget.cpp
++++ b/fincept-qt/src/screens/dashboard/widgets/ConnectionHealthWidget.cpp
+@@ -185,6 +185,10 @@ void ConnectionHealthWidget::request_render() {
+ // ── Rows ────────────────────────────────────────────────────────────────────
+ 
+ void ConnectionHealthWidget::append_api_row(QVector<Row>& rows) const {
++    // FOSSberg: no API server is configured (the default) and nothing was probed
++    // (ConnectivityService says so in its reading): there is no API row to show.
++    if (!last_health_.value("configured").toBool(true))
++        return;
+     Row r;
+     r.source = tr("FINCEPT API");
+     if (last_health_.isEmpty()) {
+diff --git a/fincept-qt/src/services/connectivity/ConnectivityService.cpp b/fincept-qt/src/services/connectivity/ConnectivityService.cpp
+index 3887307..f843468 100644
+--- a/fincept-qt/src/services/connectivity/ConnectivityService.cpp
++++ b/fincept-qt/src/services/connectivity/ConnectivityService.cpp
+@@ -80,6 +80,25 @@ void ConnectivityService::refresh(const QStringList& topics) {
+ void ConnectivityService::probe() {
+     if (probe_in_flight_)
+         return; // a manual request() raced the scheduler — one probe is enough
++    // FOSSberg: no API server is configured by default (api/base_url), so there is
++    // nothing to probe. Answer at once, without a request, with a reading that says
++    // so ("configured": false): the hub gets its answer, and the status bar and the
++    // connection tile show no API state rather than OFFLINE.
++    if (AppConfig::instance().api_base_url().isEmpty()) {
++        LOG_DEBUG(csd::kConnectivityServiceTag, "No API server is configured — nothing to probe");
++        const QJsonObject unconfigured{
++            {"ok", false},
++            {"configured", false},
++            {"latency_ms", -1},
++            {"http_status", 0},
++            {"error", QString()},
++            {"checked_at_ms", QDateTime::currentMSecsSinceEpoch()},
++            {"endpoint", QString()},
++        };
++        fincept::datahub::DataHub::instance().publish(health_topic(), QVariant::fromValue(unconfigured),
++                                                      std::chrono::hours(1));
++        return;
++    }
+     if (!nam_)
+         nam_ = new QNetworkAccessManager(this);
+ 
+diff --git a/fincept-qt/src/services/connectivity/ConnectivityService.h b/fincept-qt/src/services/connectivity/ConnectivityService.h
+index 839df53..02de69e 100644
+--- a/fincept-qt/src/services/connectivity/ConnectivityService.h
++++ b/fincept-qt/src/services/connectivity/ConnectivityService.h
+@@ -9,6 +9,9 @@
+ //     "error":         string  — short failure reason, empty when ok
+ //     "checked_at_ms": int64   — wall clock (ms since epoch) of the probe
+ //     "endpoint":      string  — host that was probed (no path / query)
++//     "configured":    bool    — FOSSberg: false when no API server is configured
++//                                (api/base_url empty, the default) and nothing was
++//                                probed; absent otherwise
+ //   }
+ //
+ // A failed probe is published as a value (ok=false), not via publish_error():
+diff --git a/fincept-qt/src/services/instruments/InstrumentResolverSources.cpp b/fincept-qt/src/services/instruments/InstrumentResolverSources.cpp
+index a3ce1ff..cb4e798 100644
+--- a/fincept-qt/src/services/instruments/InstrumentResolverSources.cpp
++++ b/fincept-qt/src/services/instruments/InstrumentResolverSources.cpp
+@@ -89,6 +89,11 @@ ResolverSources isrs_production_sources() {
+     s.backend_search = [](const QString& query, int limit, QObject* context, ResolverSources::RemoteDone done) {
+         isrs_backend().search(query, limit, context, std::move(done));
+     };
++    // FOSSberg: the backend search is the API server's, and none is configured by
++    // default (api/base_url). Without it the resolver searches the local index and
++    // Yahoo, instead of calling every search "offline" for want of a server.
++    if (AppConfig::instance().api_base_url().isEmpty())
++        s.backend_search = nullptr;
+ 
+     s.yahoo_search = [](const QString& query, int limit, QObject* context, ResolverSources::RemoteDone done) {
+         QPointer<QObject> ctx(context);
+@@ -214,6 +219,12 @@ InstrumentSync& InstrumentSync::instance() {
+             InstrumentIndex::instance().apply_master_delta(delta, context, std::move(done));
+         };
+         ops.start_index = []() { InstrumentIndex::instance().start(); };
++        // FOSSberg: the symbol master comes from the API server, and none is configured
++        // by default (api/base_url). Without a transport the sync turns itself off at its
++        // first run, with one INFO line ("no transport"), and asks nothing; the local
++        // index still starts.
++        if (AppConfig::instance().api_base_url().isEmpty())
++            ops.get = nullptr;
+         auto* sync = new InstrumentSync(std::move(ops));
+         if (QCoreApplication* app = QCoreApplication::instance(); app && sync->thread() != app->thread())
+             sync->moveToThread(app->thread());
