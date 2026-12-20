@@ -1,0 +1,321 @@
+Description: Remove every offer of Fincept's paid plans, credits and checkout, and every promotion of its proprietary Enterprise edition. The terminal is free software with a local identity: there is no plan to upgrade, no credit balance and nothing to buy. Plans & Pricing and its checkout are never shown, however they are asked for, and neither they nor the Enterprise dialog are offered to the palette, the search box or agents any more. The toolbar loses its credit balance, plan badge and ENTERPRISE button, with their separators and overflow entries, and the Help menu its Plans & Pricing entry. The Enterprise dialog and its reminder never appear, and neither do the Enterprise link in the status bar, the dashboard strip, the showcase on the set-up screen, the panel and strip on the lock screen, the panels, cards and links on About, Contact, Settings, the Launchpad, the sign-in screen and the AI chat, the upgrade offer in Profile ▸ Billing, or the "Two editions" step of the welcome tour. As the local identity has no credit balance, no view is refused for want of credits or sends the user to Plans & Pricing. Surfaces drawn from the server's plan table already stay hidden, because the local identity never receives one. The promotions are hidden at the narrowest seams, mostly in EnterprisePromo, the one module through which the terminal makes them, rather than deleted, so that the patch is easy to carry from release to release.
+Serves: Freedom Policy rule 8 (no preferred vendor); roadmap phase 2, patch 4c
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+
+diff --git a/fincept-qt/src/app/WindowFrame_Auth.cpp b/fincept-qt/src/app/WindowFrame_Auth.cpp
+index 5442d62..43dfe59 100644
+--- a/fincept-qt/src/app/WindowFrame_Auth.cpp
++++ b/fincept-qt/src/app/WindowFrame_Auth.cpp
+@@ -332,9 +332,8 @@ void WindowFrame::show_forgot_password() {
+     enter_auth_stack(2);
+ }
+ void WindowFrame::show_pricing() {
+-    if (locked_)
+-        return;
+-    enter_auth_stack(3);
++    // FOSSberg: nothing to buy. Plans & Pricing and its checkout are never
++    // shown, whichever way they are asked for.
+ }
+ 
+ void WindowFrame::leave_pricing() {
+diff --git a/fincept-qt/src/core/actions/builtin_actions.cpp b/fincept-qt/src/core/actions/builtin_actions.cpp
+index aaa43bd..6b54ef8 100644
+--- a/fincept-qt/src/core/actions/builtin_actions.cpp
++++ b/fincept-qt/src/core/actions/builtin_actions.cpp
+@@ -1028,6 +1028,12 @@ void register_builtins() {
+         {},
+     });
+ 
++    // FOSSberg: nothing to buy and no proprietary edition to promote, so neither
++    // Plans & Pricing nor the Enterprise dialog is offered to the palette, the
++    // search box or agents.
++    reg.unregister_action(QStringLiteral("billing.plans"));
++    reg.unregister_action(QStringLiteral("help.enterprise"));
++
+     LOG_DEBUG(kBuiltinTag, QString("Registered %1 builtin actions").arg(ActionRegistry::instance().size()));
+ }
+ 
+diff --git a/fincept-qt/src/screens/about/AboutScreen.cpp b/fincept-qt/src/screens/about/AboutScreen.cpp
+index 3504157..8690c46 100644
+--- a/fincept-qt/src/screens/about/AboutScreen.cpp
++++ b/fincept-qt/src/screens/about/AboutScreen.cpp
+@@ -311,6 +311,9 @@ AboutScreen::AboutScreen(QWidget* parent) : QWidget(parent) {
+             pvl->addWidget(foot);
+ 
+             rl->addWidget(panel, 1);
++            // FOSSberg: no promotion of Fincept's proprietary edition: the panel
++            // stays hidden and the licence panel takes the whole row.
++            panel->hide();
+         }
+ 
+         vl->addWidget(row);
+@@ -464,6 +467,9 @@ AboutScreen::AboutScreen(QWidget* parent) : QWidget(parent) {
+             connect(btn, &QPushButton::clicked, this, [url]() { QDesktopServices::openUrl(QUrl(url)); });
+             grid->addWidget(btn, i / 3, i % 3);
+             resource_btns_.append(btn);
++            // FOSSberg: no link to Fincept's proprietary edition.
++            if (url.startsWith(ui::enterprise::site_url()))
++                btn->hide();
+         }
+ 
+         pvl->addWidget(body);
+diff --git a/fincept-qt/src/screens/ai_chat/AiChatScreen_Messaging.cpp b/fincept-qt/src/screens/ai_chat/AiChatScreen_Messaging.cpp
+index 63ca4ca..74cba47 100644
+--- a/fincept-qt/src/screens/ai_chat/AiChatScreen_Messaging.cpp
++++ b/fincept-qt/src/screens/ai_chat/AiChatScreen_Messaging.cpp
+@@ -80,13 +80,9 @@ void AiChatScreen::on_send() {
+         return;
+     if (!ai_chat::LlmService::instance().is_configured()) {
+         show_start_page(false);
+-        // Notices render Markdown; links open only when safe (http / https).
+-        const QString ent_url = ui::enterprise::url_with_ref(ui::enterprise::site_url(), QStringLiteral("ai"));
++        // FOSSberg: the notice no longer goes on to promote Fincept's proprietary edition.
+         add_notice(aichat::NoticeKind::Setup,
+-                   tr("No LLM provider configured. Go to Settings > LLM Configuration to set up a provider.") +
+-                       QStringLiteral("\n\n") + tr("Or use Fincept Terminal Enterprise — AI credits included.") +
+-                       QStringLiteral(" [") + tr("See Enterprise ↗") + QStringLiteral("](") + ent_url +
+-                       QStringLiteral(")"));
++                   tr("No LLM provider configured. Go to Settings > LLM Configuration to set up a provider."));
+         return;
+     }
+     if (active_session_id_.isEmpty())
+diff --git a/fincept-qt/src/screens/ai_chat/AiChatStartPage.cpp b/fincept-qt/src/screens/ai_chat/AiChatStartPage.cpp
+index 8a525f3..4af4d8b 100644
+--- a/fincept-qt/src/screens/ai_chat/AiChatStartPage.cpp
++++ b/fincept-qt/src/screens/ai_chat/AiChatStartPage.cpp
+@@ -229,6 +229,10 @@ void AicStartPage::build() {
+     ent_ = ui::enterprise::make_mention_label(body_);
+     ent_->setWordWrap(true);
+     bl->addWidget(ent_);
++    // FOSSberg: no promotion of Fincept's proprietary edition: the mention and
++    // its rule stay hidden.
++    rule->hide();
++    ent_->hide();
+     bl->addStretch(1);
+ 
+     scroll_->setWidget(content_);
+diff --git a/fincept-qt/src/screens/auth/LockScreen.cpp b/fincept-qt/src/screens/auth/LockScreen.cpp
+index 4b3c9e9..ea0eef9 100644
+--- a/fincept-qt/src/screens/auth/LockScreen.cpp
++++ b/fincept-qt/src/screens/auth/LockScreen.cpp
+@@ -213,6 +213,13 @@ LockScreen::LockScreen(QWidget* parent) : QWidget(parent) {
+     body->addWidget(promo_panel_, 0, Qt::AlignVCenter);
+     body->addStretch(1);
+ 
++    // FOSSberg: no promotion of Fincept's proprietary edition. Without the two
++    // widgets fit_layout() shows neither, and the PIN card stands alone.
++    delete promo_panel_;
++    promo_panel_ = nullptr;
++    delete promo_strip_;
++    promo_strip_ = nullptr;
++
+     fit_layout(); // 420-520 px card at the default font size, wider with larger fonts
+     // Re-fit after every appearance change has settled — it asks for size
+     // hints and shows / hides widgets, which a theme_changed handler must not.
+diff --git a/fincept-qt/src/screens/info/ContactScreen.cpp b/fincept-qt/src/screens/info/ContactScreen.cpp
+index bd3cbcd..e40e0c6 100644
+--- a/fincept-qt/src/screens/info/ContactScreen.cpp
++++ b/fincept-qt/src/screens/info/ContactScreen.cpp
+@@ -202,6 +202,8 @@ QWidget* ContactScreen::build_page() {
+                                              "For partnerships write to support@fincept.in."),
+                                           enterprise::meeting_url()),
+                         2, 0, 1, 2);
++        // FOSSberg: no promotion of Fincept's proprietary edition: its card stays hidden.
++        grid->itemAtPosition(2, 0)->widget()->hide();
+ 
+         pvl->addWidget(body);
+         vl->addWidget(panel);
+diff --git a/fincept-qt/src/screens/launchpad/OnboardingTour.cpp b/fincept-qt/src/screens/launchpad/OnboardingTour.cpp
+index b49a2e2..53aaa04 100644
+--- a/fincept-qt/src/screens/launchpad/OnboardingTour.cpp
++++ b/fincept-qt/src/screens/launchpad/OnboardingTour.cpp
+@@ -78,7 +78,9 @@ void OnboardingTour::build_ui() {
+     // text so language switches re-apply it. build_step() caches the labels
+     // into step_labels_ in declared order.
+     steps_ = new QStackedWidget(this);
+-    for (int i = 0; i < 5; ++i)
++    // FOSSberg: four steps. The fifth, "Two editions", promoted Fincept's Pro plan
++    // and its proprietary edition; retranslateUi() skips its text.
++    for (int i = 0; i < 4; ++i)
+         steps_->addWidget(build_step({}, {}, {}));
+     step_count_ = steps_->count();
+     root->addWidget(steps_, /*stretch=*/1);
+diff --git a/fincept-qt/src/screens/profile/ProfileScreen.cpp b/fincept-qt/src/screens/profile/ProfileScreen.cpp
+index cf52b0a..cfe9e74 100644
+--- a/fincept-qt/src/screens/profile/ProfileScreen.cpp
++++ b/fincept-qt/src/screens/profile/ProfileScreen.cpp
+@@ -868,6 +868,9 @@ QWidget* ProfileScreen::build_billing() {
+         plan_btn->setObjectName("profilePlanBtn");
+         connect(plan_btn, &QPushButton::clicked, this, [this]() { ui::billing::open_plans(this); });
+         prl->addWidget(plan_btn, 0, Qt::AlignVCenter);
++        // FOSSberg: no plan to upgrade to and nothing to buy: the offer stays hidden.
++        hint->hide();
++        plan_btn->hide();
+         svl->addLayout(prl);
+     }
+     vl->addWidget(sp);
+diff --git a/fincept-qt/src/screens/setup/SetupScreen.cpp b/fincept-qt/src/screens/setup/SetupScreen.cpp
+index 3087445..0af43ab 100644
+--- a/fincept-qt/src/screens/setup/SetupScreen.cpp
++++ b/fincept-qt/src/screens/setup/SetupScreen.cpp
+@@ -281,6 +281,9 @@ void SetupScreen::build_ui() {
+     sl->setContentsMargins(0, 0, 0, 0);
+     sl->addWidget(fincept::ui::make_enterprise_showcase(side), 1);
+     body->addWidget(side);
++    // FOSSberg: no promotion of Fincept's proprietary edition: the column stays
++    // hidden and the set-up panel takes the whole width.
++    side->hide();
+ 
+     root->addLayout(body, 1);
+ }
+diff --git a/fincept-qt/src/ui/navigation/StatusBar.cpp b/fincept-qt/src/ui/navigation/StatusBar.cpp
+index 462ccf6..dd565a0 100644
+--- a/fincept-qt/src/ui/navigation/StatusBar.cpp
++++ b/fincept-qt/src/ui/navigation/StatusBar.cpp
+@@ -37,7 +37,9 @@ StatusBar::StatusBar(QWidget* parent) : QWidget(parent) {
+     // private edition's page. Styled by refresh_theme() — no inline sheets.
+     edition_label_ = mk({}, "sbEdition");
+     hl->addWidget(edition_label_);
+-    hl->addWidget(mk(QString::fromUtf8(" \xc2\xb7 "), "sbSep")); // U+00B7 middle dot
++    // FOSSberg: the dot is named so that it can be hidden with the button below.
++    auto* enterprise_dot = mk(QString::fromUtf8(" \xc2\xb7 "), "sbSep"); // U+00B7 middle dot
++    hl->addWidget(enterprise_dot);
+     enterprise_btn_ = new QPushButton(this);
+     enterprise_btn_->setObjectName("sbEnterprise");
+     enterprise_btn_->setFlat(true);
+@@ -47,6 +49,10 @@ StatusBar::StatusBar(QWidget* parent) : QWidget(parent) {
+         enterprise::open_url(enterprise::url_with_ref(enterprise::site_url(), QStringLiteral("statusbar")));
+     });
+     hl->addWidget(enterprise_btn_);
++    // FOSSberg: no promotion of Fincept's proprietary edition: the button and
++    // the dot before it stay hidden.
++    enterprise_dot->hide();
++    enterprise_btn_->hide();
+     hl->addWidget(mk("  |  ", "sbSep"));
+ 
+     const char* feeds[] = {"EQ", "FX", "CM", "FI", "CR"};
+diff --git a/fincept-qt/src/ui/navigation/ToolBar.cpp b/fincept-qt/src/ui/navigation/ToolBar.cpp
+index 9a98ac2..0ddafae 100644
+--- a/fincept-qt/src/ui/navigation/ToolBar.cpp
++++ b/fincept-qt/src/ui/navigation/ToolBar.cpp
+@@ -561,6 +561,11 @@ void ToolBar::apply_responsive_layout(int w) {
+     };
+ 
+     auto wanted = [this](QWidget* wd) {
++        // FOSSberg: no credit balance, plan badge or ENTERPRISE button, nor the
++        // separators between them: there is no plan and nothing to buy.
++        if (wd == credits_label_ || wd == plan_btn_ || wd == upgrade_btn_ || wd == separators_.value(3) ||
++            wd == separators_.value(4))
++            return false;
+         if (wd == chat_runs_badge_)
+             return chat_active_runs_ > 0;
+         if (wd == chat_attention_badge_)
+@@ -640,21 +645,14 @@ void ToolBar::fill_overflow_menu(QMenu* menu) {
+             auto* a = menu->addAction(literal_ampersands(user_label_->toolTip()));
+             a->setEnabled(false);
+         }
+-        if (credits_label_ && credits_label_->isHidden()) {
+-            auto* a = menu->addAction(literal_ampersands(credits_label_->text()));
+-            a->setEnabled(false);
+-        }
++        // FOSSberg: no credit balance (see apply_responsive_layout()).
+     }
+     auto add_separator = [menu]() {
+         if (!menu->isEmpty() && !menu->actions().constLast()->isSeparator())
+             menu->addSeparator();
+     };
+     add_separator();
+-    if (plan_btn_ && plan_btn_->isHidden())
+-        menu->addAction(tr("Plan: %1 — Plans && Pricing…").arg(literal_ampersands(plan_btn_->text())), this,
+-                        [this]() { emit plan_clicked(); });
+-    if (upgrade_btn_ && upgrade_btn_->isHidden())
+-        menu->addAction(tr("Fincept Terminal Enterprise…"), this, [this]() { emit upgrade_clicked(); });
++    // FOSSberg: no Plans & Pricing and no Enterprise entry: nothing to buy.
+     if (chat_mode_btn_ && chat_mode_btn_->isHidden()) {
+         QString label = tr("Chat Mode\tF9");
+         if (chat_attention_runs_ > 0)
+@@ -927,12 +925,8 @@ QMenu* ToolBar::build_help_menu() {
+     m->addAction(tr("Privacy Policy"), this, [this]() { emit navigate_to("privacy"); });
+     m->addAction(tr("Trademarks"), this, [this]() { emit navigate_to("trademarks"); });
+     m->addSeparator();
+-    // Plans & Pricing carries the Enterprise card (site + demo). The Enterprise
+-    // dialog stays on the toolbar ENTERPRISE button and the command palette;
+-    // Compare Editions in that dialog and on About; Contact in the Help Center.
+-    m->addAction(tr("Plans && Pricing…"), this, [this]() { emit plan_clicked(); });
++    // FOSSberg: no Plans & Pricing (nothing to buy), nor its separator.
+     // No other menu offers Logout (the toolbar LOGOUT button is not a menu).
+-    m->addSeparator();
+     m->addAction(tr("Lock"), this, [this]() { emit action_triggered("logout"); });
+     m->actions().constLast()->setProperty("fincept_agent_risk", "account"); // agents: signs out
+     return m;
+diff --git a/fincept-qt/src/ui/widgets/EnterprisePromo.cpp b/fincept-qt/src/ui/widgets/EnterprisePromo.cpp
+index 5ab741c..4c0be33 100644
+--- a/fincept-qt/src/ui/widgets/EnterprisePromo.cpp
++++ b/fincept-qt/src/ui/widgets/EnterprisePromo.cpp
+@@ -328,6 +328,9 @@ QPushButton* make_cta_button(const QString& text, const QString& url, CtaStyle s
+     btn->setCursor(Qt::PointingHandCursor);
+     ent_apply_cta_style(btn, style);
+     if (!url.isEmpty()) {
++        // FOSSberg: a button that opens one of Fincept's pages promotes its paid
++        // editions, so it stays hidden. Buttons without a URL act in the terminal.
++        btn->hide();
+         btn->setToolTip(url);
+         QObject::connect(btn, &QPushButton::clicked, btn, [url]() { open_url(url); });
+     }
+@@ -353,6 +356,8 @@ QLabel* make_mention_label(QWidget* parent) {
+     label->setWordWrap(true);
+     label->setTextInteractionFlags(Qt::LinksAccessibleByMouse | Qt::LinksAccessibleByKeyboard);
+     label->setOpenExternalLinks(false);
++    // FOSSberg: every mention promotes Fincept's paid editions, so it stays hidden.
++    label->hide();
+     ent_apply_mention_style(label);
+     QObject::connect(label, &QLabel::linkActivated, label, [](const QString& link) {
+         const QString scheme = QUrl(link).scheme().toLower();
+@@ -415,8 +420,10 @@ bool session_has_enterprise_plan() {
+ }
+ 
+ bool placement_dismissed(const QString& placement) {
+-    return AppConfig::instance().get(QString::fromLatin1(kEntDismissedPrefix) + placement).toString() ==
+-           ent_app_version();
++    // FOSSberg: no promotion of Fincept's proprietary edition: every placement
++    // counts as dismissed, so none is built.
++    Q_UNUSED(placement);
++    return true;
+ }
+ 
+ void dismiss_placement(const QString& placement) {
+@@ -645,6 +652,9 @@ void UpgradeDialog::retranslateUi() {
+ }
+ 
+ void UpgradeDialog::show_now(QWidget* parent, const QString& placement) {
++    // FOSSberg: no promotion of Fincept's proprietary edition: the dialog is
++    // never shown, on request or as a reminder.
++    return;
+     if (ent_headless_platform())
+         return;
+     if (UpgradeDialog* open = ent_active_dialog().data()) {
+@@ -663,6 +673,7 @@ void UpgradeDialog::show_now(QWidget* parent, const QString& placement) {
+ }
+ 
+ void UpgradeDialog::maybe_show(QWidget* parent) {
++    return; // FOSSberg: see show_now()
+     if (ent_headless_platform())
+         return;
+     ent_migrate_legacy_suppression();
+diff --git a/fincept-qt/src/ui/widgets/RequirementsLive.cpp b/fincept-qt/src/ui/widgets/RequirementsLive.cpp
+index 1d967c7..8182ae6 100644
+--- a/fincept-qt/src/ui/widgets/RequirementsLive.cpp
++++ b/fincept-qt/src/ui/widgets/RequirementsLive.cpp
+@@ -82,6 +82,10 @@ class LiveRequirementEnvironment final : public RequirementEnvironment {
+         if (!auth.is_authenticated())
+             return -1;
+         const auto& s = auth.session();
++        // FOSSberg: the local identity has no credit balance, so no view is ever
++        // refused for want of credits, nor sends the user to Plans & Pricing.
++        if (s.is_local())
++            return -1;
+         return s.has_subscription ? s.subscription.credit_balance : s.user_info.credit_balance;
+     }
+ };
