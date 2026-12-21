@@ -11,3 +11,102 @@
 # Fincept's update manifest, signed with Fincept's key. FOSSberg does not use
 # Fincept's update channel. Not referenced by the build.
 updates.json
+
+# The Crypto Center and the Solana wallet behind it. They promote Fincept's
+# $FNCPT token: buying and selling it, staking it for tiers, a planned discount
+# on Fincept's paid features, a buyback dashboard and demo markets that settle
+# in it. The token metadata service reached api.jup.ag at every start.
+# patches/fossberg/0010-remove-fncpt-token.patch removes every reference.
+fincept-qt/resources/wallet/connect.html
+fincept-qt/resources/wallet/swap.html
+fincept-qt/resources/wallet/vendor/README.md
+fincept-qt/resources/wallet/vendor/web3.js
+fincept-qt/src/screens/crypto_center/CryptoCenterScreen.cpp
+fincept-qt/src/screens/crypto_center/CryptoCenterScreen.h
+fincept-qt/src/screens/crypto_center/CryptoCenterText.h
+fincept-qt/src/screens/crypto_center/HoldingsBar.cpp
+fincept-qt/src/screens/crypto_center/HoldingsBar.h
+fincept-qt/src/screens/crypto_center/WalletActionConfirmDialog.cpp
+fincept-qt/src/screens/crypto_center/WalletActionConfirmDialog.h
+fincept-qt/src/screens/crypto_center/WalletActionSummary.h
+fincept-qt/src/screens/crypto_center/panels/ActiveLocksPanel.cpp
+fincept-qt/src/screens/crypto_center/panels/ActiveLocksPanel.h
+fincept-qt/src/screens/crypto_center/panels/BuybackBurnPanel.cpp
+fincept-qt/src/screens/crypto_center/panels/BuybackBurnPanel.h
+fincept-qt/src/screens/crypto_center/panels/FeeDiscountPanel.cpp
+fincept-qt/src/screens/crypto_center/panels/FeeDiscountPanel.h
+fincept-qt/src/screens/crypto_center/panels/HoldingsTable.cpp
+fincept-qt/src/screens/crypto_center/panels/HoldingsTable.h
+fincept-qt/src/screens/crypto_center/panels/LockPanel.cpp
+fincept-qt/src/screens/crypto_center/panels/LockPanel.h
+fincept-qt/src/screens/crypto_center/panels/MarketsListPanel.cpp
+fincept-qt/src/screens/crypto_center/panels/MarketsListPanel.h
+fincept-qt/src/screens/crypto_center/panels/SupplyChartPanel.cpp
+fincept-qt/src/screens/crypto_center/panels/SupplyChartPanel.h
+fincept-qt/src/screens/crypto_center/panels/SwapPanel.cpp
+fincept-qt/src/screens/crypto_center/panels/SwapPanel.h
+fincept-qt/src/screens/crypto_center/panels/TierPanel.cpp
+fincept-qt/src/screens/crypto_center/panels/TierPanel.h
+fincept-qt/src/screens/crypto_center/panels/TreasuryPanel.cpp
+fincept-qt/src/screens/crypto_center/panels/TreasuryPanel.h
+fincept-qt/src/screens/crypto_center/tabs/ActivityTab.cpp
+fincept-qt/src/screens/crypto_center/tabs/ActivityTab.h
+fincept-qt/src/screens/crypto_center/tabs/HomeTab.cpp
+fincept-qt/src/screens/crypto_center/tabs/HomeTab.h
+fincept-qt/src/screens/crypto_center/tabs/MarketsTab.cpp
+fincept-qt/src/screens/crypto_center/tabs/MarketsTab.h
+fincept-qt/src/screens/crypto_center/tabs/RoadmapTab.cpp
+fincept-qt/src/screens/crypto_center/tabs/RoadmapTab.h
+fincept-qt/src/screens/crypto_center/tabs/SettingsTab.cpp
+fincept-qt/src/screens/crypto_center/tabs/SettingsTab.h
+fincept-qt/src/screens/crypto_center/tabs/StakeTab.cpp
+fincept-qt/src/screens/crypto_center/tabs/StakeTab.h
+fincept-qt/src/screens/crypto_center/tabs/TradeTab.cpp
+fincept-qt/src/screens/crypto_center/tabs/TradeTab.h
+fincept-qt/src/services/wallet/BuybackBurnService.cpp
+fincept-qt/src/services/wallet/BuybackBurnService.h
+fincept-qt/src/services/wallet/ConnectWalletDialog.cpp
+fincept-qt/src/services/wallet/ConnectWalletDialog.h
+fincept-qt/src/services/wallet/Ed25519Verifier.cpp
+fincept-qt/src/services/wallet/Ed25519Verifier.h
+fincept-qt/src/services/wallet/LocalWalletBridge.cpp
+fincept-qt/src/services/wallet/LocalWalletBridge.h
+fincept-qt/src/services/wallet/PumpFunSwapService.cpp
+fincept-qt/src/services/wallet/PumpFunSwapService.h
+fincept-qt/src/services/wallet/RealYieldService.cpp
+fincept-qt/src/services/wallet/RealYieldService.h
+fincept-qt/src/services/wallet/SignTransactionDialog.cpp
+fincept-qt/src/services/wallet/SignTransactionDialog.h
+fincept-qt/src/services/wallet/SolanaRpcClient.cpp
+fincept-qt/src/services/wallet/SolanaRpcClient.h
+fincept-qt/src/services/wallet/StakingService.cpp
+fincept-qt/src/services/wallet/StakingService.h
+fincept-qt/src/services/wallet/TokenMetadataService.cpp
+fincept-qt/src/services/wallet/TokenMetadataService.h
+fincept-qt/src/services/wallet/TokenPriceProducer.cpp
+fincept-qt/src/services/wallet/TokenPriceProducer.h
+fincept-qt/src/services/wallet/TreasuryService.cpp
+fincept-qt/src/services/wallet/TreasuryService.h
+fincept-qt/src/services/wallet/WalletActivityProducer.cpp
+fincept-qt/src/services/wallet/WalletActivityProducer.h
+fincept-qt/src/services/wallet/WalletBalanceProducer.cpp
+fincept-qt/src/services/wallet/WalletBalanceProducer.h
+fincept-qt/src/services/wallet/WalletService.cpp
+fincept-qt/src/services/wallet/WalletService.h
+fincept-qt/src/services/wallet/WalletTxBridge.cpp
+fincept-qt/src/services/wallet/WalletTxBridge.h
+fincept-qt/src/services/wallet/WalletTypes.cpp
+fincept-qt/src/services/wallet/WalletTypes.h
+
+# The $FNCPT tiers and fee discount, derived from the wallet above.
+fincept-qt/src/services/billing/FeeDiscountConfig.h
+fincept-qt/src/services/billing/FeeDiscountService.cpp
+fincept-qt/src/services/billing/FeeDiscountService.h
+fincept-qt/src/services/billing/TierConfig.h
+fincept-qt/src/services/billing/TierService.cpp
+fincept-qt/src/services/billing/TierService.h
+
+# The "Fincept (Demo)" prediction-market exchange, whose sample markets settle
+# in $FNCPT. Removed together with the Crypto Center, which also listed it.
+fincept-qt/src/services/prediction/fincept_internal/FinceptInternalAdapter.cpp
+fincept-qt/src/services/prediction/fincept_internal/FinceptInternalAdapter.h

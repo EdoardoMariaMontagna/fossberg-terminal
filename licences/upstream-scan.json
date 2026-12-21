@@ -4,8 +4,8 @@
     "tag": "v4.5.3",
     "commit": "63a7ed6457d4dbbf6de6c5641e6227dbbe1e9974"
   },
-  "scanned-files": 4578,
-  "files-with-licences": 497,
+  "scanned-files": 4490,
+  "files-with-licences": 496,
   "licences": [
     {
       "spdx": "AGPL-3.0-only",
@@ -24,12 +24,6 @@
       "category": "Permissive",
       "accepted": true,
       "files": 421
-    },
-    {
-      "spdx": "BSD-3-Clause",
-      "category": "Permissive",
-      "accepted": true,
-      "files": 1
     },
     {
       "spdx": "CC-BY-4.0",
@@ -107,7 +101,7 @@
       "spdx": "MIT",
       "category": "Permissive",
       "accepted": true,
-      "files": 7
+      "files": 6
     },
     {
       "spdx": "MPL-1.1",
@@ -148,12 +142,6 @@
     {
       "spdx": "SPL-1.0",
       "category": "Copyleft Limited",
-      "accepted": false,
-      "files": 1
-    },
-    {
-      "spdx": "mplus",
-      "category": "Permissive",
       "accepted": false,
       "files": 1
     }
@@ -200,13 +188,6 @@
       "expression": "LicenseRef-scancode-proprietary-license",
       "decision": "false-positive",
       "review": "imf-survey-description"
-    },
-    {
-      "path": "fincept-qt/resources/wallet/vendor/web3.js",
-      "licence": "mplus",
-      "expression": "BSD-3-Clause AND mplus",
-      "decision": "false-positive",
-      "review": "web3-weak-match"
     },
     {
       "path": "fincept-qt/scripts/Analytics/alternateInvestment/alt_market_snapshot.py",
@@ -498,10 +479,6 @@
       "MIT"
     ],
     "fincept-qt/resources/vader/vader.qrc": [
-      "MIT"
-    ],
-    "fincept-qt/resources/wallet/vendor/web3.js": [
-      "BSD-3-Clause AND mplus",
       "MIT"
     ],
     "fincept-qt/scripts/Analytics/alternateInvestment/alt_market_snapshot.py": [

@@ -1,0 +1,747 @@
+Description: Remove the Crypto Center, a hub for Fincept's $FNCPT token, with everything that served it: the Solana wallet behind it, the $FNCPT tiers and fee discount, and the "Fincept (Demo)" prediction-market exchange, whose sample markets settle in $FNCPT. Every tab of the Crypto Center turned on the token (buying and selling it through PumpPortal, staking it for tiers, a planned discount on Fincept's paid features, a buyback dashboard, demo markets), and at every start its token metadata service downloaded Jupiter's token list from api.jup.ag. pruning.list removes their 88 files; this patch removes every reference to them: the CMake source lists and the wallet pages it copied and installed, the start-up code that registered their producers and made that download, their DataHub types, the screen's factory, menu, palette rows, docs page, component catalogue entry, AI navigation hint and test rows, the demo exchange's branches in Prediction Markets, and their topics in the developer docs. The ed25519 library stays: the update-manifest check uses it too. Two lookup tables still name the screen's id (the router's titles and the multi-instance list); with no factory, the id opens nothing.
+Serves: Freedom Policy rules 7 (no unrequested connections) and 8 (no preferred vendor); roadmap phase 2, patch 4e
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+
+diff --git a/fincept-qt/CMakeLists.txt b/fincept-qt/CMakeLists.txt
+index 47f14bf..8df98a0 100644
+--- a/fincept-qt/CMakeLists.txt
++++ b/fincept-qt/CMakeLists.txt
+@@ -829,6 +829,7 @@ endif()
+ # ── ed25519 (orlp/ed25519) ───────────────────────────────────────────────────
+ # Public-domain Ed25519 reference implementation. We only use ed25519_verify
+ # in WalletService (signed-message challenge for Solana wallet connect).
++# FOSSberg: the wallet is removed; UpdateManifest.cpp still checks signatures with it.
+ # Upstream has no CMakeLists, so we build the .c files into a small static lib.
+ set(CMAKE_SKIP_INSTALL_RULES TRUE CACHE BOOL "" FORCE)
+ FetchContent_Declare(
+@@ -1598,33 +1599,7 @@ set(SERVICE_SOURCES
+     src/services/notebooks/NotebookLibraryService.cpp
+     src/services/notebooks/NotebookKernel.cpp
+ 
+-    # Wallet (Phase 1 — Solana wallet identity + balance display)
+-    src/services/wallet/Ed25519Verifier.cpp
+-    src/services/wallet/SolanaRpcClient.cpp
+-    src/services/wallet/LocalWalletBridge.cpp
+-    src/services/wallet/ConnectWalletDialog.cpp
+-    src/services/wallet/WalletService.cpp
+-    src/services/wallet/WalletTypes.cpp
+-    src/services/wallet/WalletBalanceProducer.cpp
+-    src/services/wallet/TokenPriceProducer.cpp
+-    # Wallet (Phase 2 — transaction-signing bridge + PumpPortal swap)
+-    src/services/wallet/WalletTxBridge.cpp
+-    src/services/wallet/SignTransactionDialog.cpp
+-    src/services/wallet/PumpFunSwapService.cpp
+-    # Wallet (Phase 2 Stage 2A.5 — multi-token holdings)
+-    src/services/wallet/TokenMetadataService.cpp
+-    # Wallet (Phase 2 Stage 2B — activity feed)
+-    src/services/wallet/WalletActivityProducer.cpp
+-    # Billing (Phase 2 Stage 2C — fee discount eligibility)
+-    src/services/billing/FeeDiscountService.cpp
+-    # Wallet (Phase 5 — buyback & burn dashboard producers)
+-    src/services/wallet/BuybackBurnService.cpp
+-    src/services/wallet/TreasuryService.cpp
+-    # Wallet (Phase 3 — STAKE / veFNCPT / real-yield)
+-    src/services/wallet/StakingService.cpp
+-    src/services/wallet/RealYieldService.cpp
+-    # Billing (Phase 3 — tier service driving cross-screen gating)
+-    src/services/billing/TierService.cpp
++    # FOSSberg: the Solana wallet and its $FNCPT tiers and fee discount are removed (pruning.list).
+     src/services/billing/PlanAccess.cpp
+     src/services/sectors/SectorResolver.cpp
+     src/services/screener/ScreenerService.cpp
+@@ -1671,9 +1646,7 @@ set(SERVICE_SOURCES
+     src/services/prediction/kalshi/KalshiMarketProducer.cpp
+     src/services/prediction/kalshi/KalshiWsClient.cpp
+     src/services/prediction/kalshi/KalshiAdapter.cpp
+-    # Phase 4 — Fincept Internal prediction-market adapter (demo mode until
+-    # `fincept.markets_endpoint` is configured and `fincept_market` lands).
+-    src/services/prediction/fincept_internal/FinceptInternalAdapter.cpp
++    # FOSSberg: the Fincept demo exchange, whose markets settle in $FNCPT, is removed (pruning.list).
+ 
+     # Speech-to-text service (Python speech_recognition + Google API)
+     src/services/stt/SpeechService.cpp
+@@ -2571,29 +2544,7 @@ set(SCREEN_SOURCES
+     src/screens/node_editor/toolbar/NodeEditorToolbar.cpp
+     src/screens/node_editor/toolbar/DeployDialog.cpp
+ 
+-    # Crypto Center
+-    src/screens/crypto_center/CryptoCenterScreen.cpp
+-    src/screens/crypto_center/HoldingsBar.cpp
+-    src/screens/crypto_center/WalletActionConfirmDialog.cpp
+-    src/screens/crypto_center/tabs/HomeTab.cpp
+-    src/screens/crypto_center/tabs/SettingsTab.cpp
+-    src/screens/crypto_center/tabs/TradeTab.cpp
+-    src/screens/crypto_center/tabs/ActivityTab.cpp
+-    src/screens/crypto_center/panels/SwapPanel.cpp
+-    src/screens/crypto_center/panels/HoldingsTable.cpp
+-    src/screens/crypto_center/panels/FeeDiscountPanel.cpp
+-    # Crypto Center — Phase 5 (buyback & burn dashboard)
+-    src/screens/crypto_center/tabs/RoadmapTab.cpp
+-    src/screens/crypto_center/panels/BuybackBurnPanel.cpp
+-    src/screens/crypto_center/panels/SupplyChartPanel.cpp
+-    src/screens/crypto_center/panels/TreasuryPanel.cpp
+-    src/screens/crypto_center/tabs/StakeTab.cpp
+-    src/screens/crypto_center/panels/ActiveLocksPanel.cpp
+-    src/screens/crypto_center/panels/LockPanel.cpp
+-    src/screens/crypto_center/panels/TierPanel.cpp
+-    # Crypto Center — Phase 4 (MARKETS tab — internal prediction markets)
+-    src/screens/crypto_center/tabs/MarketsTab.cpp
+-    src/screens/crypto_center/panels/MarketsListPanel.cpp
++    # FOSSberg: the Crypto Center, a hub for Fincept's $FNCPT token, is removed (pruning.list).
+ )
+ 
+ # App
+@@ -2892,26 +2843,7 @@ set_source_files_properties(
+     src/screens/dashboard/widgets/KalshiPricesWidget.cpp
+     src/screens/data_mapping/DataMappingScreen.cpp
+     src/screens/data_mapping/MappingModels.cpp
+-    src/screens/crypto_center/CryptoCenterScreen.cpp
+-    src/screens/crypto_center/HoldingsBar.cpp
+-    src/screens/crypto_center/WalletActionConfirmDialog.cpp
+-    src/screens/crypto_center/tabs/HomeTab.cpp
+-    src/screens/crypto_center/tabs/SettingsTab.cpp
+-    src/screens/crypto_center/tabs/TradeTab.cpp
+-    src/screens/crypto_center/tabs/ActivityTab.cpp
+-    src/screens/crypto_center/panels/SwapPanel.cpp
+-    src/screens/crypto_center/panels/HoldingsTable.cpp
+-    src/screens/crypto_center/panels/FeeDiscountPanel.cpp
+-    src/screens/crypto_center/tabs/RoadmapTab.cpp
+-    src/screens/crypto_center/panels/BuybackBurnPanel.cpp
+-    src/screens/crypto_center/panels/SupplyChartPanel.cpp
+-    src/screens/crypto_center/panels/TreasuryPanel.cpp
+-    src/screens/crypto_center/tabs/StakeTab.cpp
+-    src/screens/crypto_center/panels/ActiveLocksPanel.cpp
+-    src/screens/crypto_center/panels/LockPanel.cpp
+-    src/screens/crypto_center/panels/TierPanel.cpp
+-    src/screens/crypto_center/tabs/MarketsTab.cpp
+-    src/screens/crypto_center/panels/MarketsListPanel.cpp
++    # FOSSberg: the Crypto Center is removed (pruning.list).
+     src/screens/dbnomics/DBnomicsChartWidget.cpp
+     src/screens/dbnomics/DBnomicsDataTable.cpp
+     src/screens/dbnomics/DBnomicsScreen.cpp
+@@ -4619,19 +4551,7 @@ add_custom_command(TARGET FinceptTerminal POST_BUILD
+     COMMAND ${CMAKE_COMMAND} -E copy_if_different
+         "${CMAKE_CURRENT_SOURCE_DIR}/resources/data_connectors.json"
+         "$<TARGET_FILE_DIR:FinceptTerminal>/resources/data_connectors.json"
+-    COMMAND ${CMAKE_COMMAND} -E make_directory
+-        "$<TARGET_FILE_DIR:FinceptTerminal>/resources/wallet"
+-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+-        "${CMAKE_CURRENT_SOURCE_DIR}/resources/wallet/connect.html"
+-        "$<TARGET_FILE_DIR:FinceptTerminal>/resources/wallet/connect.html"
+-    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+-        "${CMAKE_CURRENT_SOURCE_DIR}/resources/wallet/swap.html"
+-        "$<TARGET_FILE_DIR:FinceptTerminal>/resources/wallet/swap.html"
+-    COMMAND ${CMAKE_COMMAND} -E make_directory
+-        "$<TARGET_FILE_DIR:FinceptTerminal>/resources/wallet/vendor"
+-    COMMAND ${CMAKE_COMMAND} -E copy_directory
+-        "${CMAKE_CURRENT_SOURCE_DIR}/resources/wallet/vendor"
+-        "$<TARGET_FILE_DIR:FinceptTerminal>/resources/wallet/vendor"
++    # FOSSberg: the wallet's connect and swap pages are removed with the wallet (pruning.list).
+     COMMAND ${CMAKE_COMMAND} -E make_directory
+         "$<TARGET_FILE_DIR:FinceptTerminal>/resources/charts"
+     COMMAND ${CMAKE_COMMAND} -E copy_if_different
+@@ -4926,8 +4846,8 @@ else()
+     # wallet connect/swap pages and an empty Component Browser.
+     install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/resources/component_catalog.json"
+             DESTINATION "share/fincept-terminal/resources" COMPONENT core)
++    # FOSSberg: no wallet pages to install; the wallet is removed (pruning.list).
+     install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/resources/charts"
+-                      "${CMAKE_CURRENT_SOURCE_DIR}/resources/wallet"
+             DESTINATION "share/fincept-terminal/resources" COMPONENT core
+             PATTERN "README.md" EXCLUDE)
+ 
+diff --git a/fincept-qt/docs/DATAHUB_TOPICS.md b/fincept-qt/docs/DATAHUB_TOPICS.md
+index 6a4296c..3961fd4 100644
+--- a/fincept-qt/docs/DATAHUB_TOPICS.md
++++ b/fincept-qt/docs/DATAHUB_TOPICS.md
+@@ -142,72 +142,7 @@ The MCP module `DataHubTools` exposes four generic introspection tools to any LL
+ - `datahub_request` — ask the hub to refresh a topic (subject to policy + `force` flag)
+ - `datahub_subscribe_briefly` — collect all values published on a topic for a bounded duration (100-30000 ms)
+ 
+-## Crypto / on-chain (Phase 10)
+-
+-The Crypto Center owns a small set of topics for the user's connected Solana wallet. Read-only data flows through the hub. Transaction-signing paths (Phase 2 swap) **do not** go through the hub — they're one-shot user actions handled by `WalletService` + `WalletTxBridge` directly.
+-
+-### Wallet balances
+-
+-| Pattern | Producer | TTL | Min interval | Notes |
+-|---|---|---|---|---|
+-| `wallet:balance:<pubkey>` | `WalletBalanceProducer` | 30 s (poll) / push-only (stream) | 10 s (poll) / — (stream) | Two refresh modes, switched at runtime via SecureStorage `wallet.balance_mode` (`poll` / `stream`). **Phase 2 §2A.5 carries every SPL token the wallet holds**, not just $FNCPT. Polling uses Solana RPC `getBalance` + `getTokenAccountsByOwner` (programId-filtered, no mint filter) + `TokenMetadataService::lookup` for symbol/name/icon. Streaming opens a per-pubkey WebSocket to the RPC `wss://` endpoint and `accountSubscribe`s on the wallet pubkey for SOL changes; non-SOL tokens are bootstrapped via REST and re-seeded on a 30 s heartbeat. Stream policy: `push_only=true`, `coalesce_within_ms=250`. Shape: `WalletBalance{pubkey_b58, sol_lamports, tokens: QVector<TokenHolding{mint, symbol, name, amount_raw, decimals, verified, icon_url}>, ts_ms}`. Legacy back-compat accessors `fncpt_holding()` / `fncpt_ui()` / `fncpt_decimals()` are exposed on `WalletBalance` for callers that still want FNCPT specifically. Endpoint priority: `solana.rpc_url` SecureStorage override → Helius (`solana.helius_api_key`) → public mainnet RPC (`https`/`wss` derived). |
+-
+-### Token price
+-
+-| Pattern | Producer | TTL | Min interval | Notes |
+-|---|---|---|---|---|
+-| `market:price:token:<mint>` | `TokenPriceProducer` | 60 s | 30 s | Jupiter Lite Price API (`lite-api.jup.ag/price/v3`). One batched call per refresh covers every mint that has at least one subscriber: `?ids=<m1>,<m2>,…`. Coalesce 250 ms across rapid subscribe events (panel re-subscribes on every balance update). `<mint>` accepts wrapped-SOL (`So111…1112`) for native SOL pricing. Shape: `TokenPrice{mint, usd, sol, ts_ms, valid}`. The `sol` field is FNCPT-priced-in-SOL when the SOL mint is part of the same batch; 0 otherwise. |
+-| `market:price:fncpt` | `TokenPriceProducer` | 60 s | 30 s | **Deprecated alias** for `market:price:token:9LUqJ5aQTjQiUCL93gi33LZcscUoSBJNhVCYpPzEpump`. Kept for one phase so existing subscribers (Phase 1's HoldingsBar, BalancePanel, SwapPanel) keep working without churn. Removed in Phase 3 cleanup; new subscribers should use `market:price:token:<mint>` directly. Shape: `TokenPrice` (legacy `FncptPrice` is a typedef alias). |
+-
+-### Wallet activity (Phase 2)
+-
+-| Pattern | Producer | TTL | Min interval | Notes |
+-|---|---|---|---|---|
+-| `wallet:activity:<pubkey>` | `WalletActivityProducer` | 30 s | 10 s | Last 50 parsed wallet operations. Helius parsed-transactions endpoint (`api.helius.xyz/v0/addresses/<pk>/transactions?limit=50`) when the user has a Helius key in `solana.helius_api_key`; falls back to raw `getSignaturesForAddress` (signatures only) when no key is configured. Shape: `vector<ParsedActivity{ts, kind, asset, amount, signature, status}>` where `kind` ∈ `{SWAP, RECEIVE, SEND, OTHER}`. |
+-
+-### Fee discount eligibility (Phase 2)
+-
+-| Pattern | Producer | TTL | Min interval | Notes |
+-|---|---|---|---|---|
+-| `billing:fncpt_discount:<pubkey>` | `FeeDiscountService` | derived from `wallet:balance:<pubkey>` (no separate fetch) | — | The service subscribes to the user's balance topic internally and republishes eligibility. Shape: `FncptDiscount{eligible, threshold_raw, threshold_decimals, applied_skus}`. Threshold + applied SKUs come from `services/billing/FeeDiscountConfig.h`; defaults to **1,000 $FNCPT → 30 % off** for AI reports, deep backtests, premium screens. |
+-
+-> **Phase 2 swap path is not a hub topic.** `PumpFunSwapService::build_swap()` is a one-shot, user-initiated HTTP POST to `pumpportal.fun/api/trade-local` that returns an unsigned versioned-tx body. There's no debounce-coalesce or cache-coherence value to pushing it through DataHub; the result is fed directly into `WalletService::sign_and_send()`. See `plans/crypto-center-phase-2.md` D1.
+-
+-> **Burn deferred to Phase 5.** Phase 2 ships BUY and SELL only. Real burns (with on-chain receipt) move into Phase 5 alongside the buyback-worker design. No `wallet:burn_receipt:*` topic in Phase 2.
+-
+-### Buyback & burn dashboard (Phase 5)
+-
+-Terminal-wide topics — same numbers shown to every user, no `<pubkey>` segment. Driven by the Fincept-operated buyback worker (`services/buyback-worker/`) which tallies revenue, executes Jupiter buys, and burns the bought $FNCPT via SPL Token `burn_checked` from the treasury account, then publishes per-epoch summaries to a Fincept HTTP endpoint configured via SecureStorage `fincept.treasury_endpoint`. Until the endpoint is configured, the producers ship a built-in mock payload (each POD carries `is_mock=true`); the dashboard reads "DEMO" in the head pill.
+-
+-| Pattern | Producer | TTL | Min interval | Notes |
+-|---|---|---|---|---|
+-| `treasury:buyback_epoch` | `BuybackBurnService` | 60 s | 30 s | Current epoch summary. Shape: `BuybackEpoch{epoch_no, start/end_ts_ms, revenue_total/subs/predmkt/misc_usd, buyback_usd, staker_yield_usd, treasury_topup_usd, fncpt_bought/burned_raw, fncpt_decimals, avg_buy_price_usd, burn_signature, is_mock}`. The three USD splits (`buyback`, `staker_yield`, `treasury_topup`) implement the plan §5.4 50/25/25 distribution; the worker chooses the actual percentages per epoch. `burn_signature` is base58 — `BuybackBurnPanel` opens it on Solscan. |
+-| `treasury:burn_total` | `BuybackBurnService` | 5 min | 60 s | All-time totals. Shape: `BurnTotal{total_burned_raw, supply_remaining_raw, decimals, spent_on_buyback_usd, is_mock}`. |
+-| `treasury:supply_history` | `BuybackBurnService` | 1 h | 5 min | 12-month time-series for the supply chart. Shape: `QVector<SupplyHistoryPoint{ts_ms, total_raw, circulating_raw, burned_raw, decimals, is_mock}>` (`is_mock` marks the built-in demo series; the chart's DEMO pill reads it). Producer publishes the whole vector on every refresh; subscribers (`SupplyChartPanel`) replace the series wholesale. |
+-| `treasury:reserves` | `TreasuryService` | 5 min | 60 s | Current SOL + USDC holdings of the treasury multisig. Source: `SolanaRpcClient::get_sol_balance` + `get_token_balance(USDC mint)` against the pubkey in SecureStorage `fincept.treasury_pubkey`. SOL→USD price is peeked from `market:price:token:<wSOL>` so we don't double-fetch. Shape: `TreasuryReserves{pubkey_b58, sol_lamports, usdc_amount, sol_usd_price, total_usd, multisig_label, multisig_url, is_mock}`. |
+-| `treasury:runway` | `TreasuryService` | 5 min | 60 s | Months of runway at current burn. Computed as `total_usd / monthly_opex_usd`; opex from SecureStorage `fincept.treasury_monthly_opex_usd` (default $100k). Shape: `TreasuryRunway{total_usd, monthly_opex_usd, months, is_mock}`. Re-derived in lock-step with `treasury:reserves`. |
+-
+-### STAKE / veFNCPT / tier system (Phase 3)
+-
+-veFNCPT lock surface for the STAKE tab. Staking is **not live** in this release: there is no on-chain lock program and no yield endpoint, so `StakingService`/`RealYieldService` publish an error (`publish_error`) instead of payloads, and the panels show the lock UI as a calculator with LOCK disabled ("COMING SOON"). Nothing here gates features.
+-
+-| Pattern | Producer | TTL | Min interval | Notes |
+-|---|---|---|---|---|
+-| `wallet:locks:<pubkey>` | `StakingService` | 60 s | 30 s | Vector of `LockPosition{position_id, amount_raw, decimals, lock_start_ts, unlock_ts, duration_secs, weight_raw, lifetime_yield_usdc}`. Staking not live → `publish_error` (no demo positions). |
+-| `wallet:vefncpt:<pubkey>` | `StakingService` | 60 s | 30 s | Aggregate weight + projected next-period yield. Shape: `VeFncptAggregate{pubkey_b58, total_weight_raw, decimals, position_count, projected_next_period_yield_usdc}`. Staking not live → `publish_error`. |
+-| `wallet:yield:<pubkey>` | `RealYieldService` | 5 min | 60 s | Realised USDC yield. Shape: `YieldSnapshot{pubkey_b58, lifetime_usdc, last_period_usdc, last_period_end_ts}`. Real path: `<endpoint>/yield/<pubkey>`; no endpoint configured → `publish_error` (no derived demo numbers). |
+-| `treasury:revenue` | `RealYieldService` | 1 h | 5 min | Terminal-wide weekly revenue bucket. Shape: `TreasuryRevenue{period_start_ts, period_end_ts, total_usd, is_mock}`. Used by `LockPanel` for "EST. YIELD" before lock-creation; also feeds the Phase 5 dashboard's revenue breakdown. Bucketed weekly to match the buyback worker's epoch cadence. |
+-| `billing:tier:<pubkey>` | `TierService` | 60 s | 15 s | Derived from `wallet:vefncpt:<pubkey>`; republished whenever weight changes. Shape: `TierStatus{pubkey_b58, tier (Free/Bronze/Silver/Gold), weight_raw, next_threshold_raw, decimals}`. Thresholds in `services/billing/TierConfig.h` (100 / 1k / 10k veFNCPT). Display only — tiers are planned benefits and gate nothing. |
+-
+-### Internal prediction markets (Phase 4)
+-
+-Reserved topic family for the `FinceptInternalAdapter` matching engine. Topics are policy-registered at adapter startup, but **no producer publishes to them yet**: the adapter ships in **demo mode** (curated 3-market dataset emitted via Qt signals only) until `fincept.markets_endpoint` is configured *and* the `fincept_market` Anchor program (`solana/programs/fincept_market/`, separate repo) is deployed.
+-
+-| Pattern | Producer | TTL | Min interval | Notes |
+-|---|---|---|---|---|
+-| `prediction:fincept:markets` | `FinceptInternalAdapter` (planned) | 30 s | 10 s | Curated/live market list. Shape: `QVector<PredictionMarket>` (same shape as `prediction:polymarket:markets`). Fields: `key`, `question`, `category`, `volume`, `outcomes` (binary YES/NO with prices in [0,1]), `end_date_iso`. Demo dataset emitted via `markets_ready` signal; topic publishing waits on the matching engine. |
+-| `prediction:fincept:orderbook:<asset_id>` | `FinceptInternalAdapter` (planned) | 5 s | 1 s | Per-asset order book. Shape: `PredictionOrderBook{asset_id, bids[], asks[]}` matching the Polymarket/Kalshi shape. WebSocket-driven once live. |
+-| `prediction:fincept:price:<asset_id>` | `FinceptInternalAdapter` (planned) | 5 s | 1 s | Last-trade price scalar. Same shape as `prediction:polymarket:price:*`. |
++<!-- FOSSberg: the Crypto Center, its wallet, treasury and $FNCPT tier topics and the Fincept demo prediction-market topics are removed. -->
+ 
+ ## F&O / Options (Phase 11 — Sensibull-style tab)
+ 
+diff --git a/fincept-qt/resources/component_catalog.json b/fincept-qt/resources/component_catalog.json
+index 1f03d0d..7910921 100644
+--- a/fincept-qt/resources/component_catalog.json
++++ b/fincept-qt/resources/component_catalog.json
+@@ -6,7 +6,6 @@
+     { "id": "watchlist",         "title": "Watchlist",          "category": "Core",        "description": "Symbol lists with live quotes",                             "tags": ["watchlist","quotes","symbols"] },
+     { "id": "news",              "title": "News",               "category": "Core",        "description": "Global news wire with category filters and sentiment",     "tags": ["news","wire","headlines"] },
+ 
+-    { "id": "crypto_center",     "title": "Crypto Center",      "category": "Crypto",      "description": "Connect your Solana wallet, view $FNCPT + SOL balances",   "tags": ["wallet","solana","fncpt","crypto","balance","phantom"] },
+     { "id": "crypto_trading",    "title": "Crypto Trading",     "category": "Trading",     "description": "Order entry + real-time book for Kraken / HyperLiquid",    "tags": ["crypto","trading","order"] },
+     { "id": "equity_trading",    "title": "Equity Trading",     "category": "Trading",     "description": "Multi-account equity trading across 16+ brokers",          "tags": ["equity","trading","brokers"] },
+     { "id": "algo_trading",      "title": "Algo Trading",       "category": "Trading",     "description": "Strategy runner, order router, and execution analytics",   "tags": ["algo","strategy","execution"] },
+diff --git a/fincept-qt/src/app/WindowFrame.cpp b/fincept-qt/src/app/WindowFrame.cpp
+index 99494b9..64bea64 100644
+--- a/fincept-qt/src/app/WindowFrame.cpp
++++ b/fincept-qt/src/app/WindowFrame.cpp
+@@ -46,7 +46,7 @@
+ #include "screens/code_editor/CodeEditorScreen.h"
+ #include "screens/common/ISectionLinked.h"
+ #include "screens/common/IStatefulScreen.h"
+-#include "screens/crypto_center/CryptoCenterScreen.h"
++// FOSSberg: the Crypto Center is removed (pruning.list).
+ #include "screens/crypto_trading/CryptoTradingScreen.h"
+ #include "screens/dashboard/DashboardScreen.h"
+ #include "screens/data_mapping/DataMappingScreen.h"
+diff --git a/fincept-qt/src/app/WindowFrame_Setup.cpp b/fincept-qt/src/app/WindowFrame_Setup.cpp
+index 52c5e40..7fce501 100644
+--- a/fincept-qt/src/app/WindowFrame_Setup.cpp
++++ b/fincept-qt/src/app/WindowFrame_Setup.cpp
+@@ -35,7 +35,7 @@
+ #include "screens/calendars/CalendarsScreen.h"
+ #include "screens/chat_mode/ChatModeScreen.h"
+ #include "screens/code_editor/CodeEditorScreen.h"
+-#include "screens/crypto_center/CryptoCenterScreen.h"
++// FOSSberg: the Crypto Center is removed (pruning.list).
+ #include "screens/crypto_trading/CryptoTradingScreen.h"
+ #include "screens/dashboard/DashboardScreen.h"
+ #include "screens/data_mapping/DataMappingScreen.h"
+@@ -259,7 +259,7 @@ void WindowFrame::setup_dock_screens() {
+     dock_router_->register_factory("ai_quant_lab", [](QWidget* parent) { return new screens::AIQuantLabScreen(parent); });
+     dock_router_->register_factory("quantlib", [](QWidget* parent) { return new screens::QuantLibScreen(parent); });
+     dock_router_->register_factory("economics", [](QWidget* parent) { return new screens::EconomicsScreen(parent); });
+-    dock_router_->register_factory("crypto_center", [](QWidget* parent) { return new screens::CryptoCenterScreen(parent); });
++    // FOSSberg: no Crypto Center, a hub for Fincept's $FNCPT token (pruning.list).
+     dock_router_->register_factory("gov_data", [](QWidget* parent) { return new screens::GovDataScreen(parent); });
+     dock_router_->register_factory("dbnomics", [](QWidget* parent) { return new screens::DBnomicsScreen(parent); });
+     dock_router_->register_factory("akshare", [](QWidget* parent) { return new screens::AkShareScreen(parent); });
+diff --git a/fincept-qt/src/app/main.cpp b/fincept-qt/src/app/main.cpp
+index 52eba76..97c3c2e 100644
+--- a/fincept-qt/src/app/main.cpp
++++ b/fincept-qt/src/app/main.cpp
+@@ -57,8 +57,6 @@
+ #include "services/agents/AgentService.h"
+ #include "services/alpha_arena/ArenaEngine.h"
+ #include "services/alpha_arena/ArenaSelftest.h"
+-#include "services/billing/FeeDiscountService.h"
+-#include "services/billing/TierService.h"
+ #include "services/cloud/AgentConfigCloudAdapter.h"
+ #include "services/cloud/CloudSyncEngine.h"
+ #include "services/cloud/DashboardCloudAdapter.h"
+@@ -93,18 +91,11 @@
+ #include "services/polymarket/PolymarketWebSocket.h"
+ #include "services/prediction/PredictionCredentialStore.h"
+ #include "services/prediction/PredictionExchangeRegistry.h"
+-#include "services/prediction/fincept_internal/FinceptInternalAdapter.h"
+ #include "services/prediction/kalshi/KalshiAdapter.h"
+ #include "services/prediction/polymarket/PolymarketAdapter.h"
+ #include "services/relationship_map/RelationshipMapService.h"
+ #include "services/report_builder/ReportBuilderService.h"
+ #include "services/updater/UpdateService.h"
+-#include "services/wallet/BuybackBurnService.h"
+-#include "services/wallet/RealYieldService.h"
+-#include "services/wallet/StakingService.h"
+-#include "services/wallet/TokenMetadataService.h"
+-#include "services/wallet/TreasuryService.h"
+-#include "services/wallet/WalletService.h"
+ #include "storage/HistoricalDataStore.h"
+ #include "storage/StorageManager.h"
+ #include "storage/repositories/NewsArticleRepository.h"
+@@ -854,7 +845,7 @@ int main(int argc, char* argv[]) {
+     fincept::services::maritime::PortsCatalog::instance().ensure_registered_with_hub();
+     fincept::services::RelationshipMapService::instance().ensure_registered_with_hub();
+     fincept::services::ma::MAAnalyticsService::instance().ensure_registered_with_hub();
+-    fincept::wallet::TokenMetadataService::instance().load_from_storage();
++    // FOSSberg: no token metadata to load; the Crypto Center and its wallet are removed.
+ 
+     // ── Pre-warm the dashboard topics ────────────────────────────────────────
+     // The user spends real time on the login / setup / recovery flow before
+@@ -957,10 +948,7 @@ int main(int argc, char* argv[]) {
+             auto& reg = fincept::services::prediction::PredictionExchangeRegistry::instance();
+             reg.register_adapter(std::make_unique<fincept::services::prediction::polymarket_ns::PolymarketAdapter>());
+             reg.register_adapter(std::make_unique<fincept::services::prediction::kalshi_ns::KalshiAdapter>());
+-            // Fincept internal prediction-market adapter (demo mode until
+-            // `fincept.markets_endpoint` is configured).
+-            reg.register_adapter(
+-                std::make_unique<fincept::services::prediction::fincept_internal::FinceptInternalAdapter>());
++            // FOSSberg: no "Fincept (Demo)" exchange; its sample markets settled in $FNCPT.
+ 
+             // Hydrate credentials from SecureStorage if previously saved.
+             if (auto* pm = dynamic_cast<fincept::services::prediction::polymarket_ns::PolymarketAdapter*>(
+@@ -976,9 +964,6 @@ int main(int argc, char* argv[]) {
+                 // (prediction:kalshi:price:*, prediction:kalshi:orderbook:*) with the hub.
+                 ks->ensure_registered_with_hub();
+             }
+-            if (auto* fi = reg.adapter(QStringLiteral("fincept"))) {
+-                fi->ensure_registered_with_hub();
+-            }
+         }
+         // Specialized data sources.
+         fincept::services::DBnomicsService::instance().ensure_registered_with_hub();
+@@ -1025,87 +1010,9 @@ int main(int argc, char* argv[]) {
+ 
+     // ── Group 3: wallet / treasury / billing + broker session monitor ───────
+     auto init_wallet_treasury_and_monitors = []() {
+-        // Token metadata refresh — network call to Jupiter aggregator.
+-        fincept::wallet::TokenMetadataService::instance().refresh_from_jupiter_async();
+-        // Wallet — `wallet:balance:*`, `market:price:token:*`.
+-        fincept::wallet::WalletService::instance().ensure_registered_with_hub();
+-        fincept::wallet::WalletService::instance().restore_from_storage();
+-
+-        // Fee-discount eligibility producer (display only; the discount is planned and not applied anywhere).
+-        {
+-            static fincept::billing::FeeDiscountService discount_service;
+-            auto& hub = fincept::datahub::DataHub::instance();
+-            hub.register_producer(&discount_service);
+-            fincept::datahub::TopicPolicy p;
+-            p.ttl_ms = 60 * 1000;
+-            p.min_interval_ms = 15 * 1000;
+-            hub.set_policy_pattern(QStringLiteral("billing:fncpt_discount:*"), p);
+-        }
+-
+-        // Buyback & burn / treasury producers (treasury:*).
+-        {
+-            static fincept::wallet::BuybackBurnService buyback_burn_service;
+-            static fincept::wallet::TreasuryService treasury_service;
+-            auto& hub = fincept::datahub::DataHub::instance();
+-            hub.register_producer(&buyback_burn_service);
+-            hub.register_producer(&treasury_service);
+-
+-            fincept::datahub::TopicPolicy epoch_p;
+-            epoch_p.ttl_ms = 60 * 1000;
+-            epoch_p.min_interval_ms = 30 * 1000;
+-            hub.set_policy_pattern(QStringLiteral("treasury:buyback_epoch"), epoch_p);
+-
+-            fincept::datahub::TopicPolicy burn_p;
+-            burn_p.ttl_ms = 5 * 60 * 1000;
+-            burn_p.min_interval_ms = 60 * 1000;
+-            hub.set_policy_pattern(QStringLiteral("treasury:burn_total"), burn_p);
+-
+-            fincept::datahub::TopicPolicy supply_p;
+-            supply_p.ttl_ms = 60 * 60 * 1000;
+-            supply_p.min_interval_ms = 5 * 60 * 1000;
+-            hub.set_policy_pattern(QStringLiteral("treasury:supply_history"), supply_p);
+-
+-            fincept::datahub::TopicPolicy reserves_p;
+-            reserves_p.ttl_ms = 5 * 60 * 1000;
+-            reserves_p.min_interval_ms = 60 * 1000;
+-            hub.set_policy_pattern(QStringLiteral("treasury:reserves"), reserves_p);
+-
+-            fincept::datahub::TopicPolicy runway_p;
+-            runway_p.ttl_ms = 5 * 60 * 1000;
+-            runway_p.min_interval_ms = 60 * 1000;
+-            hub.set_policy_pattern(QStringLiteral("treasury:runway"), runway_p);
+-        }
+-
+-        // STAKE tab producers (veFNCPT lock + real-yield + tier system).
+-        {
+-            auto& hub = fincept::datahub::DataHub::instance();
+-            hub.register_producer(&fincept::wallet::StakingService::instance());
+-            hub.register_producer(&fincept::wallet::RealYieldService::instance());
+-            hub.register_producer(&fincept::billing::TierService::instance());
+-
+-            fincept::datahub::TopicPolicy locks_p;
+-            locks_p.ttl_ms = 60 * 1000;
+-            locks_p.min_interval_ms = 30 * 1000;
+-            hub.set_policy_pattern(QStringLiteral("wallet:locks:*"), locks_p);
+-            hub.set_policy_pattern(QStringLiteral("wallet:vefncpt:*"), locks_p);
+-
+-            fincept::datahub::TopicPolicy yield_p;
+-            yield_p.ttl_ms = 5 * 60 * 1000;
+-            yield_p.min_interval_ms = 60 * 1000;
+-            hub.set_policy_pattern(QStringLiteral("wallet:yield:*"), yield_p);
+-
+-            fincept::datahub::TopicPolicy revenue_p;
+-            revenue_p.ttl_ms = 60 * 60 * 1000;
+-            revenue_p.min_interval_ms = 5 * 60 * 1000;
+-            hub.set_policy_pattern(QStringLiteral("treasury:revenue"), revenue_p);
+-
+-            // billing:tier:* derived from wallet:vefncpt:* — TTL is just a
+-            // safety net; the service republishes whenever vefncpt emits.
+-            fincept::datahub::TopicPolicy tier_p;
+-            tier_p.ttl_ms = 60 * 1000;
+-            tier_p.min_interval_ms = 15 * 1000;
+-            hub.set_policy_pattern(QStringLiteral("billing:tier:*"), tier_p);
+-        }
++        // FOSSberg: the wallet, treasury, staking and $FNCPT tier producers are
++        // removed with the Crypto Center, and so is the token-list download from
++        // api.jup.ag that ran at every start.
+ 
+         // Broker session monitor — re-validates each connected broker account's
+         // access token on a 5-min cadence and silently refreshes where supported
+diff --git a/fincept-qt/src/core/command/CommandSeed.cpp b/fincept-qt/src/core/command/CommandSeed.cpp
+index fd30de4..7e9f53a 100644
+--- a/fincept-qt/src/core/command/CommandSeed.cpp
++++ b/fincept-qt/src/core/command/CommandSeed.cpp
+@@ -119,8 +119,7 @@ const ScreenRow kScreens[] = {
+      QT_TRANSLATE_NOOP("CommandSeed", "API integration & schema transform")},
+     {"trade_viz", QT_TRANSLATE_NOOP("CommandSeed", "Trade Visualization"), "tradeviz, tradegraph", "trade, visualization, flow",
+      QT_TRANSLATE_NOOP("CommandSeed", "Trade flow visualization")},
+-    {"crypto_center", QT_TRANSLATE_NOOP("CommandSeed", "Crypto Center"), "cc, cryptocenter, wallet", "crypto, wallet, solana, fncpt",
+-     QT_TRANSLATE_NOOP("CommandSeed", "Solana wallet — $FNCPT and SOL balances")},
++    // FOSSberg: no Crypto Center row; the screen is removed (pruning.list).
+     {"file_manager", QT_TRANSLATE_NOOP("CommandSeed", "File Manager"), "files, filemanager, fm", "files, documents, uploads, imports",
+      QT_TRANSLATE_NOOP("CommandSeed", "Managed files and imports")},
+     {"docs", QT_TRANSLATE_NOOP("CommandSeed", "Docs"), "docs, manual, documentation", "docs, manual, guide",
+@@ -473,7 +472,7 @@ const DocRow kDocs[] = {
+     {"watchlist", QT_TRANSLATE_NOOP("CommandSeed", "Guide: Watchlist"), "how to"},
+     {"screener", QT_TRANSLATE_NOOP("CommandSeed", "Guide: Screener"), "how to"},
+     {"crypto_trading", QT_TRANSLATE_NOOP("CommandSeed", "Guide: Crypto Trading"), "how to"},
+-    {"crypto_center", QT_TRANSLATE_NOOP("CommandSeed", "Guide: Crypto Center"), "how to"},
++    // FOSSberg: no Crypto Center guide; the screen and its docs page are removed.
+     {"equity_trading", QT_TRANSLATE_NOOP("CommandSeed", "Guide: Equity Trading"), "how to, broker"},
+     {"fno", QT_TRANSLATE_NOOP("CommandSeed", "Guide: F&O"), "how to"},
+     {"algo_trading", QT_TRANSLATE_NOOP("CommandSeed", "Guide: Algo Trading"), "how to"},
+diff --git a/fincept-qt/src/datahub/DataHubMetaTypes.cpp b/fincept-qt/src/datahub/DataHubMetaTypes.cpp
+index 518f99f..58f7718 100644
+--- a/fincept-qt/src/datahub/DataHubMetaTypes.cpp
++++ b/fincept-qt/src/datahub/DataHubMetaTypes.cpp
+@@ -92,35 +92,7 @@ void register_metatypes() {
+     qRegisterMetaType<fincept::services::maritime::VesselHistoryPage>("fincept::services::maritime::VesselHistoryPage");
+     qRegisterMetaType<fincept::relmap::RelationshipData>("fincept::relmap::RelationshipData");
+ 
+-    // Crypto / Wallet (Phase 1 + Phase 2 Stage 2A.5 multi-token holdings)
+-    qRegisterMetaType<fincept::wallet::WalletBalance>("fincept::wallet::WalletBalance");
+-    qRegisterMetaType<fincept::wallet::TokenHolding>("fincept::wallet::TokenHolding");
+-    qRegisterMetaType<fincept::wallet::TokenPrice>("fincept::wallet::TokenPrice");
+-    qRegisterMetaType<fincept::wallet::TokenMetadata>("fincept::wallet::TokenMetadata");
+-    // FncptPrice is a typedef of TokenPrice — register its name as an alias so
+-    // Qt's metatype lookup serves either spelling.
+-    qRegisterMetaType<fincept::wallet::FncptPrice>("fincept::wallet::FncptPrice");
+-    // Phase 2 §2B activity feed — vector form is what publishes on the topic.
+-    qRegisterMetaType<fincept::wallet::ParsedActivity>("fincept::wallet::ParsedActivity");
+-    qRegisterMetaType<QVector<fincept::wallet::ParsedActivity>>("QVector<fincept::wallet::ParsedActivity>");
+-    // Phase 2 §2C fee-discount eligibility.
+-    qRegisterMetaType<fincept::wallet::FncptDiscount>("fincept::wallet::FncptDiscount");
+-
+-    // Phase 5 — buyback & burn dashboard (terminal-wide treasury:* topics).
+-    qRegisterMetaType<fincept::wallet::BuybackEpoch>("fincept::wallet::BuybackEpoch");
+-    qRegisterMetaType<fincept::wallet::BurnTotal>("fincept::wallet::BurnTotal");
+-    qRegisterMetaType<fincept::wallet::SupplyHistoryPoint>("fincept::wallet::SupplyHistoryPoint");
+-    qRegisterMetaType<QVector<fincept::wallet::SupplyHistoryPoint>>("QVector<fincept::wallet::SupplyHistoryPoint>");
+-    qRegisterMetaType<fincept::wallet::TreasuryReserves>("fincept::wallet::TreasuryReserves");
+-    qRegisterMetaType<fincept::wallet::TreasuryRunway>("fincept::wallet::TreasuryRunway");
+-
+-    // Phase 3 — STAKE tab (veFNCPT lock + tier system).
+-    qRegisterMetaType<fincept::wallet::LockPosition>("fincept::wallet::LockPosition");
+-    qRegisterMetaType<QVector<fincept::wallet::LockPosition>>("QVector<fincept::wallet::LockPosition>");
+-    qRegisterMetaType<fincept::wallet::VeFncptAggregate>("fincept::wallet::VeFncptAggregate");
+-    qRegisterMetaType<fincept::wallet::YieldSnapshot>("fincept::wallet::YieldSnapshot");
+-    qRegisterMetaType<fincept::wallet::TreasuryRevenue>("fincept::wallet::TreasuryRevenue");
+-    qRegisterMetaType<fincept::wallet::TierStatus>("fincept::wallet::TierStatus");
++    // FOSSberg: no wallet, treasury, staking or $FNCPT tier types; the Crypto Center is removed.
+ 
+     LOG_DEBUG("DataHub", "Registered 83 payload meta-types");
+ }
+diff --git a/fincept-qt/src/datahub/DataHubMetaTypes.h b/fincept-qt/src/datahub/DataHubMetaTypes.h
+index c1bba73..da4aed5 100644
+--- a/fincept-qt/src/datahub/DataHubMetaTypes.h
++++ b/fincept-qt/src/datahub/DataHubMetaTypes.h
+@@ -28,7 +28,7 @@
+ #include "services/options/OptionChainTypes.h"             // OptionChain, OptionChainRow, Strategy, …
+ #include "services/polymarket/PolymarketTypes.h"           // OrderBook
+ #include "services/prediction/PredictionTypes.h"           // PredictionOrderBook, PredictionMarket, …
+-#include "services/wallet/WalletTypes.h" // WalletBalance, TokenHolding, TokenPrice (=FncptPrice), TokenMetadata
++// FOSSberg: no services/wallet/WalletTypes.h; the wallet is removed (pruning.list).
+ #include "trading/TradingTypes.h"        // TickerData, OrderBookData, Candle, TradeData, Broker*
+ 
+ #include <QMetaType>
+diff --git a/fincept-qt/src/mcp/core/UiNavigate.cpp b/fincept-qt/src/mcp/core/UiNavigate.cpp
+index 7bf3f83..0863cf4 100644
+--- a/fincept-qt/src/mcp/core/UiNavigate.cpp
++++ b/fincept-qt/src/mcp/core/UiNavigate.cpp
+@@ -180,10 +180,11 @@ QString list_screens(WindowFrame* f) {
+                  QStringLiteral(" (crypto_trading: crypto only).");
+     // Which screen owns which kind of task. Kept here, not in the tool description: the
+     // description is sent with every request and has a byte budget (tst_mcp_ui_catalog).
++    // FOSSberg: no "coins, on-chain, DeFi = crypto_center"; the Crypto Center is removed.
+     lines << QStringLiteral(
+         "Do the work on the screen that owns it: one company (quote, chart, financials, valuation, peers, "
+         "filings) = equity_research; market overview, indices, movers, sectors = markets; stock orders and "
+-        "positions = equity_trading; crypto orders = crypto_trading; coins, on-chain, DeFi = crypto_center; "
++        "positions = equity_trading; crypto orders = crypto_trading; "
+         "holdings, P&L, allocation, risk = portfolio; watchlists = watchlist; headlines = news; filters and "
+         "stock screens = screener; option chains and strategies = fno; futures, swaps, pricing models = "
+         "derivatives; volatility surfaces = surface_analytics; strategy tests = backtesting; rule-based or "
+diff --git a/fincept-qt/src/screens/docs/DocsScreen.cpp b/fincept-qt/src/screens/docs/DocsScreen.cpp
+index 0760817..8e53a5a 100644
+--- a/fincept-qt/src/screens/docs/DocsScreen.cpp
++++ b/fincept-qt/src/screens/docs/DocsScreen.cpp
+@@ -74,9 +74,10 @@ static QString SIDEBAR_SS() {
+ // Every id returned here must be registered in WindowFrame::setup_dock_screens()
+ // — nav.switch_screen silently ignores an unknown id.
+ static QString docs_screen_target(const QString& topic) {
++    // FOSSberg: no "crypto_center"; the Crypto Center is removed (pruning.list).
+     static const QSet<QString> kScreenTopics = {
+         "dashboard",     "markets",         "news",          "watchlist",       "screener",
+-        "crypto_trading", "crypto_center",  "equity_trading", "fno",            "algo_trading",
++        "crypto_trading", "equity_trading", "fno",            "algo_trading",
+         "backtesting",   "equity_research", "surface_analytics", "derivatives", "portfolio",
+         "ma_analytics",  "ai_quant_lab",    "quantlib",      "ai_chat",         "agent_config",
+         "alpha_arena",   "dbnomics",        "economics",     "akshare",         "gov_data",
+@@ -288,7 +289,7 @@ void DocsScreen::build_sidebar() {
+     // ── Trading ──────────────────────────────────────────────────────────────
+     auto* trading = add_category(tr("TRADING"));
+     add_item(trading, tr("Crypto Trading"), "crypto_trading");
+-    add_item(trading, tr("Crypto Center"), "crypto_center");
++    // FOSSberg: no Crypto Center guide; the screen is removed (pruning.list).
+     add_item(trading, tr("Equity Trading"), "equity_trading");
+     add_item(trading, tr("F&O"), "fno");
+     add_item(trading, tr("Paper Trading"), "paper_trading");
+@@ -388,7 +389,7 @@ void DocsScreen::build_content_pages() {
+ 
+     // Trading
+     add("crypto_trading", &DocsScreen::page_crypto_trading);
+-    add("crypto_center", &DocsScreen::page_crypto_center);
++    // FOSSberg: page_crypto_center() is removed with the Crypto Center.
+     add("equity_trading", &DocsScreen::page_equity_trading);
+     add("fno", &DocsScreen::page_fno);
+     add("paper_trading", &DocsScreen::page_paper_trading);
+@@ -955,7 +956,7 @@ const DocsLinkRow kDocsLinkRows[] = {
+     {"screener", QT_TRANSLATE_NOOP("fincept::screens::DocsScreen", "Guide: Screener"), "stock screen, filter"},
+     {"crypto_trading", QT_TRANSLATE_NOOP("fincept::screens::DocsScreen", "Guide: Crypto Trading"),
+      "bitcoin, exchanges, kraken, binance"},
+-    {"crypto_center", QT_TRANSLATE_NOOP("fincept::screens::DocsScreen", "Guide: Crypto Center"), "crypto, wallet"},
++    // FOSSberg: no "Guide: Crypto Center"; the screen is removed (pruning.list).
+     {"equity_trading", QT_TRANSLATE_NOOP("fincept::screens::DocsScreen", "Guide: Equity Trading"),
+      "broker, stocks, orders"},
+     {"fno", QT_TRANSLATE_NOOP("fincept::screens::DocsScreen", "Guide: F&O"), "options, futures, option chain"},
+diff --git a/fincept-qt/src/screens/docs/DocsScreen.h b/fincept-qt/src/screens/docs/DocsScreen.h
+index 3e0277c..a0b7d85 100644
+--- a/fincept-qt/src/screens/docs/DocsScreen.h
++++ b/fincept-qt/src/screens/docs/DocsScreen.h
+@@ -88,7 +88,7 @@ class DocsScreen : public QWidget, public ISectionLinked {
+ 
+     // Trading
+     QWidget* page_crypto_trading();
+-    QWidget* page_crypto_center();
++    // FOSSberg: page_crypto_center() is removed with the Crypto Center.
+     QWidget* page_equity_trading();
+     QWidget* page_fno();
+     QWidget* page_paper_trading();
+diff --git a/fincept-qt/src/screens/docs/DocsScreen_Pages_Trading.cpp b/fincept-qt/src/screens/docs/DocsScreen_Pages_Trading.cpp
+index 956a50b..f566de0 100644
+--- a/fincept-qt/src/screens/docs/DocsScreen_Pages_Trading.cpp
++++ b/fincept-qt/src/screens/docs/DocsScreen_Pages_Trading.cpp
+@@ -86,21 +86,7 @@ QWidget* DocsScreen::page_crypto_trading() {
+     return scroll;
+ }
+ 
+-QWidget* DocsScreen::page_crypto_center() {
+-    return make_page(
+-        tr("CRYPTO CENTER"), tr("Wallet hub with holdings, trading and activity"),
+-        {
+-            {tr("OVERVIEW"), tr("Crypto Center is the wallet-centred companion to Crypto Trading. Connect a wallet "
+-                                "with CONNECT WALLET and a holdings bar stays visible above the tabs while you work.")},
+-            {tr("TABS"), tr("■  HOME — Holdings and token overview panels\n"
+-                            "■  TRADE — Swap tokens from the connected wallet\n"
+-                            "■  ACTIVITY — History of the actions taken from this wallet\n"
+-                            "■  MARKETS, STAKE, ROADMAP — Market list, staking and what is coming next\n"
+-                            "■  SETTINGS — Mode toggle, data-provider key and slippage")},
+-            {tr("SAFETY"), tr("■  Wallet actions open a confirmation summary before anything is signed — read it\n"
+-                              "■  If the connection is not completed the screen tells you why and stays disconnected")},
+-        });
+-}
++// FOSSberg: page_crypto_center() is removed with the Crypto Center (pruning.list).
+ 
+ QWidget* DocsScreen::page_equity_trading() {
+     return make_page(
+diff --git a/fincept-qt/src/screens/polymarket/ExchangePresentation.cpp b/fincept-qt/src/screens/polymarket/ExchangePresentation.cpp
+index 7162243..4fc9594 100644
+--- a/fincept-qt/src/screens/polymarket/ExchangePresentation.cpp
++++ b/fincept-qt/src/screens/polymarket/ExchangePresentation.cpp
+@@ -212,23 +212,7 @@ ExchangePresentation ExchangePresentation::for_adapter(const pred::PredictionExc
+ ExchangePresentation ExchangePresentation::for_id(const QString& exchange_id) {
+     if (exchange_id == QStringLiteral("kalshi"))
+         return for_kalshi();
+-    if (exchange_id == QStringLiteral("fincept")) {
+-        // The registry also offers "Fincept Internal" (demo markets). It used to fall
+-        // through to Polymarket's profile, so the status bar read "POLYMARKET", the
+-        // confirm dialog said "on Polymarket", and the Holders / Comments / Related /
+-        // Leaderboard extras (which only exist on Polymarket) were shown empty.
+-        ExchangePresentation p = for_polymarket();
+-        p.exchange_id = QStringLiteral("fincept");
+-        // Sample markets only, no trading — the brand in the status bar / dialogs says so.
+-        p.display_name = QStringLiteral("Fincept (Demo)");
+-        p.currency = QStringLiteral("FNCPT"); // demo markets settle in $FNCPT (printed as the code)
+-        p.view_names = {QStringLiteral("MARKETS"), QStringLiteral("EVENTS")};
+-        p.default_view = QStringLiteral("MARKETS");
+-        p.has_open_interest = false;
+-        p.has_polymarket_extras = false;
+-        p.has_leaderboard = false;
+-        return p;
+-    }
++    // FOSSberg: no "Fincept (Demo)" profile; that exchange is removed (pruning.list).
+     return for_polymarket();
+ }
+ 
+diff --git a/fincept-qt/src/screens/polymarket/ExchangePresentation.h b/fincept-qt/src/screens/polymarket/ExchangePresentation.h
+index 803372f..cc715c8 100644
+--- a/fincept-qt/src/screens/polymarket/ExchangePresentation.h
++++ b/fincept-qt/src/screens/polymarket/ExchangePresentation.h
+@@ -42,8 +42,9 @@ struct ExchangePresentation {
+     QColor accent_dim; // subtle tint for backgrounds
+ 
+     // Currency + number formatting.
+-    /// Settlement currency CODE of the venue: "USDC" (Polymarket), "USD" (Kalshi),
+-    /// "FNCPT" (Fincept demo). Money on this exchange — volume, liquidity, cost,
++    /// Settlement currency CODE of the venue: "USDC" (Polymarket), "USD" (Kalshi).
++    /// FOSSberg: the "FNCPT" Fincept demo exchange is removed.
++    /// Money on this exchange — volume, liquidity, cost,
+     /// balances, P&L — is printed with ui::formatting::money(v, currency), never
+     /// converted (the venue's own figures).
+     QString currency;
+diff --git a/fincept-qt/src/screens/polymarket/PolymarketCommandBar.cpp b/fincept-qt/src/screens/polymarket/PolymarketCommandBar.cpp
+index 194d81a..516871b 100644
+--- a/fincept-qt/src/screens/polymarket/PolymarketCommandBar.cpp
++++ b/fincept-qt/src/screens/polymarket/PolymarketCommandBar.cpp
+@@ -463,12 +463,11 @@ void PolymarketCommandBar::set_loading(bool loading) {
+ void PolymarketCommandBar::set_ws_status(bool connected) {
+     ws_connected_ = connected;
+     // Say what "OFF" means. Kalshi's streaming client is a stub (it needs signed WS
+-    // headers that aren't wired yet) and the Fincept demo adapter has no feed at all,
+-    // so for those the indicator can never turn on — that read as a broken connection.
++    // headers that aren't wired yet), so for it the indicator can never turn on —
++    // that read as a broken connection. (FOSSberg: the Fincept demo adapter is removed.)
+     if (connected) {
+         ws_indicator_->setToolTip(tr("Live WebSocket feed connected"));
+-    } else if (presentation_.exchange_id == QStringLiteral("kalshi") ||
+-               presentation_.exchange_id == QStringLiteral("fincept")) {
++    } else if (presentation_.exchange_id == QStringLiteral("kalshi")) {
+         ws_indicator_->setToolTip(tr("Live streaming is not available for %1 in this build — prices, books and trades "
+                                      "update when you refresh or re-select a market.")
+                                       .arg(presentation_.display_name));
+diff --git a/fincept-qt/src/screens/polymarket/PolymarketDetailPanel.cpp b/fincept-qt/src/screens/polymarket/PolymarketDetailPanel.cpp
+index ca91486..3895e26 100644
+--- a/fincept-qt/src/screens/polymarket/PolymarketDetailPanel.cpp
++++ b/fincept-qt/src/screens/polymarket/PolymarketDetailPanel.cpp
+@@ -960,14 +960,7 @@ void PolymarketDetailPanel::refresh_account_page() {
+         spec.details = {{tr("Needs"), tr("API key id + RSA private key")},
+                         {tr("Stored in"), tr("the terminal's secure storage")}};
+         spec.details_heading = tr("WHAT YOU NEED");
+-    } else if (presentation_.exchange_id == QStringLiteral("fincept")) {
+-        spec = ui::EmptyState::no_data_spec(
+-            tr("Trading is not open on Fincept markets yet"),
+-            tr("These are sample markets for previewing the exchange. Prices, order book and charts work; orders "
+-               "will open when the Fincept matching engine launches."));
+-        spec.note = tr("PREVIEW");
+-        spec.note_tone = ui::EmptyState::Tone::Info;
+-    } else {
++    } else { // FOSSberg: no branch for the Fincept demo exchange, which is removed.
+         spec = ui::EmptyState::no_data_spec(
+             tr("Connect a Polymarket account to trade"),
+             tr("Polymarket orders are signed with your wallet key. Add the key and your Polymarket account "
+diff --git a/fincept-qt/src/screens/polymarket/PolymarketScreen.cpp b/fincept-qt/src/screens/polymarket/PolymarketScreen.cpp
+index 680b9dc..63461b7 100644
+--- a/fincept-qt/src/screens/polymarket/PolymarketScreen.cpp
++++ b/fincept-qt/src/screens/polymarket/PolymarketScreen.cpp
+@@ -953,13 +953,7 @@ void PolymarketScreen::fetch_chart_history(bool show_loading) {
+     auto* a = active_adapter();
+     if (!a)
+         return;
+-    if (wired_adapter_id_ == QStringLiteral("fincept")) {
+-        // The Fincept preview has no price history (every request answers "demo
+-        // preview"): say so instead of showing a failure with RETRY.
+-        detail_panel_->set_load_unavailable(PolymarketDetailPanel::Load::Chart,
+-                                            tr("Price history is not part of the Fincept markets preview."));
+-        return;
+-    }
++    // FOSSberg: no special case for the Fincept demo exchange, which is removed.
+     if (show_loading)
+         detail_panel_->set_loading(PolymarketDetailPanel::Load::Chart);
+     const int idx = qBound(0, chart_outcome_idx_, static_cast<int>(selected_market_.outcomes.size()) - 1);
+diff --git a/fincept-qt/src/ui/navigation/ToolBar.cpp b/fincept-qt/src/ui/navigation/ToolBar.cpp
+index d8ed762..d64b7c1 100644
+--- a/fincept-qt/src/ui/navigation/ToolBar.cpp
++++ b/fincept-qt/src/ui/navigation/ToolBar.cpp
+@@ -806,8 +806,7 @@ QMenu* ToolBar::build_navigate_menu() {
+     nav(trd, tr("F&&O"), "fno");
+     nav(trd, tr("Watchlist"), "watchlist");
+ 
+-    auto* crypto = add_sub(tr("Crypto"));
+-    nav(crypto, tr("Crypto Center"), "crypto_center");
++    // FOSSberg: no Crypto submenu; its only entry, the Crypto Center, is removed (pruning.list).
+ 
+     auto* res = add_sub(tr("Research & Intelligence"));
+     nav(res, tr("Equity Research"), "equity_research");
+diff --git a/fincept-qt/tests/tst_agent_risk_marker_guard.cpp b/fincept-qt/tests/tst_agent_risk_marker_guard.cpp
+index b027d72..369c750 100644
+--- a/fincept-qt/tests/tst_agent_risk_marker_guard.cpp
++++ b/fincept-qt/tests/tst_agent_risk_marker_guard.cpp
+@@ -79,13 +79,7 @@ const Pin kPins[] = {
+     {"screens/chat_mode/ChatAgentPanel.cpp", "mcp_save", "account", 1},
+     {"screens/common/PaperBlotterPanel.cpp", "exit_btn", "order", 1},
+     {"screens/common/PaperBlotterPanel.cpp", "square_all_btn_", "order", 1},
+-    {"screens/crypto_center/CryptoCenterScreen.cpp", "strip_connect_button_", "account", 1},
+-    {"screens/crypto_center/WalletActionConfirmDialog.cpp", "primary_button_", "money", 1},
+-    {"screens/crypto_center/panels/LockPanel.cpp", "lock_button_", "money", 1},
+-    {"screens/crypto_center/panels/SwapPanel.cpp", "swap_button_", "money", 1},
+-    {"screens/crypto_center/tabs/HomeTab.cpp", "disconnect_button_", "account", 1},
+-    {"screens/crypto_center/tabs/SettingsTab.cpp", "helius_clear_button_", "account", 1},
+-    {"screens/crypto_center/tabs/SettingsTab.cpp", "helius_save_button_", "account", 1},
++    // FOSSberg: no Crypto Center rows; the screen is removed (pruning.list).
+     {"screens/crypto_trading/CryptoBottomPanel.cpp", "cancel_all_btn_", "order", 1},
+     {"screens/crypto_trading/CryptoBottomPanel.cpp", "cancel_btn", "order", 2},
+     {"screens/crypto_trading/CryptoBottomPanel.cpp", "close_act", "order", 1},

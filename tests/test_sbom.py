@@ -212,7 +212,7 @@ class SbomTests(unittest.TestCase):
 
 class RepositorySbomTests(unittest.TestCase):
     def test_bundled_ini_is_valid(self) -> None:
-        self.assertEqual(len(read_bundled(REPO / "sbom" / "bundled.ini")), 3)
+        self.assertEqual(len(read_bundled(REPO / "sbom" / "bundled.ini")), 2)
 
     def test_committed_sbom_matches_the_pin(self) -> None:
         sbom = json.loads((REPO / "sbom" / "fossberg-terminal.cdx.json").read_text(encoding="utf-8"))

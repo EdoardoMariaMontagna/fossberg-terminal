@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:b159607a-3494-5110-9da7-77346fb1890d",
+  "serialNumber": "urn:uuid:cf847952-eba9-5298-80a9-c5b23939be60",
   "version": 1,
   "metadata": {
     "tools": {
@@ -105,7 +105,7 @@
         },
         {
           "name": "fossberg:declared-in",
-          "value": "fincept-qt/CMakeLists.txt:834"
+          "value": "fincept-qt/CMakeLists.txt:835"
         }
       ],
       "purl": "pkg:github/orlp/ed25519@b1f19fab4aebe607805620d25a5e42566ce46a0e"
@@ -263,7 +263,7 @@
         },
         {
           "name": "fossberg:declared-in",
-          "value": "fincept-qt/CMakeLists.txt:4718"
+          "value": "fincept-qt/CMakeLists.txt:4638"
         },
         {
           "name": "fossberg:status",
@@ -308,7 +308,7 @@
         },
         {
           "name": "fossberg:declared-in",
-          "value": "fincept-qt/CMakeLists.txt:4258"
+          "value": "fincept-qt/CMakeLists.txt:4190"
         }
       ]
     },
@@ -353,7 +353,7 @@
         },
         {
           "name": "fossberg:declared-in",
-          "value": "fincept-qt/CMakeLists.txt:654, fincept-qt/CMakeLists.txt:4265"
+          "value": "fincept-qt/CMakeLists.txt:654, fincept-qt/CMakeLists.txt:4197"
         }
       ]
     },
@@ -373,7 +373,7 @@
         },
         {
           "name": "fossberg:declared-in",
-          "value": "fincept-qt/CMakeLists.txt:657, fincept-qt/CMakeLists.txt:4268"
+          "value": "fincept-qt/CMakeLists.txt:657, fincept-qt/CMakeLists.txt:4200"
         }
       ]
     },
@@ -3236,46 +3236,6 @@
     },
     {
       "type": "library",
-      "bom-ref": "bundled:fincept-qt/resources/wallet/vendor/web3.js",
-      "name": "@solana/web3.js",
-      "version": "1.95.8",
-      "properties": [
-        {
-          "name": "fossberg:category",
-          "value": "bundled"
-        },
-        {
-          "name": "fossberg:path",
-          "value": "fincept-qt/resources/wallet/vendor/web3.js"
-        },
-        {
-          "name": "fossberg:evidence",
-          "value": "Upstream's resources/wallet/vendor/README.md records version 1.95.8 (IIFE build via unpkg, 2026-04-28) with this SHA-256; the npm registry lists it under MIT. The bundle also embeds other packages, among them buffer, noble-hashes and noble-curves, each marked MIT in its own header."
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "a759deca1b65df140e8dda5ad8645c19579536bf822e5c0c7e4adb7793a5bd08"
-        }
-      ],
-      "purl": "pkg:npm/%40solana/web3.js@1.95.8",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "externalReferences": [
-        {
-          "type": "website",
-          "url": "https://github.com/solana-labs/solana-web3.js"
-        }
-      ]
-    },
-    {
-      "type": "library",
       "bom-ref": "bundled:fincept-qt/resources/charts/vendor/klinecharts.min.js",
       "name": "KLineChart",
       "version": "9.8.10",
@@ -3506,7 +3466,6 @@
         "pypi:yfinance==0.2.66",
         "pypi:zipline-reloaded>=3.0",
         "pypi:zstandard==0.25.0",
-        "bundled:fincept-qt/resources/wallet/vendor/web3.js",
         "bundled:fincept-qt/resources/charts/vendor/klinecharts.min.js",
         "bundled:fincept-qt/third_party/qzip"
       ]
