@@ -105,11 +105,11 @@ jobs:
           # flatpak-builder --run mounts the build through rofiles-fuse, which does not work in this
           # container and cannot be turned off for --run, so call flatpak build directly, as it would.
           flatpak build --with-appdir --env=QT_QPA_PLATFORM=offscreen \
-            build/flatpak/app FinceptTerminal --smoke-test
+            build/flatpak/app fossberg-terminal --smoke-test
 
       - name: Check that the terminal follows the proxy settings and never proxies loopback
         if: steps.scope.outputs.build == 'true'
         timeout-minutes: 5
         run: |
           flatpak build --with-appdir --env=QT_QPA_PLATFORM=offscreen \
-            build/flatpak/app FinceptTerminal --selftest-system-proxy
+            build/flatpak/app fossberg-terminal --selftest-system-proxy

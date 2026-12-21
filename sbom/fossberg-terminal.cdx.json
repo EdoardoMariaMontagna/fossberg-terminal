@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:cf847952-eba9-5298-80a9-c5b23939be60",
+  "serialNumber": "urn:uuid:653d559a-fafa-5721-ac35-aff1c0fa6055",
   "version": 1,
   "metadata": {
     "tools": {
@@ -263,7 +263,7 @@
         },
         {
           "name": "fossberg:declared-in",
-          "value": "fincept-qt/CMakeLists.txt:4638"
+          "value": "fincept-qt/CMakeLists.txt:4640"
         },
         {
           "name": "fossberg:status",
@@ -308,7 +308,7 @@
         },
         {
           "name": "fossberg:declared-in",
-          "value": "fincept-qt/CMakeLists.txt:4190"
+          "value": "fincept-qt/CMakeLists.txt:4192"
         }
       ]
     },
@@ -353,7 +353,7 @@
         },
         {
           "name": "fossberg:declared-in",
-          "value": "fincept-qt/CMakeLists.txt:654, fincept-qt/CMakeLists.txt:4197"
+          "value": "fincept-qt/CMakeLists.txt:654, fincept-qt/CMakeLists.txt:4199"
         }
       ]
     },
@@ -373,7 +373,7 @@
         },
         {
           "name": "fossberg:declared-in",
-          "value": "fincept-qt/CMakeLists.txt:657, fincept-qt/CMakeLists.txt:4200"
+          "value": "fincept-qt/CMakeLists.txt:657, fincept-qt/CMakeLists.txt:4202"
         }
       ]
     },

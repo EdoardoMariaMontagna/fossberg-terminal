@@ -1,0 +1,247 @@
+Description: Give the terminal FOSSberg's own identity, so that it and Fincept Terminal can be installed side by side without touching each other's files. Every name the build gives the operating system becomes FOSSberg's: the data folder, the settings store (FOSSberg/FOSSbergTerminal), the single-instance key, the Wayland app id, the desktop entry, the AppStream and bundle ids (all io.github.EdoardoMariaMontagna.FOSSbergTerminal, the Flatpak's app id), the package and launcher names, the temporary-file prefix and the MCP server name it writes into AI clients' configurations. Each is now a CMake cache variable with FOSSberg's value as its default, so an operator's edition can set its own. On Linux the executable is fossberg-terminal. The terminal no longer adopts the com.fincept.terminal folder and the Fincept/FinceptTerminal settings on its first start: they are Fincept Terminal's, and moving them would take them away from it. The Linux desktop entry, the AppStream file, the paths helper of the Python scripts and the Flatpak desktop file carry the new names, which CMake checks. The installer, the uninstallers and upstream's release pipeline still carry Fincept Community's names: the installer is refused, the uninstallers are not installed (they would delete that edition's data), and their name checks are dropped.
+Serves: Name Policy; roadmap phase 2, patch 5a
+SPDX-FileCopyrightText: 2026 The FOSSberg Terminal contributors
+SPDX-License-Identifier: AGPL-3.0-or-later
+Additional terms under section 7 of the AGPL apply: see ADDITIONAL-TERMS.md
+
+diff --git a/fincept-qt/CMakeLists.txt b/fincept-qt/CMakeLists.txt
+index 8df98a0..7024765 100644
+--- a/fincept-qt/CMakeLists.txt
++++ b/fincept-qt/CMakeLists.txt
+@@ -3777,7 +3777,11 @@ set_source_files_properties(
+ # Fincept/FinceptTerminal and fincept-terminal(.desktop); releases of this
+ # terminal used them too, which made the two corrupt each other's data. None of
+ # the derived names can equal those, and none depends on the version.
+-set(FINCEPT_EDITION_ID "community" CACHE STRING
++# FOSSberg: the edition is FOSSberg Terminal. Every name below is a cache variable
++# with FOSSberg's value as its default, so an operator's edition sets its own
++# names (-D or a -C file) instead of deriving them from FINCEPT_EDITION_ID; the
++# packaging files checked further down must then carry the same names.
++set(FINCEPT_EDITION_ID "fossberg" CACHE STRING
+     "Edition id: names this build's data root, settings store, desktop entry and bundle id")
+ if(NOT FINCEPT_EDITION_ID MATCHES "^[a-z][a-z0-9]*$")
+     message(FATAL_ERROR "FINCEPT_EDITION_ID='${FINCEPT_EDITION_ID}' must be lower-case letters and digits, "
+@@ -3787,26 +3791,29 @@ string(SUBSTRING "${FINCEPT_EDITION_ID}" 0 1 _fincept_ed_head)
+ string(SUBSTRING "${FINCEPT_EDITION_ID}" 1 -1 _fincept_ed_tail)
+ string(TOUPPER "${_fincept_ed_head}" _fincept_ed_head)
+ set(FINCEPT_EDITION_CAMEL "${_fincept_ed_head}${_fincept_ed_tail}")                  # Community
+-set(FINCEPT_EDITION_DATA_DIR_NAME "com.fincept.terminal.${FINCEPT_EDITION_ID}")      # data root folder
++set(FINCEPT_EDITION_APP_ID "io.github.EdoardoMariaMontagna.FOSSbergTerminal")
++set(FINCEPT_EDITION_DATA_DIR_NAME "${FINCEPT_EDITION_APP_ID}" CACHE STRING "Data root folder")
+ # Not "Fincept": the private build's uninstaller deletes HKCU\Software\Fincept
+ # and ~/.cache/Fincept recursively.
+-set(FINCEPT_EDITION_SETTINGS_ORG "Fincept${FINCEPT_EDITION_CAMEL}")                  # QSettings organization
+-set(FINCEPT_EDITION_SETTINGS_APP "FinceptTerminal${FINCEPT_EDITION_CAMEL}")          # QSettings app, WM_CLASS
+-set(FINCEPT_EDITION_DESKTOP_ID "fincept-terminal-${FINCEPT_EDITION_ID}")             # .desktop / icon / app_id
+-set(FINCEPT_EDITION_BUNDLE_ID "com.fincept.terminal.${FINCEPT_EDITION_ID}")          # macOS, AppStream, IFW
++set(FINCEPT_EDITION_SETTINGS_ORG "FOSSberg" CACHE STRING "QSettings organization")
++set(FINCEPT_EDITION_SETTINGS_APP "FOSSbergTerminal" CACHE STRING "QSettings application, WM_CLASS")
++set(FINCEPT_EDITION_DESKTOP_ID "${FINCEPT_EDITION_APP_ID}" CACHE STRING ".desktop, icon and Wayland app_id")
++set(FINCEPT_EDITION_BUNDLE_ID "${FINCEPT_EDITION_APP_ID}" CACHE STRING "macOS bundle id, AppStream id")
+ # The Flatpak app id is already published (release .flatpak bundles); changing
+ # it would strand every installed user's sandbox data. It stays, and the
+ # sandbox (one per app id) plus the edition data root inside it isolate it.
+-set(FINCEPT_EDITION_FLATPAK_ID "in.fincept.FinceptTerminal")
+-set(FINCEPT_EDITION_SHORTCUT_NAME "Fincept Terminal ${FINCEPT_EDITION_CAMEL}")       # Start Menu folder / desktop link
+-set(FINCEPT_EDITION_APP_BUNDLE_NAME "${FINCEPT_EDITION_SHORTCUT_NAME}")               # macOS .app name in the DMG
++# FOSSberg: not Fincept's published app id but FOSSberg's own, the one
++# utils/fossberg_tools/flatpak.py builds.
++set(FINCEPT_EDITION_FLATPAK_ID "${FINCEPT_EDITION_APP_ID}" CACHE STRING "Flatpak app id")
++set(FINCEPT_EDITION_SHORTCUT_NAME "FOSSberg Terminal" CACHE STRING "Start Menu folder, desktop link")
++set(FINCEPT_EDITION_APP_BUNDLE_NAME "${FINCEPT_EDITION_SHORTCUT_NAME}" CACHE STRING "macOS .app name")
+ # The private build's .deb is "fincept-terminal" in /opt/fincept-terminal with
+ # /usr/bin/fincept-terminal: one shared package name made dpkg replace either
+ # edition with the other.
+-set(FINCEPT_EDITION_LINUX_PACKAGE "fincept-terminal-${FINCEPT_EDITION_ID}")          # .deb name, /usr/bin launcher
+-set(FINCEPT_EDITION_LINUX_PREFIX "/opt/${FINCEPT_EDITION_LINUX_PACKAGE}")            # .deb install prefix
+-set(FINCEPT_EDITION_TEMP_PREFIX "fincept-${FINCEPT_EDITION_ID}")                     # instance socket, boot log, screenshots
+-set(FINCEPT_EDITION_MCP_SERVER_NAME "fincept_${FINCEPT_EDITION_ID}")                 # MCP client config entry
++set(FINCEPT_EDITION_LINUX_PACKAGE "fossberg-terminal" CACHE STRING ".deb name, /usr/bin launcher")
++set(FINCEPT_EDITION_LINUX_PREFIX "/opt/${FINCEPT_EDITION_LINUX_PACKAGE}" CACHE STRING ".deb install prefix")
++set(FINCEPT_EDITION_TEMP_PREFIX "fossberg" CACHE STRING "Instance socket, boot log, screenshots")
++set(FINCEPT_EDITION_MCP_SERVER_NAME "fossberg_terminal" CACHE STRING "MCP client config entry")
+ foreach(_fincept_shared "com.fincept.terminal" "Fincept" "FinceptTerminal" "fincept-terminal"
+                         "/opt/fincept-terminal" "fincept" "fincept_terminal" "Fincept Terminal")
+     foreach(_fincept_name FINCEPT_EDITION_DATA_DIR_NAME FINCEPT_EDITION_SETTINGS_ORG FINCEPT_EDITION_SETTINGS_APP
+@@ -3826,20 +3833,10 @@ foreach(_fincept_check
+         "packaging/linux/fincept-terminal.appdata.xml|<id>${FINCEPT_EDITION_BUNDLE_ID}</id>"
+         "packaging/linux/fincept-terminal.appdata.xml|${FINCEPT_EDITION_DESKTOP_ID}.desktop</launchable>"
+         "packaging/flatpak/in.fincept.FinceptTerminal.desktop|StartupWMClass=${FINCEPT_EDITION_SETTINGS_APP}"
+-        "packaging/installer/packages/com.fincept.terminal.core/meta/installscript.qs|${FINCEPT_EDITION_DESKTOP_ID}.desktop"
+-        "packaging/installer/packages/com.fincept.terminal.core/meta/installscript.qs|${FINCEPT_EDITION_SHORTCUT_NAME}.lnk"
+-        "packaging/installer/packages/com.fincept.terminal.core/meta/installscript.qs|${FINCEPT_EDITION_DATA_DIR_NAME}"
+-        "packaging/uninstall/uninstall.sh|PKG_NAME=\"${FINCEPT_EDITION_LINUX_PACKAGE}\""
+-        "packaging/uninstall/uninstall.sh|APP_ID=\"${FINCEPT_EDITION_BUNDLE_ID}\""
+-        "packaging/uninstall/uninstall.sh|MAC_APP_NAME=\"${FINCEPT_EDITION_APP_BUNDLE_NAME}.app\""
+-        "scripts/fincept_paths.py|EDITION_DATA_DIR_NAME = \"${FINCEPT_EDITION_DATA_DIR_NAME}\""
+-        # Release pipeline files live beside fincept-qt/ and are checked only
+-        # when present (a Flatpak or tarball build may carry fincept-qt/ alone).
+-        "?../.github/workflows/release.yml|PREFIX=\"${FINCEPT_EDITION_LINUX_PREFIX}\""
+-        "?../.github/workflows/release.yml|LAUNCHER=\"${FINCEPT_EDITION_LINUX_PACKAGE}\""
+-        "?../.github/workflows/release.yml|Package: ${FINCEPT_EDITION_LINUX_PACKAGE}"
+-        "?../.github/workflows/release.yml|/usr/bin/${FINCEPT_EDITION_LINUX_PACKAGE}"
+-        "?../.github/workflows/release.yml|${FINCEPT_EDITION_APP_BUNDLE_NAME}.app")
++        # FOSSberg: no checks of the installer, uninstaller and release pipeline,
++        # which still carry Fincept Community's names: FOSSberg builds none of
++        # them (FINCEPT_BUILD_INSTALLER is refused, uninstall.sh is not installed).
++        "scripts/fincept_paths.py|EDITION_DATA_DIR_NAME = \"${FINCEPT_EDITION_DATA_DIR_NAME}\"")
+     string(REPLACE "|" ";" _fincept_check "${_fincept_check}")
+     list(GET _fincept_check 0 _fincept_file)
+     list(GET _fincept_check 1 _fincept_text)
+@@ -3915,6 +3912,11 @@ add_executable(FinceptTerminal ${_FINCEPT_EXE_FLAGS}
+     ${_FINCEPT_UPDATER_PLATFORM_SOURCES}
+     ${_FINCEPT_PLATFORM_SOURCES}
+ )
++# FOSSberg: on Linux the executable is fossberg-terminal; the CMake target keeps
++# upstream's name, so every rule that names the target still applies.
++if(UNIX AND NOT APPLE)
++    set_target_properties(FinceptTerminal PROPERTIES OUTPUT_NAME "fossberg-terminal")
++endif()
+ 
+ target_include_directories(FinceptTerminal PRIVATE
+     src
+@@ -4731,11 +4733,7 @@ if(WIN32)
+         install(PROGRAMS "${FINCEPT_YTDLP_TO_BUNDLE}"
+                 DESTINATION "." RENAME "yt-dlp.exe" COMPONENT core)
+     endif()
+-    # Complete uninstaller (app + all user data); see packaging/uninstall/README.md.
+-    install(FILES
+-            "${CMAKE_CURRENT_SOURCE_DIR}/packaging/uninstall/uninstall.cmd"
+-            "${CMAKE_CURRENT_SOURCE_DIR}/packaging/uninstall/uninstall.ps1"
+-            DESTINATION "." COMPONENT core)
++    # FOSSberg: no uninstaller; upstream's still removes Fincept Community's data.
+     # Edition marker beside the exe. The private build installs a
+     # FinceptTerminal.exe too; uninstall.ps1 only removes a folder that carries
+     # this edition's marker.
+@@ -4874,9 +4872,7 @@ else()
+             DESTINATION "share/metainfo"
+             RENAME "${FINCEPT_EDITION_DESKTOP_ID}.appdata.xml" COMPONENT core)
+ 
+-    # Complete uninstaller (app + all user data); see packaging/uninstall/README.md.
+-    install(PROGRAMS "${CMAKE_CURRENT_SOURCE_DIR}/packaging/uninstall/uninstall.sh"
+-            DESTINATION "share/fincept-terminal" COMPONENT core)
++    # FOSSberg: no uninstaller; upstream's still removes Fincept Community's data.
+ 
+     # yt-dlp (if bundled) — private to the app, never in <prefix>/bin: a
+     # `--prefix /usr` install would overwrite the distro's /usr/bin/yt-dlp (#415).
+@@ -4902,6 +4898,11 @@ endif()
+ # .rpm are discontinued.
+ 
+ option(FINCEPT_BUILD_INSTALLER "Generate QtIFW installer via CPack (Windows / macOS)" OFF)
++# FOSSberg: the installer's scripts still carry Fincept Community's names, and its
++# uninstaller would delete that edition's data; FOSSberg has no installer yet.
++if(FINCEPT_BUILD_INSTALLER)
++    message(FATAL_ERROR "FOSSberg Terminal has no installer yet: FINCEPT_BUILD_INSTALLER is not supported.")
++endif()
+ if(FINCEPT_BUILD_INSTALLER AND UNIX AND NOT APPLE)
+     message(FATAL_ERROR
+         "FINCEPT_BUILD_INSTALLER is Windows / macOS only. Linux packages (Flatpak, .deb) are "
+diff --git a/fincept-qt/packaging/flatpak/in.fincept.FinceptTerminal.desktop b/fincept-qt/packaging/flatpak/in.fincept.FinceptTerminal.desktop
+index c013f0d..fafe6ee 100644
+--- a/fincept-qt/packaging/flatpak/in.fincept.FinceptTerminal.desktop
++++ b/fincept-qt/packaging/flatpak/in.fincept.FinceptTerminal.desktop
+@@ -1,13 +1,15 @@
++# FOSSberg: FOSSberg's Flatpak does not ship this file (utils/fossberg_tools/flatpak.py);
++# it carries FOSSberg's names because CMake checks them.
+ [Desktop Entry]
+ Version=1.0
+ Type=Application
+ Name=Fincept Terminal
+ GenericName=Financial Intelligence Terminal
+ Comment=Professional financial data terminal with AI analytics, trading, and market data
+-Exec=FinceptTerminal
++Exec=fossberg-terminal
+ Icon=in.fincept.FinceptTerminal
+ Terminal=false
+-StartupWMClass=FinceptTerminalCommunity
++StartupWMClass=FOSSbergTerminal
+ StartupNotify=true
+ Categories=Finance;Office;Science;
+ Keywords=finance;trading;stocks;crypto;portfolio;AI;analytics;markets;
+diff --git a/fincept-qt/packaging/linux/fincept-terminal.appdata.xml b/fincept-qt/packaging/linux/fincept-terminal.appdata.xml
+index fa25ccd..70b6a8d 100644
+--- a/fincept-qt/packaging/linux/fincept-terminal.appdata.xml
++++ b/fincept-qt/packaging/linux/fincept-terminal.appdata.xml
+@@ -1,7 +1,8 @@
+ <?xml version="1.0" encoding="UTF-8"?>
+ <component type="desktop-application">
+-  <id>com.fincept.terminal.community</id>
+-  <name>Fincept Terminal</name>
++  <!-- FOSSberg: FOSSberg Terminal's id, name and binary; the rest is rewritten with the icons (roadmap patch 5d). -->
++  <id>io.github.EdoardoMariaMontagna.FOSSbergTerminal</id>
++  <name>FOSSberg Terminal</name>
+   <summary>Professional financial intelligence terminal</summary>
+   <developer id="in.fincept">
+     <name>Fincept Corporation</name>
+@@ -23,7 +24,7 @@
+       <li>Geopolitics, prediction markets (Polymarket), maritime tracking</li>
+     </ul>
+   </description>
+-  <launchable type="desktop-id">fincept-terminal-community.desktop</launchable>
++  <launchable type="desktop-id">io.github.EdoardoMariaMontagna.FOSSbergTerminal.desktop</launchable>
+   <url type="homepage">https://github.com/Fincept-Corporation/FinceptTerminal</url>
+   <url type="bugtracker">https://github.com/Fincept-Corporation/FinceptTerminal/issues</url>
+   <url type="help">https://discord.gg/ae87a8ygbN</url>
+@@ -43,7 +44,7 @@
+     </screenshot>
+   </screenshots>
+   <provides>
+-    <binary>FinceptTerminal</binary>
++    <binary>fossberg-terminal</binary>
+   </provides>
+   <releases>
+     <release version="4.5.3" date="2026-11-16">
+diff --git a/fincept-qt/packaging/linux/fincept-terminal.desktop b/fincept-qt/packaging/linux/fincept-terminal.desktop
+index 99ef26f..53c455b 100644
+--- a/fincept-qt/packaging/linux/fincept-terminal.desktop
++++ b/fincept-qt/packaging/linux/fincept-terminal.desktop
+@@ -1,14 +1,15 @@
++# FOSSberg: FOSSberg Terminal's names (fincept-qt/CMakeLists.txt, "Edition identity").
+ [Desktop Entry]
+ Version=1.0
+ Type=Application
+-Name=Fincept Terminal
++Name=FOSSberg Terminal
+ GenericName=Financial Intelligence Terminal
+ Comment=Professional financial data terminal with AI analytics, trading, and market data
+-Exec=FinceptTerminal %U
+-Icon=fincept-terminal-community
++Exec=fossberg-terminal %U
++Icon=io.github.EdoardoMariaMontagna.FOSSbergTerminal
+ Terminal=false
+-StartupWMClass=FinceptTerminalCommunity
++StartupWMClass=FOSSbergTerminal
+ StartupNotify=true
+ Categories=Finance;Office;Science;
+ Keywords=finance;trading;stocks;crypto;portfolio;AI;analytics;markets;
+-X-GNOME-FullName=Fincept Terminal
++X-GNOME-FullName=FOSSberg Terminal
+diff --git a/fincept-qt/scripts/fincept_paths.py b/fincept-qt/scripts/fincept_paths.py
+index 7eef23f..67dc2a0 100644
+--- a/fincept-qt/scripts/fincept_paths.py
++++ b/fincept-qt/scripts/fincept_paths.py
+@@ -43,7 +43,8 @@ from pathlib import Path
+ # (fincept-qt/CMakeLists.txt "Edition identity"): the configure step fails when
+ # this line does not carry it. Never "com.fincept.terminal" - the folder a
+ # separate private build of Fincept Terminal uses.
+-EDITION_DATA_DIR_NAME = "com.fincept.terminal.community"
++# FOSSberg: FOSSberg Terminal's data root.
++EDITION_DATA_DIR_NAME = "io.github.EdoardoMariaMontagna.FOSSbergTerminal"
+ 
+ DATA_DIR_ENV = "FINCEPT_DATA_DIR"
+ 
+diff --git a/fincept-qt/src/app/main.cpp b/fincept-qt/src/app/main.cpp
+index 97c3c2e..fe80a43 100644
+--- a/fincept-qt/src/app/main.cpp
++++ b/fincept-qt/src/app/main.cpp
+@@ -678,7 +678,9 @@ int main(int argc, char* argv[]) {
+     // over from the com.fincept.terminal folder released versions shared with the
+     // private build, or leave that folder untouched (LegacyRootAdoption.h). Before
+     // anything opens a file under AppPaths::root(); never shows UI.
+-    fincept::legacy_root::adopt_legacy_root();
++    // FOSSberg: never. That folder and the Fincept/FinceptTerminal settings are
++    // Fincept Terminal's; FOSSberg starts in its own root and leaves them alone,
++    // so that both terminals can be installed side by side.
+ 
+     // Bring up the TerminalShell. This is the multi-window refactor's
+     // process-level coordinator. Phase 1 ships a skeleton: it bootstraps

@@ -36,8 +36,10 @@ FINISH_ARGS = [
     "--talk-name=org.kde.StatusNotifierWatcher",
 ]
 
-# As in upstream's manifest: development files and upstream's own desktop
-# integration, which the rebrand will replace, are not shipped.
+# As in upstream's manifest, development files are not shipped. Neither is the
+# desktop integration yet: the desktop entry and AppStream file carry FOSSberg's
+# names but still Fincept's icon and description, and upstream's Flatpak files
+# carry Fincept's app id. Roadmap patch 5d ships FOSSberg's own with its icon.
 CLEANUP = [
     "/include",
     "/lib64",
@@ -46,10 +48,12 @@ CLEANUP = [
     "*.a",
     "/bin/md2html",
     "/share/man",
-    "/share/applications/fincept-terminal-community.desktop",
-    "/share/metainfo/fincept-terminal-community.appdata.xml",
-    "/share/icons/hicolor/256x256/apps/fincept-terminal-community.png",
-    "/share/fincept-terminal/uninstall.sh",
+    "/share/applications/io.github.EdoardoMariaMontagna.FOSSbergTerminal.desktop",
+    "/share/metainfo/io.github.EdoardoMariaMontagna.FOSSbergTerminal.appdata.xml",
+    "/share/icons/hicolor/256x256/apps/io.github.EdoardoMariaMontagna.FOSSbergTerminal.png",
+    "/share/applications/in.fincept.FinceptTerminal.desktop",
+    "/share/metainfo/in.fincept.FinceptTerminal.metainfo.xml",
+    "/share/icons/hicolor/256x256/apps/in.fincept.FinceptTerminal.png",
     "/share/fincept-terminal/plugins",
 ]
 
@@ -99,7 +103,7 @@ def build_manifest(tree: Path, root: Path = REPO_ROOT) -> dict:
         "runtime": "org.kde.Platform",
         "runtime-version": RUNTIME_VERSION,
         "sdk": "org.kde.Sdk",
-        "command": "FinceptTerminal",
+        "command": "fossberg-terminal",
         "finish-args": FINISH_ARGS,
         "cleanup": CLEANUP,
         "modules": [
