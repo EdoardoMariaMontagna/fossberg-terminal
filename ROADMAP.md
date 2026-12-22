@@ -89,7 +89,11 @@ Patches, in this order:
    - 4c. Remove plans, credits, checkout and the promotions of Fincept's paid editions. **Done** ([`0008-no-plans-or-promotions.patch`](patches/fossberg/0008-no-plans-or-promotions.patch)): nothing offers, prices or promotes Fincept's plans, credits, checkout or its proprietary Enterprise edition, and Plans & Pricing cannot be reached.
    - 4d. Drop the `fincept-llm` provider. **Done** ([`0009-no-default-ai-provider.patch`](patches/fossberg/0009-no-default-ai-provider.patch)): no AI provider is configured by default, Fincept's LLM service is no longer offered or used as a fallback, and every AI feature says when no model is configured and points to the provider settings.
    - 4e. Remove the Crypto Center and Fincept's `$FNCPT` token. **Done** ([`0010-remove-fncpt-token.patch`](patches/fossberg/0010-remove-fncpt-token.patch)): the Crypto Center, the Solana wallet behind it, the token's tiers and fee discount and the "Fincept (Demo)" prediction-market exchange are pruned, and nothing downloads Jupiter's token list at start any more.
-5. Rebrand, with a separate settings directory.
+5. Rebrand, with a separate settings directory. In four parts:
+   - 5a. FOSSberg's own identity. **Done** ([`0011-edition-identity.patch`](patches/fossberg/0011-edition-identity.patch)): the data folder, settings store, app id, desktop id, executable and MCP server name are FOSSberg's, so FOSSberg Terminal and Fincept Terminal can be installed side by side, and FOSSberg no longer takes over Fincept's data folder and settings on its first start.
+   - 5b. The visible name: FOSSberg Terminal throughout the interface and its translations.
+   - 5c. FOSSberg's own information and legal pages.
+   - 5d. FOSSberg's icon, with the desktop entry and AppStream file that use it.
 6. Make yt-dlp optional, using the system copy when present.
 7. Move proprietary bridges out of the default build.
 8. Lock the Python environment for the offline bundle, and make it honour the system's trust store. Upstream's requirements leave 76 of 138 packages as version ranges or unpinned, and CPython is downloaded without a pinned checksum, so today two installations made on different days can differ.

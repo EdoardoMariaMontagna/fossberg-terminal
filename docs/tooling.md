@@ -164,14 +164,14 @@ python3 utils/fossberg.py prepare build/src
 python3 utils/fossberg.py flatpak build/src --output build/flatpak/manifest.json
 flatpak-builder --force-clean --ccache build/flatpak/app build/flatpak/manifest.json
 flatpak-builder --run build/flatpak/app build/flatpak/manifest.json \
-  env QT_QPA_PLATFORM=offscreen FinceptTerminal --smoke-test
+  env QT_QPA_PLATFORM=offscreen fossberg-terminal --smoke-test
 flatpak-builder --run build/flatpak/app build/flatpak/manifest.json \
-  env QT_QPA_PLATFORM=offscreen FinceptTerminal --selftest-system-proxy
+  env QT_QPA_PLATFORM=offscreen fossberg-terminal --selftest-system-proxy
 ```
 
 The fourth command is upstream's smoke test: it starts the terminal headless, builds every screen and exits. The last one is FOSSberg's proxy self-test. It points the proxy variables at a stand-in proxy on 127.0.0.1, then checks that requests to other hosts go through it and that loopback is reached directly. No connection leaves the machine.
 
-The manifest keeps upstream's Flatpak permissions with one exception. It drops `--talk-name=org.freedesktop.Flatpak`, which would let the terminal run commands on the host outside its sandbox. The application ID is `io.github.EdoardoMariaMontagna.FOSSbergTerminal`. The binary keeps upstream's name until the rebrand.
+The manifest keeps upstream's Flatpak permissions with one exception. It drops `--talk-name=org.freedesktop.Flatpak`, which would let the terminal run commands on the host outside its sandbox. The application ID is `io.github.EdoardoMariaMontagna.FOSSbergTerminal`, and the binary is `fossberg-terminal`. The desktop entry, AppStream file and icon are not shipped yet: they come with FOSSberg's icon (roadmap, patch 5d).
 
 **In CI**, the Build workflow runs all of this whenever something the build depends on changes (the lists, the pin, the patches or the tooling), on pushes to `main` and on request.
 

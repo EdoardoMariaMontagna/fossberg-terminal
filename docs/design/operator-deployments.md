@@ -27,7 +27,7 @@ Taken on 17 December 2026.
 |---|---|---|
 | The `api/base_url` and `api/cloud_base_url` settings | [`AppConfig.cpp`][appconfig] | Point every service that talks to "the API" at its own address: chat, macro data, maritime data, news, remote QuantLib, geopolitics, the LLM proxy and sync. Sixteen files read it, and every relative request of the HTTP client resolves against it. |
 | System-wide defaults | [`AppSettings.h`][appsettings] | The settings store is opened in user scope, and Qt falls back to the system-wide store for every key the user has not set: `/etc/xdg` on Linux, `HKEY_LOCAL_MACHINE` on Windows, `/Library/Preferences` on macOS. An operator can ship defaults without changing any code. |
-| Edition identity | [`EditionIdentity.h`][edition], CMake options `FINCEPT_EDITION_*` | Build an edition with its own name, data folder, settings store, desktop entry and Flatpak id, from CMake options alone. |
+| Edition identity | [`EditionIdentity.h`][edition], CMake options `FINCEPT_EDITION_*` | Build an edition with its own name, data folder, settings store, desktop entry and Flatpak id, from CMake options and the packaging files CMake checks them against. |
 | Data Sources | [`screens/data_sources`][datasources] | Connectors for relational, time-series and NoSQL databases, data warehouses, streaming interfaces (REST, WebSocket, gRPC, Kafka), cloud storage and files. Connections can be exported and imported. Secrets are left out of the file, or encrypted under a passphrase (PBKDF2 and AES-256-GCM) when the user chooses to include them, so an operator can hand its users a ready file of connections. |
 | A base address per AI provider | the `llm_configs` table, [`v002_llm_chat.cpp`][llm] | Point the terminal at an operator's AI gateway. |
 | MCP | [`src/mcp`][mcp] | Connect the terminal to an operator's MCP servers. The terminal is also an MCP server for agents on the same machine, bound to 127.0.0.1 and protected by a bearer token. |
@@ -80,7 +80,7 @@ The terminal follows the system for trust and for proxies. It adds no settings o
 
 - **Patch 2, local identity.** The local identity replaces the sign-in, not the network layer. `api/base_url` and the HTTP client's rule of sending credentials only to that host stay as they are.
 - **Patch 4, Fincept cloud.** The features that need Fincept's own API are disabled and hidden, as planned. The base address and the HTTP layer stay in place for the FOSSberg Hub and its documented API.
-- **Patch 5, rebrand.** The `FINCEPT_EDITION_*` options in `flags.cmake` come first; source patches only where they are not enough. The same options let an operator name its own edition.
+- **Patch 5, rebrand.** Part 5a makes every `FINCEPT_EDITION_*` name a CMake cache variable with FOSSberg's value as its default, because upstream derived them all from `Fincept` prefixes that no option could change. An operator names its own edition by setting them (`-D` or a `-C` file) and by giving the Linux desktop entry, the AppStream file, the Flatpak desktop file and `scripts/fincept_paths.py` the same names, which CMake checks.
 - **Phase 6.** OpenID Connect sign-in, client certificates for mutual TLS, manual and enforced proxy settings, and policy files.
 - **Transparency.** When an operator configures destinations on its users' behalf, the terminal shows the user where it connects, so that rule 7 of the [Freedom Policy](../../FREEDOM-POLICY.md) holds in substance.
 
